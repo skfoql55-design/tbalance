@@ -10,16 +10,49 @@ export const parseOrderText = text => {
     const g=s.match(/^(\d{2,3})\s*(사이즈|호)?\s*(\(\s*\d+\s*(명|벌|장)?\s*\))?\s*:?$/);
     if(g && isSize(+g[1])){ cur=g[1]; continue; }
     if(/^=|^※|총\s*\d+\s*(명|벌|장)/.test(s)){ skipped.push(raw.trim()); continue; }
-    let size="";
+    let size=""; const numbered=/^\d{1,2}[.)]?\s+\D/.test(s);
     s=s.replace(/(?<![\w가-힣.])\d{2,3}(?![\w가-힣])/g,m=>!size&&isSize(+m)?(size=m,""):m).replace(/^\d{1,2}[.)]?\s+/,"").trim();
     const kor=(s.match(/^[가-힣]{2,5}(?![가-힣])/)||[""])[0]; s=s.slice(kor.length).trim();
     const eng=(s.match(/^[A-Za-z][A-Za-z.\s]*[A-Za-z.]/)||[""])[0].trim(); const note=s.slice(eng.length).trim();
     if((!kor&&!eng) || (!size&&!cur&&!eng&&note)){ skipped.push(raw.trim()); continue; }
     const last=rows[rows.length-1];
-    if(!size&&!cur&&last?.inline){ last.note=(last.note+" "+raw.trim()).trim(); continue; } // 비고가 다음 줄로 넘어온 것
+    if(!size&&!cur&&!numbered&&last?.inline){ last.note=(last.note+" "+raw.trim()).trim(); continue; } // 비고가 다음 줄로 넘어온 것
     rows.push({kor,eng,size:size||cur,qty:1,note,inline:!!size});
   }
   return {rows,skipped};
+};
+// "※정혜정 추가 3장 노마킹" 같은 줄 → 그 사람 사이즈로 표에 한 줄 추가
+export const applyExtras = ({rows,skipped}) => {
+  const out=[...rows], rest=[];
+  for(const t of skipped){
+    const m=t.match(/([가-힣]{2,5})\s*추가\s*(\d+)\s*(?:장|벌|개)\s*(.*)$/);
+    if(!m){ rest.push(t); continue; }
+    const base=rows.find(r=>r.kor===m[1]), nm=/노마킹/.test(m[3]);
+    out.push({kor:m[1],eng:nm?"":base?.eng||"",no:"",size:base?.size||"",qty:+m[2],note:("추가 "+m[3]).trim(),extra:true});
+  }
+  return {rows:out,skipped:rest};
+};
+// 한글 초성 순서(ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ)별로 영문 첫 글자로 올 수 있는 것
+const CHO=["GK","GK","NRL","DT","DT","RL","M","BP","BP","S","S","AEIOUYWLR","JCZ","J","CJ","K","T","P","H"];
+// ponytail: 글자 수와 영문 덩어리 수가 같을 때만 첫 글자를 비교. 붙여 쓴 영문(KIM KYUNGHEE)은 검사하지 않음
+const nameMismatch = (kor,eng) => {
+  const t=eng.toUpperCase().split(/[.\s]+/).filter(Boolean);
+  return t.length===kor.length && [...kor].some((ch,i)=>!(CHO[Math.floor((ch.charCodeAt(0)-0xAC00)/588)]||"").includes(t[i][0]));
+};
+// 공장에 보내기 전 검사 → [{i(줄 번호, 없으면 전체), msg}]
+export const checkOrder = (rows,skipped=[]) => {
+  const w=[], seen={};
+  rows.forEach((r,i)=>{
+    if(!r.size) w.push({i,msg:"사이즈가 비어 있어요"});
+    if(r.kor&&r.eng&&nameMismatch(r.kor,r.eng)) w.push({i,msg:`한글 이름(${r.kor})과 영문(${r.eng})의 첫 글자가 안 맞아요`});
+    if(r.unsure) w.push({i,msg:"이미지 글자가 흐려서 확실하지 않아요"});
+    if(!r.extra&&/추가/.test(r.note||"")) w.push({i,msg:"비고에 '추가'가 있어요. 추가 옷은 따로 한 줄로 적어야 수량에 들어가요"});
+    const k=r.kor||r.eng;
+    if(k&&!r.extra){ if(seen[k]!=null) w.push({i,msg:`${seen[k]+1}번과 이름이 같아요 (${k})`}); else seen[k]=i; }
+  });
+  const m=skipped.join(" ").match(/총\s*(\d+)\s*(명|벌|장)/), total=rows.reduce((a,r)=>a+(Number(r.qty)||0),0);
+  if(m&&+m[1]!==total) w.push({msg:`명단에는 "총 ${m[1]}${m[2]}"이라고 적혀 있는데 표의 합계는 ${total}벌이에요`});
+  return w;
 };
 const esc = t => String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const setCell = (x,ref,v) => x.replace(new RegExp(`<c r="${ref}"( s="\\d+")?[^>]*?(?:/>|>.*?</c>)`),(m,s="")=>
@@ -48,7 +81,7 @@ export const makeOrderXlsx = ({code="",due="",urgent=false,note1="",note2="",row
   x=setCell(x,"L4",urgent?"긴급":serial); x=setCell(x,"L6",urgent&&due?`${y}. ${m}. ${d}`:"");
   rows.slice(0,50).forEach((r,i)=>{
     const n=11+i;
-    x=setCell(x,"C"+n,r.eng?r.kor:""); x=setCell(x,"D"+n,r.eng||r.kor); x=setCell(x,"E"+n,num(r.no??""));
+    const nm=/노마킹/.test(r.note||""); x=setCell(x,"C"+n,r.eng||nm?r.kor:""); x=setCell(x,"D"+n,nm?"":r.eng||r.kor); x=setCell(x,"E"+n,num(r.no??""));
     x=setCell(x,"F"+n,num(r.size)); x=setCell(x,"G"+n,num(r.qty)); x=setCell(x,"M"+n,r.note||"");
   });
   return zip(Object.entries({...FILES,"xl/worksheets/sheet1.xml":x}).map(([n,t])=>[n,new TextEncoder().encode(t)]));

@@ -4,7 +4,7 @@ import { db } from "./firebase";
 import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { parseOrderText, makeOrderXlsx } from "./orderXlsx";
+import { parseOrderText, makeOrderXlsx, applyExtras, checkOrder } from "./orderXlsx";
 import { readRosterImage, getKey, setKey, explain } from "./readRoster";
 
 /* ═══════════════════════════════════════════════════════
@@ -1412,12 +1412,12 @@ const selectFromLib = (name) => {
 <img src="${img}"><h2>글자와 로고</h2><table><tr><th>번호</th><th>종류</th><th>내용</th><th>글꼴</th><th>글자색</th><th>외곽선</th><th>가로 × 세로 (cm)</th></tr>${lr}</table><p style="color:#555;margin-top:4px">크기는 100(L) 실제 크기를 기준으로 한 참고값입니다. 인쇄 전에 원본 파일로 다시 재 주세요.</p>${rr}`);
     w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
   };
-  const toOrder = async(rows=[])=>{
+  const toOrder = async(rows=[],n=rows.length)=>{
     const {m,club}=sheetInfo();
     if(!m){ toast("먼저 시안을 저장해 주세요",false); return; }
     const code=(m.uniform||"").match(/y\d+-\d+/i)?.[0];
     const u=code && db.uniforms.find(x=>new RegExp(code+"(?!\\d)","i").test(x.name||""));
-    const ag=db.agencies.find(a=>a.name===club), qty=rows.length||"", uName=u?.name||m.uniform||"";
+    const ag=db.agencies.find(a=>a.name===club), qty=n||"", uName=u?.name||m.uniform||"";
     if(!window.confirm(`"${club}" 주문을 단체복 주문 현황에 '시안확정'으로 올릴까요?\n유니폼: ${uName||"미정"}${qty?`\n수량: ${qty}벌`:""}`)) return;
     await db.sgo([{ id:gid(), createdAt:td(), customer:club, agencyId:ag?.id||"", newAgency:ag?null:{name:club,agType:"대리점",phone:"",bizNo:""}, contact:"",
       uniformName:uName||"-", uniformItems:[{lid:gid(),uniformId:u?.id||"",uniformName:uName,color:"",qty,shopPrice:u?Number(u.shopPrice||0):0}],
@@ -1506,11 +1506,14 @@ const selectFromLib = (name) => {
           setFo(f=>({...f,busy:true,err:""}));
           try{
             const out=await readRosterImage(await shrinkImage(file,2000));
-            setFo(f=>f&&({...f,busy:false,rows:out.rows.map(r=>({...r,size:r.size.replace(/\D/g,"")})),skipped:out.skipped}));
+            setFo(f=>f&&({...f,busy:false,...applyExtras({rows:out.rows.map(r=>({...r,size:r.size.replace(/\D/g,"")})),skipped:out.skipped})}));
           }catch(e){ setFo(f=>f&&({...f,busy:false,err:explain(e)})); }
         };
         const bySize={}; fo.rows.forEach(r=>{ const k=r.size||"사이즈 없음"; bySize[k]=(bySize[k]||0)+(Number(r.qty)||0); });
         const total=Object.values(bySize).reduce((a,b)=>a+b,0);
+        const warns=checkOrder(fo.rows,fo.skipped), bad=new Set(warns.map(w=>w.i));
+        const marked=fo.rows.filter(r=>!/노마킹/.test(r.note||"")&&(r.eng||r.kor));
+        const toRoster=()=>setRoster({text:marked.map(r=>[r.eng||r.kor,r.no].filter(Boolean).join(", ")).join("\n"),map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]});
         return (
           <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}
             onPaste={e=>{ const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/")); if(f){ e.preventDefault(); readImg(f); } }}>
@@ -1533,6 +1536,8 @@ const selectFromLib = (name) => {
                   </form>}
                 </div>
                 <button style={D.pill} onClick={()=>setFo(null)}>닫기</button>
+                <button style={D.pill} disabled={!marked.length} title="표의 영문 이름(없으면 한글)으로 사람마다 등판 시안을 만들어요. 노마킹 줄은 빼요" onClick={toRoster}>이 명단으로 등판 시안</button>
+                <button style={D.pill} disabled={!fo.rows.length} title="지금 열린 시안과 이 명단을 단체복 주문 현황에 올려요" onClick={()=>toOrder(fo.rows.map(r=>[r.kor,r.eng,r.size,Number(r.qty)>1?r.qty+"벌":"",r.note].filter(Boolean)),total)}>주문 등록</button>
                 <button disabled={!fo.rows.length} onClick={foDownload}
                   style={{background:fo.rows.length?"#2563eb":"#cbd5e1",color:"#ffffff",border:"none",borderRadius:10,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>엑셀 내려받기 →</button>
               </div>
@@ -1542,7 +1547,7 @@ const selectFromLib = (name) => {
                   <div style={{fontSize:12,color:"#6b7280"}}>사이즈별로 묶인 글도, 한 줄에 이름과 사이즈가 같이 있는 글도 읽어요.</div>
                   <textarea value={fo.text} onChange={e=>setFo(f=>({...f,text:e.target.value}))} placeholder={"110(3명)\nLEE JAE GYU\nOH KYEUNG MIN\n\n또는\n\n1 신종인 SHIN.J.I 110"}
                     style={{...inp,minHeight:260,resize:"vertical",padding:10}} />
-                  <button style={{...D.primary,alignSelf:"flex-start"}} onClick={()=>setFo(f=>({...f,...parseOrderText(f.text)}))}>명단 읽기</button>
+                  <button style={{...D.primary,alignSelf:"flex-start"}} onClick={()=>setFo(f=>({...f,...applyExtras(parseOrderText(f.text))}))}>명단 읽기</button>
                   <div style={{borderTop:"1px solid #e5e7eb",paddingTop:10,display:"flex",flexDirection:"column",gap:8}}
                     onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault(); readImg([...e.dataTransfer.files].find(f=>f.type.startsWith("image/")));}}>
                     <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>또는 명단 이미지에서 읽기</div>
@@ -1552,7 +1557,6 @@ const selectFromLib = (name) => {
                         <input type="file" accept="image/*" hidden disabled={fo.busy} onChange={e=>{readImg(e.target.files[0]); e.target.value="";}} /></label>
                     </div>
                     {fo.err && <div style={{fontSize:12,color:"#b91c1c"}}>{fo.err}</div>}
-                    {fo.rows.some(r=>r.unsure) && <div style={{fontSize:12,color:"#b45309"}}>노란 줄은 글자가 흐려서 확실하지 않아요. 이미지와 꼭 대조해 주세요.</div>}
                   </div>
                   {fo.skipped.length>0 && <div style={{fontSize:12,color:"#b45309",background:"#fffbeb",border:"1px solid #fde68a",borderRadius:8,padding:"8px 10px"}}>
                     <b>명단에 넣지 않은 줄</b> · 필요한 내용이면 표에 직접 적어 주세요
@@ -1572,11 +1576,17 @@ const selectFromLib = (name) => {
                     <b>총 {total}벌</b>{Object.keys(bySize).sort((a,b)=>Number(a)-Number(b)).map(k=><span key={k} style={{marginLeft:10,color:k==="사이즈 없음"?"#b91c1c":"#374151"}}>{k} · {bySize[k]}벌</span>)}
                   </div>
                   {fo.rows.length>50 && <div style={{fontSize:12,color:"#b91c1c",marginBottom:8}}>양식의 명단 칸은 50줄이라 51번째부터는 엑셀에 들어가지 않아요. 나눠서 만들어 주세요.</div>}
+                  {fo.rows.length>0 && (warns.length
+                    ? <div style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fde68a",borderRadius:8,padding:"8px 10px",marginBottom:10}}>
+                        <b>보내기 전에 확인할 곳 {warns.length}군데</b> · 해당 줄은 노랗게 표시돼요
+                        {warns.map((w,k)=><div key={k} style={{color:"#111827",marginTop:3}}>{w.i!=null?`${w.i+1}번 줄 · `:""}{w.msg}</div>)}
+                      </div>
+                    : <div style={{fontSize:12,color:"#166534",background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:8,padding:"8px 10px",marginBottom:10}}>검사에서 걸린 곳이 없어요. 이름 철자는 원본과 한 번 더 대조해 주세요.</div>)}
                   {!fo.rows.length ? <div style={{fontSize:13,color:"#6b7280",padding:"30px 0",textAlign:"center"}}>왼쪽에 명단을 붙여넣고 [명단 읽기]를 누르면 여기에 표로 나와요.</div> : (
                     <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
                       <thead><tr>{["순번","성명","등이름","등번호","사이즈","수량","비고",""].map((h,i)=><th key={i} style={{textAlign:"left",padding:"6px 4px",borderBottom:"1px solid #e5e7eb",color:"#374151",fontWeight:600,fontSize:12}}>{h}</th>)}</tr></thead>
                       <tbody>{fo.rows.map((r,i)=>(
-                        <tr key={i} style={r.unsure?{background:"#fef3c7"}:undefined}>
+                        <tr key={i} style={bad.has(i)?{background:"#fef3c7"}:undefined}>
                           <td style={{padding:"3px 4px",color:"#6b7280",width:34}}>{i+1}</td>
                           <td style={{padding:3,width:"16%"}}><input style={inp} value={r.kor} onChange={e=>upd(i,"kor",e.target.value)} /></td>
                           <td style={{padding:3}}><input style={inp} value={r.eng} onChange={e=>upd(i,"eng",e.target.value)} /></td>
