@@ -1430,6 +1430,26 @@ const selectFromLib = (name) => {
     const n=fo.rows.reduce((a,r)=>a+(Number(r.qty)||0),0);
     const a=document.createElement("a"); a.href=URL.createObjectURL(makeOrderXlsx(fo)); a.download=`${[fo.code,fo.club,n+"벌"].filter(Boolean).join(" ")} 주문서.xlsx`; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("주문서 엑셀을 내려받았어요");
+    foSave(true);
+  };
+  // ponytail: 주문서 전부를 문서 하나(fo:list)에 보관, 최근 100개까지. 더 필요하면 주문서마다 문서를 나누기
+  const foSave = async sent=>{
+    const {text,box,busy,err,keyEdit,...keep}=fo, now=new Date().toISOString();
+    const e={...keep,id:fo.id||gid(),savedAt:now,sentAt:sent?now:fo.sentAt||""};
+    const next=[e,...(await ld("fo:list",[])).filter(x=>x.id!==e.id)].slice(0,100);
+    await sv("fo:list",next);
+    setFo(f=>f&&({...f,id:e.id,sentAt:e.sentAt,box:f.box&&next}));
+    if(!sent) toast("주문서를 보관함에 저장했어요");
+  };
+  const foBox = async()=>{ if(fo.box){ setFo(f=>({...f,box:null})); return; } const list=await ld("fo:list",[]); setFo(f=>f&&({...f,box:list})); };
+  const foLoad = (e,copy)=>{
+    if(fo.rows.length && !window.confirm("지금 표의 내용은 사라져요. 불러올까요?")) return;
+    setFo(f=>({...f,...e,...(copy?{id:undefined,sentAt:"",due:"",urgent:false}:{}),text:"",box:null,err:""}));
+  };
+  const foDel = async e=>{
+    if(!window.confirm(`"${[e.code,e.club].filter(Boolean).join(" ")}" 주문서를 보관함에서 지울까요? 되돌릴 수 없어요.`)) return;
+    const next=(await ld("fo:list",[])).filter(x=>x.id!==e.id); await sv("fo:list",next);
+    setFo(f=>f&&({...f,box:next,...(f.id===e.id?{id:undefined,sentAt:""}:{})}));
   };
   const reorder = async m=>{
     setHist(null); setOpenClub(m.club||m.custName);
@@ -1506,7 +1526,7 @@ const selectFromLib = (name) => {
           setFo(f=>({...f,busy:true,err:""}));
           try{
             const out=await readRosterImage(await shrinkImage(file,2000));
-            setFo(f=>f&&({...f,busy:false,...applyExtras({rows:out.rows.map(r=>({...r,size:r.size.replace(/\D/g,"")})),skipped:out.skipped})}));
+            setFo(f=>f&&({...f,busy:false,...applyExtras({rows:[...f.rows,...out.rows.map(r=>({...r,size:r.size.replace(/\D/g,"")}))],skipped:[...f.skipped,...out.skipped]})}));
           }catch(e){ setFo(f=>f&&({...f,busy:false,err:explain(e)})); }
         };
         const bySize={}; fo.rows.forEach(r=>{ const k=r.size||"사이즈 없음"; bySize[k]=(bySize[k]||0)+(Number(r.qty)||0); });
@@ -1536,11 +1556,29 @@ const selectFromLib = (name) => {
                   </form>}
                 </div>
                 <button style={D.pill} onClick={()=>setFo(null)}>닫기</button>
+                <button style={D.pill} onClick={foBox}>보관함</button>
+                <button style={D.pill} disabled={!fo.rows.length} onClick={()=>foSave(false)}>저장</button>
                 <button style={D.pill} disabled={!marked.length} title="표의 영문 이름(없으면 한글)으로 사람마다 등판 시안을 만들어요. 노마킹 줄은 빼요" onClick={toRoster}>이 명단으로 등판 시안</button>
                 <button style={D.pill} disabled={!fo.rows.length} title="지금 열린 시안과 이 명단을 단체복 주문 현황에 올려요" onClick={()=>toOrder(fo.rows.map(r=>[r.kor,r.eng,r.size,Number(r.qty)>1?r.qty+"벌":"",r.note].filter(Boolean)),total)}>주문 등록</button>
                 <button disabled={!fo.rows.length} onClick={foDownload}
                   style={{background:fo.rows.length?"#2563eb":"#cbd5e1",color:"#ffffff",border:"none",borderRadius:10,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>엑셀 내려받기 →</button>
               </div>
+              {fo.box && <div style={card}>
+                <div style={{fontSize:14,fontWeight:700,color:"#111827",marginBottom:8}}>주문서 보관함 <span style={{fontSize:12,fontWeight:400,color:"#6b7280"}}>엑셀을 내려받으면 자동으로 저장돼요 · 최근 100개</span></div>
+                {!fo.box.length && <div style={{fontSize:13,color:"#6b7280",padding:"12px 0"}}>아직 보관한 주문서가 없어요.</div>}
+                {fo.box.map(e=>(
+                  <div key={e.id} style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",padding:"8px 0",borderTop:"1px solid #eef0f3",fontSize:13,color:"#111827"}}>
+                    <b style={{minWidth:150}}>{e.club||"거래처 없음"}</b>
+                    <span>{e.code||"-"}</span>
+                    <span>{e.rows.reduce((a,r)=>a+(Number(r.qty)||0),0)}벌</span>
+                    <span style={{color:"#6b7280"}}>{e.sentAt?`${e.sentAt.slice(0,10)} 엑셀 내려받음`:`${e.savedAt.slice(0,10)} 저장`}</span>
+                    {e.id===fo.id && <span style={{color:"#2563eb"}}>지금 열려 있음</span>}
+                    <span style={{flex:1}} />
+                    <button style={D.pill} onClick={()=>foLoad(e,false)}>불러오기</button>
+                    <button style={D.pill} title="이 명단을 복사해서 새 주문서로 시작해요. 원래 기록은 그대로 남아요" onClick={()=>foLoad(e,true)}>추가 주문으로</button>
+                    <button style={{...D.pill,color:"#b91c1c"}} onClick={()=>foDel(e)}>지우기</button>
+                  </div>))}
+              </div>}
               <div style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
                 <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
                   <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>1. 명단 붙여넣기</div>
@@ -1551,7 +1589,7 @@ const selectFromLib = (name) => {
                   <div style={{borderTop:"1px solid #e5e7eb",paddingTop:10,display:"flex",flexDirection:"column",gap:8}}
                     onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault(); readImg([...e.dataTransfer.files].find(f=>f.type.startsWith("image/")));}}>
                     <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>또는 명단 이미지에서 읽기</div>
-                    <div style={{fontSize:12,color:"#6b7280"}}>캡쳐한 그림을 이 창에서 Ctrl+V 로 붙여넣거나, 파일을 고르거나 끌어다 놓으세요. 읽을 때마다 Claude API 요금이 조금 나가요.</div>
+                    <div style={{fontSize:12,color:"#6b7280"}}>캡쳐한 그림을 이 창에서 Ctrl+V 로 붙여넣거나, 파일을 고르거나 끌어다 놓으세요. 여러 장이면 차례로 넣으면 표 아래에 이어 붙어요. 읽을 때마다 Claude API 요금이 조금 나가요.</div>
                     <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
                       <label style={{...D.primary,cursor:fo.busy?"wait":"pointer",opacity:fo.busy?.6:1}}>{fo.busy?"읽는 중… (30초쯤 걸려요)":"이미지 고르기"}
                         <input type="file" accept="image/*" hidden disabled={fo.busy} onChange={e=>{readImg(e.target.files[0]); e.target.value="";}} /></label>
@@ -1600,6 +1638,7 @@ const selectFromLib = (name) => {
                     </table>
                   )}
                   <button style={{...D.pill,marginTop:10}} onClick={()=>setFo(f=>({...f,rows:[...f.rows,{kor:"",eng:"",size:"",qty:1,note:""}]}))}>+ 한 줄 추가</button>
+                  {fo.rows.length>0 && <button style={{...D.pill,marginTop:10,marginLeft:8}} onClick={()=>window.confirm("표를 모두 비울까요?")&&setFo(f=>({...f,rows:[],skipped:[],id:undefined,sentAt:""}))}>표 비우기</button>}
                   <div style={{fontSize:12,color:"#6b7280",marginTop:10}}>영문 이름이 있으면 성명 칸에 한글, 등이름 칸에 영문이 들어가요. 이름이 하나뿐이면 등이름 칸에 들어가요. 비고는 엑셀 맨 오른쪽 비고 칸에 들어가요.</div>
                 </div>
               </div>
