@@ -5,6 +5,7 @@ import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { parseOrderText, makeOrderXlsx } from "./orderXlsx";
+import { readRosterImage, getKey, setKey, explain } from "./readRoster";
 
 /* ═══════════════════════════════════════════════════════
    GLOBAL HELPERS — Firebase Firestore 기반
@@ -1499,10 +1500,20 @@ const selectFromLib = (name) => {
         const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
         const inp={border:"1px solid #d9dde3",borderRadius:8,padding:"6px 8px",fontSize:13,color:"#111827",background:"#ffffff",width:"100%",boxSizing:"border-box",fontFamily:"inherit"};
         const upd=(i,k,v)=>setFo(f=>({...f,rows:f.rows.map((r,j)=>j===i?{...r,[k]:v}:r)}));
+        const readImg=async file=>{
+          if(!file||fo.busy) return;
+          if(!getKey()){ setFo(f=>({...f,keyEdit:true,err:"먼저 API 키를 한 번 넣어 주세요."})); return; }
+          setFo(f=>({...f,busy:true,err:""}));
+          try{
+            const out=await readRosterImage(await shrinkImage(file,2000));
+            setFo(f=>f&&({...f,busy:false,rows:out.rows.map(r=>({...r,size:r.size.replace(/\D/g,"")})),skipped:out.skipped}));
+          }catch(e){ setFo(f=>f&&({...f,busy:false,err:explain(e)})); }
+        };
         const bySize={}; fo.rows.forEach(r=>{ const k=r.size||"사이즈 없음"; bySize[k]=(bySize[k]||0)+(Number(r.qty)||0); });
         const total=Object.values(bySize).reduce((a,b)=>a+b,0);
         return (
-          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}
+            onPaste={e=>{ const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/")); if(f){ e.preventDefault(); readImg(f); } }}>
             <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
               <div style={{...card,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div style={{flex:1,minWidth:240}}>
@@ -1520,6 +1531,22 @@ const selectFromLib = (name) => {
                   <textarea value={fo.text} onChange={e=>setFo(f=>({...f,text:e.target.value}))} placeholder={"110(3명)\nLEE JAE GYU\nOH KYEUNG MIN\n\n또는\n\n1 신종인 SHIN.J.I 110"}
                     style={{...inp,minHeight:260,resize:"vertical",padding:10}} />
                   <button style={{...D.primary,alignSelf:"flex-start"}} onClick={()=>setFo(f=>({...f,...parseOrderText(f.text)}))}>명단 읽기</button>
+                  <div style={{borderTop:"1px solid #e5e7eb",paddingTop:10,display:"flex",flexDirection:"column",gap:8}}
+                    onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault(); readImg([...e.dataTransfer.files].find(f=>f.type.startsWith("image/")));}}>
+                    <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>또는 명단 이미지에서 읽기</div>
+                    <div style={{fontSize:12,color:"#6b7280"}}>캡쳐한 그림을 이 창에서 Ctrl+V 로 붙여넣거나, 파일을 고르거나 끌어다 놓으세요. 읽을 때마다 Claude API 요금이 조금 나가요.</div>
+                    <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+                      <label style={{...D.primary,cursor:fo.busy?"wait":"pointer",opacity:fo.busy?.6:1}}>{fo.busy?"읽는 중… (30초쯤 걸려요)":"이미지 고르기"}
+                        <input type="file" accept="image/*" hidden disabled={fo.busy} onChange={e=>{readImg(e.target.files[0]); e.target.value="";}} /></label>
+                      <button style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>{getKey()?"API 키 저장됨 · 바꾸기":"API 키 넣기"}</button>
+                    </div>
+                    {fo.keyEdit && <form style={{display:"flex",gap:6}} onSubmit={e=>{e.preventDefault(); setKey(e.target.k.value); setFo(f=>({...f,keyEdit:false,err:""}));}}>
+                      <input name="k" type="password" autoComplete="off" placeholder="sk-ant-… (이 컴퓨터의 이 브라우저에만 저장돼요)" style={inp} />
+                      <button style={{...D.primary,whiteSpace:"nowrap"}}>저장</button>
+                    </form>}
+                    {fo.err && <div style={{fontSize:12,color:"#b91c1c"}}>{fo.err}</div>}
+                    {fo.rows.some(r=>r.unsure) && <div style={{fontSize:12,color:"#b45309"}}>노란 줄은 글자가 흐려서 확실하지 않아요. 이미지와 꼭 대조해 주세요.</div>}
+                  </div>
                   {fo.skipped.length>0 && <div style={{fontSize:12,color:"#b45309",background:"#fffbeb",border:"1px solid #fde68a",borderRadius:8,padding:"8px 10px"}}>
                     <b>명단에 넣지 않은 줄</b> · 필요한 내용이면 표에 직접 적어 주세요
                     {fo.skipped.map((t,i)=><div key={i} style={{color:"#111827",marginTop:3}}>{t}</div>)}
@@ -1542,7 +1569,7 @@ const selectFromLib = (name) => {
                     <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
                       <thead><tr>{["순번","성명","등이름","등번호","사이즈","수량","비고",""].map((h,i)=><th key={i} style={{textAlign:"left",padding:"6px 4px",borderBottom:"1px solid #e5e7eb",color:"#374151",fontWeight:600,fontSize:12}}>{h}</th>)}</tr></thead>
                       <tbody>{fo.rows.map((r,i)=>(
-                        <tr key={i}>
+                        <tr key={i} style={r.unsure?{background:"#fef3c7"}:undefined}>
                           <td style={{padding:"3px 4px",color:"#6b7280",width:34}}>{i+1}</td>
                           <td style={{padding:3,width:"16%"}}><input style={inp} value={r.kor} onChange={e=>upd(i,"kor",e.target.value)} /></td>
                           <td style={{padding:3}}><input style={inp} value={r.eng} onChange={e=>upd(i,"eng",e.target.value)} /></td>
