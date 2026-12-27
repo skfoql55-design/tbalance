@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart } from "recharts";
 import { db } from "./firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 
@@ -54,10 +54,32 @@ const idbKeys = async (prefix) => {
   });
 };
 
+<<<<<<< Updated upstream
+=======
+// 저장 실패를 화면에 알림 (조용히 사라지는 것 방지)
+let _failAt = 0;
+const notifyFail = (msg) => {
+  console.error(msg);
+  if (Date.now() - _failAt < 4000) return;
+  _failAt = Date.now();
+  const el = document.createElement("div");
+  el.textContent = "⚠️ " + msg;
+  el.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#b91c1c;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 4px 24px rgba(0,0,0,.5);max-width:90vw";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 6000);
+};
+const MAX_DOC = 1000000; // Firestore 문서 1개 한도(1MB)
+>>>>>>> Stashed changes
 const sv = async (k, v) => {
   try {
-    await setDoc(doc(db, COLL, k.replace(/[:/]/g, "_")), { value: JSON.stringify(v) });
-  } catch(e) { console.error("sv error", e); }
+    const value = JSON.stringify(v);
+    if (value.length > MAX_DOC) throw new Error("용량 초과(1MB)");
+    await setDoc(doc(db, COLL, k.replace(/[:/]/g, "_")), { value });
+    return true;
+  } catch(e) {
+    notifyFail(`저장 실패 (${k}): ${e.message||e.code}. 이 변경은 새로고침하면 사라집니다.`);
+    return false;
+  }
 };
 const ld = async (k, d) => {
   try {
@@ -75,15 +97,70 @@ const uploadImage = async (file, path) => {
     await uploadBytes(storageRef, file);
     return await getDownloadURL(storageRef);
   } catch(e) {
-    console.error("uploadImage error", e);
-    // Storage 실패 시 base64 fallback
-    return new Promise((res) => {
-      const r = new FileReader();
-      r.onload = ev => res(ev.target.result);
-      r.readAsDataURL(file);
-    });
+    console.warn("Storage 업로드 실패 → Firestore 저장용으로 축소", e.code||e);
+    return shrinkImage(file, 1600);
   }
 };
+
+// 이미지를 줄여서 data URL로 (Firestore 문서 1MB 한도 안에 들어가게). webp는 투명 배경 유지.
+const shrinkImage = (file, max) => new Promise((res, rej) => {
+  const img = new Image();
+  const u = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    res(c.toDataURL("image/webp", 0.85));
+  };
+  img.onerror = rej;
+  img.src = u;
+});
+
+// 목록 안의 data URL 이미지를 개별 문서로 분리 저장 (목록 문서가 1MB를 넘지 않게)
+const _imgCache = new Map();
+const packImgs = (arr, field, prefix, idOf) => Promise.all((arr||[]).map(async x => {
+  const v = x[field];
+  if (typeof v !== "string" || !v.startsWith("data:")) return x;
+  const key = `${prefix}:${idOf(x)}`;
+  if (_imgCache.get(key) !== v) {
+    if (!(await sv(key, v))) return { ...x, [field]: "" };
+    _imgCache.set(key, v);
+  }
+  return { ...x, [field]: "fsimg:" + key };
+}));
+const unpackImgs = (arr, field) => Promise.all((arr||[]).map(async x => {
+  const v = x[field];
+  if (typeof v !== "string" || !v.startsWith("fsimg:")) return x;
+  const key = v.slice(6);
+  const d = await ld(key, "");
+  _imgCache.set(key, d);
+  return { ...x, [field]: d };
+}));
+
+// 큰 파일(폰트)을 Firestore 문서 여러 개로 나눠 저장 — 어느 컴퓨터에서나 불러올 수 있게
+const _CH = 700000;
+const fileSave = async (key, buf) => {
+  const u = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  const b64 = btoa(s);
+  const n = Math.ceil(b64.length / _CH);
+  for (let i = 0; i < n; i++) {
+    if (!(await sv(`${key}:${i}`, b64.slice(i * _CH, (i + 1) * _CH)))) throw new Error("파일 저장 실패");
+  }
+  return n;
+};
+const fileLoad = async (key, n) => {
+  const parts = await Promise.all(Array.from({ length: n }, (_, i) => ld(`${key}:${i}`, null)));
+  if (parts.some(p => p == null)) return null;
+  const b = atob(parts.join(""));
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u.buffer;
+};
+const fileDel = (key, n) => Promise.all(Array.from({ length: n||0 }, (_, i) =>
+  deleteDoc(doc(db, COLL, `${key}:${i}`.replace(/[:/]/g, "_"))).catch(()=>{})));
 
 const gid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const td  = () => new Date().toISOString().slice(0,10);
@@ -417,7 +494,7 @@ function MainApp({ user, onLogout }) {
   useEffect(() => {
     (async () => {
       const [u,e,ih,ag,us,es,or,c,p,inv,t,go] = await Promise.all([
-        ld("inv:uniforms",[]), ld("inv:equips",[]), ld("inv:history",[]), ld("inv:agencies",[]),
+        ld("inv:uniforms",[]).then(a=>unpackImgs(a,"imgSrc")), ld("inv:equips",[]), ld("inv:history",[]), ld("inv:agencies",[]),
         ld("sales:uniform",[]), ld("sales:equip",[]),
         ld("orders:list",[]),
         ld("crm:customers",[]), ld("crm:payments",[]), ld("crm:invoices",[]), ld("crm:templates",DEFAULT_TPLS),
@@ -430,7 +507,7 @@ function MainApp({ user, onLogout }) {
 
   const toast_ = (msg,ok=true) => { setToast({msg,ok}); setTimeout(()=>setToast(null),2800); };
 
-  const su  = async n => { setU(n);  await sv("inv:uniforms",n); };
+  const su  = async n => { setU(n);  await sv("inv:uniforms", await packImgs(n,"imgSrc","inv:uimg",x=>x.id||x.name)); };
   const se  = async n => { setE(n);  await sv("inv:equips",n); };
   const sih = async n => { setIH(n); await sv("inv:history",n); };
   const sag = async n => { setAg(n); await sv("inv:agencies",n); };
@@ -702,7 +779,11 @@ function DesignTool() {
     // 목업 이미지 라이브러리 로드 (Firestore: URL 목록)
     try{
       const lib=await ld("ds:__mklib",[]);
+<<<<<<< Updated upstream
       if(lib?.length) setLib(lib);
+=======
+      if(lib?.length) setLib(await unpackImgs(lib,"url"));
+>>>>>>> Stashed changes
     }catch(e){ console.error("라이브러리 로드 실패",e); }
     finally{ libLoadedRef.current=true; }
     // ── 커스텀 폰트 복원
@@ -711,6 +792,7 @@ function DesignTool() {
     try{
       const saved = await ld("ds:__fonts",[]);
       if(saved?.length){
+<<<<<<< Updated upstream
         const loaded=[];
         for(const f of saved){
           try{
@@ -744,12 +826,47 @@ function DesignTool() {
           }catch(e){ console.warn("폰트 복원 실패:",f.name,e); }
         }
         if(loaded.length) setFonts(p=>[...BUILTIN_FONTS,...loaded]);
+=======
+        const out=[];
+        for(const f0 of saved){
+          let f=f0;
+          try{
+            // 1) 이 기기 캐시(IndexedDB)
+            let buf = await idbGet("font:"+f.name).catch(()=>null);
+            // 이 기기에만 있던 폰트 → 서버에 올려 다른 컴퓨터에서도 쓰게 함
+            if(buf && !f.chunks){
+              try{ f={...f, chunks: await fileSave("ds:fontfile:"+f.name, buf)}; }catch(_){}
+            }
+            // 2) 다른 기기: 서버(Firestore)에서 받아 캐시
+            if(!buf && f.chunks){
+              buf = await fileLoad("ds:fontfile:"+f.name, f.chunks);
+              if(buf) idbSet("font:"+f.name, buf).catch(()=>{});
+            }
+            if(buf){
+              const ff = new FontFace(f.name, buf, {weight:f.weight||"400"});
+              await ff.load(); document.fonts.add(ff);
+            } else if(f.url){
+              const ff = new FontFace(f.name, `url(${f.url})`, {weight:f.weight||"400"});
+              await ff.load(); document.fonts.add(ff);
+            } else console.warn("폰트 파일을 찾을 수 없음:", f.name);
+          }catch(e){ console.warn("폰트 복원 실패:",f.name,e); }
+          out.push(f); // 불러오기에 실패해도 목록에서는 지우지 않음 (직접 삭제할 때만 지움)
+        }
+        setFonts(p=>{
+          const bn=new Set(BUILTIN_FONTS.map(f=>f.name)), names=new Set(out.map(f=>f.name));
+          return [...BUILTIN_FONTS, ...out, ...p.filter(f=>!bn.has(f.name)&&!names.has(f.name))];
+        });
+>>>>>>> Stashed changes
       }
     }catch(e){ console.error("폰트 목록 로드 실패",e); }
     finally{ fontLoadedRef.current=true; }
     // ── 드래프트 복원: 새로고침/탭이동 후 마지막 작업 상태 복원
     try{
+<<<<<<< Updated upstream
       const draft = await ld("ds:__draft", null);
+=======
+      const draft = (await idbGet("draft").catch(()=>null)) || await ld("ds:__draft", null);
+>>>>>>> Stashed changes
       if(draft?.layers?.length || draft?.mockup){
         if(draft.mockup) setMockup(draft.mockup);
         if(draft.layers?.length) setLayers(draft.layers);
@@ -762,8 +879,13 @@ function DesignTool() {
   // ── mockupLib 변경될 때마다 Firestore에 자동 저장
   useEffect(()=>{
     if(!libLoadedRef.current) return;
+<<<<<<< Updated upstream
     const toSave = mockupLib.filter(x=>x.url?.startsWith("https://"));
     sv("ds:__mklib", toSave).catch(console.error);
+=======
+    // 서버 주소(https)는 그대로, data URL은 이미지별 문서로 분리 저장
+    packImgs(mockupLib.filter(x=>x.url),"url","ds:mkimg",x=>x.name).then(l=>sv("ds:__mklib", l));
+>>>>>>> Stashed changes
   },[mockupLib]);
 
   // ── 드래프트 자동저장: mockup/layers/custName 변경 시 Firestore에 실시간 저장
@@ -773,8 +895,13 @@ function DesignTool() {
     if(!draftLoadedRef.current) return; // 드래프트 로드 전 저장 방지
     clearTimeout(draftTimerRef.current);
     draftTimerRef.current = setTimeout(()=>{
+<<<<<<< Updated upstream
       sv("ds:__draft", {mockup, layers, custName, updatedAt: new Date().toISOString()})
         .catch(e=>console.warn("드래프트 저장 실패",e));
+=======
+      idbSet("draft", {mockup, layers, custName, updatedAt: new Date().toISOString()})
+        .catch(e=>notifyFail("작업 중인 시안 자동저장 실패: "+(e?.message||e)));
+>>>>>>> Stashed changes
     }, 800); // 800ms 디바운스
     return ()=>clearTimeout(draftTimerRef.current);
   },[mockup, layers, custName]);
@@ -813,6 +940,7 @@ function DesignTool() {
     const custom = fonts.filter(f=>!builtinNames.has(f.name));
     const target = custom.length ? custom[custom.length-1] : fonts[fonts.length-1];
     return { family: target?.value||target?.name||"'Arial Black',sans-serif", weight: target?.weight||"400" };
+<<<<<<< Updated upstream
   };
 
   // 등판 1줄: 영문명 한 줄 — 등판 중앙 배치, 크기 25, 현재 폰트
@@ -914,11 +1042,118 @@ const addLogo = (file) => {
       }; img.src=e.target.result;
     }; r.readAsDataURL(file);
   };
+=======
+  };
+
+  // 등판 1줄: 영문명 한 줄 — 등판 중앙 배치, 크기 25, 현재 폰트
+  const addBackPanel1 = () => {
+    const id = nid();
+    const {family, weight} = getActiveFont();
+    setLayers(p=>[...p,{
+      id, type:"text", text:"YU NA RAE",
+      x:BACK_X, y:BACK_Y,
+      fontSize:25, fontFamily:family, fontWeight:weight,
+      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
+      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
+    }]);
+    setSel(id); setRTab("props");
+  };
+
+  // 등판 2줄: 한글명(위) + 영문명(아래) 두 줄 — 등판 중앙 배치
+  const addBackPanel2 = () => {
+    const id1=nid(), id2=nid();
+    const {family, weight} = getActiveFont();
+    const base = { type:"text", x:BACK_X, fontFamily:family, fontWeight:weight,
+      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
+      italic:false, letterSpacing:0, textAlign:"center", scaleX:1 };
+    setLayers(p=>[...p,
+      {...base, id:id1, text:"홍길동",    fontSize:25, y:115},
+      {...base, id:id2, text:"YU NA RAE", fontSize:25, y:149},
+    ]);
+    setSel(id1); setRTab("props");
+    toast("등판 2줄 레이아웃 추가!");
+  };
+
+  // 스폰 등판: 스폰서 로고 위치용 텍스트 플레이스홀더 (추후 로고 레이어로 확장 예정)
+  const addSponBack = () => {
+    const id = nid();
+    const {family, weight} = getActiveFont();
+    setLayers(p=>[...p,{
+      id, type:"text", text:"SPONSOR",
+      x:BACK_X, y:Math.round(PH*0.32),
+      fontSize:14, fontFamily:family, fontWeight:weight,
+      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
+      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
+    }]);
+    setSel(id); setRTab("props");
+    toast("스폰 등판 플레이스홀더 추가!");
+  };
+  // ── 목업 라이브러리: 여러 파일 추가
+const addToLib = async (files) => {
+  const arr = Array.from(files).filter(f=>f.type.startsWith("image/"));
+  if(!arr.length) return;
+  const total = arr.length;
+  let savedCount=0;
+  const newItems=[];
+  for(let i=0; i<arr.length; i++){
+    const file = arr[i];
+    const name = file.name.replace(/\.[^/.]+$/,"");
+    setUpProg({current:i+1, total, name});
+    try{
+      const path = `mockup_lib/${name}_${Date.now()}`;
+      const url  = await uploadImage(file, path);
+      newItems.push({name, url});
+      savedCount++;
+    }catch(e){ console.warn(`업로드 실패: ${file.name}`, e); }
+  }
+  setUpProg(null);
+  if(!newItems.length){ toast("업로드 실패", false); return; }
+  // setState 순수하게: sv 호출은 mockupLib useEffect가 자동 처리
+  setLib(prev => {
+    const map = Object.fromEntries(prev.map(x=>[x.name,x]));
+    newItems.forEach(x=>{ map[x.name]=x; });
+    return Object.values(map);
+  });
+  toast(`${savedCount}개 이미지 등록 완료!`);
+};
+const removeFromLib = async (name) => {
+  // Firebase Storage 파일 삭제 시도 (URL에서 경로 추출)
+  const item = mockupLib.find(x=>x.name===name);
+  if(item?.url && item.url.startsWith("https://")){
+    try{
+      const storageRef = ref(storage, decodeURIComponent(item.url.split("/o/")[1]?.split("?")[0]||""));
+      await deleteObject(storageRef);
+    }catch{}
+  }
+  // setState 순수하게: sv 호출은 mockupLib useEffect가 자동 처리
+  setLib(prev => prev.filter(x=>x.name!==name));
+  if(selLib===name) setSelLib("");
+};
+const selectFromLib = (name) => {
+  setSelLib(name);
+  const item = mockupLib.find(x=>x.name===name);
+  if(item) setMockup(item.url || item.src);
+};
+
+const addLogo = async (file) => {
+    if(!file)return;
+    try{
+      const src = await shrinkImage(file, 800);
+      const img = new Image(); img.src = src; await img.decode();
+      const ratio=img.width/img.height; const w=Math.min(150,img.width); const h=w/ratio;
+      const id=nid(); setLayers(p=>[...p,{id,type:"logo",src,x:PW/2-w/2,y:PH/2-h/2,width:w,height:h}]);
+      setSel(id); setRTab("props");
+    }catch(e){ toast("로고를 불러오지 못했습니다",false); }
+  };
+>>>>>>> Stashed changes
   // ── 폰트 다중 등록: IndexedDB(로컬캐시) + Firebase Storage(다른기기) + 로딩바
   const loadFonts = async(files) => {
     const arr = Array.from(files).filter(f=>/\.(ttf|otf|woff|woff2)$/i.test(f.name));
     if(!arr.length) return;
+<<<<<<< Updated upstream
     fontLoadedRef.current = true; // 로드 전에 true로 설정해 저장 useEffect 활성화
+=======
+>>>>>>> Stashed changes
     const total = arr.length;
     let successCount = 0;
     const newFonts = [];
@@ -936,6 +1171,7 @@ const addLogo = (file) => {
         await ff.load();
         document.fonts.add(ff);
         setFontProg({current:i+1, total, name, pct:60});
+<<<<<<< Updated upstream
         // 4) Firebase Storage 업로드 (다른 기기 공유용)
         let url = "";
         try{
@@ -945,6 +1181,15 @@ const addLogo = (file) => {
           setFontProg({current:i+1, total, name, pct:100});
         }catch(e){ console.warn("폰트 Firebase 업로드 실패 (로컬은 유지됨):",e); }
         newFonts.push({name, value:name, weight:"400", url});
+=======
+        // 4) 서버(Firestore)에 나눠 저장 (다른 기기 공유용)
+        let chunks;
+        try{
+          chunks = await fileSave("ds:fontfile:"+name, buf);
+          setFontProg({current:i+1, total, name, pct:100});
+        }catch(e){ console.warn("폰트 서버 저장 실패 (이 기기에는 유지됨):",e); }
+        newFonts.push({name, value:name, weight:"400", chunks});
+>>>>>>> Stashed changes
         successCount++;
       }catch(e){
         console.error("폰트 로드 실패:",file.name,e);
@@ -957,7 +1202,11 @@ const addLogo = (file) => {
       const added = newFonts.filter(f=>!existing.has(f.name));
       return [...prev, ...added];
     });
+<<<<<<< Updated upstream
     toast(`폰트 ${successCount}개 등록 완료!${newFonts.some(f=>f.url)?" ☁️":" 💾"}`);
+=======
+    toast(`폰트 ${successCount}개 등록 완료!${newFonts.every(f=>f.chunks)?" ☁️":" ⚠️ 이 컴퓨터에만 저장됨"}`);
+>>>>>>> Stashed changes
   };
 
   const onLayerMD = (e,id,mode="move") => {
@@ -1074,7 +1323,11 @@ const addLogo = (file) => {
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
     const meta = { key:k, custName:k, savedAt, layerCount:layers.length };
     // 전체 데이터 저장 (mockup URL + layers 전체 속성)
+<<<<<<< Updated upstream
     await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt });
+=======
+    if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt }))){ toast("저장 실패",false); return; }
+>>>>>>> Stashed changes
     // 목록 업데이트 (동일 거래처명이면 덮어씀)
     const prevList = await ld("ds:__saves",[]);
     const filtered = prevList.filter(x=>(typeof x==="string"?x:x.key) !== k);
@@ -1228,6 +1481,10 @@ const addLogo = (file) => {
             }
             // IndexedDB 캐시 삭제
             try{ await idbDel("font:"+fname); }catch{}
+<<<<<<< Updated upstream
+=======
+            if(item?.chunks) await fileDel("ds:fontfile:"+fname, item.chunks);
+>>>>>>> Stashed changes
             setFonts(p=>p.filter(x=>x.name!==fname));
           };
           return (
@@ -1288,7 +1545,7 @@ const addLogo = (file) => {
         </div>
         <div ref={prevRef} style={{...D.preview,...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
           onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
-          onDrop={e=>{e.preventDefault();setDrag(false);const f=e.dataTransfer.files[0];if(f?.type.startsWith("image/")){const r=new FileReader();r.onload=ev=>setMockup(ev.target.result);r.readAsDataURL(f);}}}>
+          onDrop={e=>{e.preventDefault();setDrag(false);const f=e.dataTransfer.files[0];if(f?.type.startsWith("image/")){shrinkImage(f,1600).then(setMockup).catch(()=>toast("이미지를 불러오지 못했습니다",false));}}}>
           {mockup ? <img src={mockup} style={{width:"100%",height:"100%",objectFit:"cover",userSelect:"none",pointerEvents:"none"}} alt="" draggable={false} /> : <div style={D.drop}>🖼 목업 이미지를 드래그하거나 좌측에서 등록</div>}
           {layers.map(l=>l.type==="text"
             ? <TextLayerEl key={l.id} layer={l} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onClick={e=>{e.stopPropagation();if(e.shiftKey){setSelIds(p=>{const n=new Set(p);n.has(l.id)?n.delete(l.id):n.add(l.id);return n;});}else{setSelIds(new Set([l.id]));}setSel(l.id);setRTab("props");}} />
