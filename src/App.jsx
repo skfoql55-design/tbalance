@@ -2399,7 +2399,14 @@ function InventoryPage({db}){
         ))}
       </div>
       {tab==="uniform"&&<>
-        {lowU.length>0&&<div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #d97706",borderRadius:8,padding:"8px 14px",marginBottom:12,color:"#92400e",fontSize:12}}>⚠️ 재고 부족: {lowU.map(u=>u.name).join(", ")}</div>}
+        {lowU.length>0&&<details style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:"10px 14px",marginBottom:12,fontSize:13,color:"#111827"}}>
+          <summary style={{cursor:"pointer",fontWeight:600}}>재고 부족 <span style={{color:"#d97706"}}>{lowU.length}종</span> <span style={{fontWeight:400,color:"#6b7280",fontSize:12}}>3벌 이하인 사이즈가 있어요 · 눌러서 펼치기</span></summary>
+          <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:10}}>
+            {lowU.map(u=><span key={u.id||u.name} style={{border:"1px solid #fde68a",background:"#fffbeb",borderRadius:999,padding:"4px 10px",fontSize:12}}>
+              {u.name} <span style={{color:"#b45309"}}>{Object.entries(u.sizes||{}).filter(([,v])=>Number(v||0)>0&&Number(v||0)<=3).map(([k,v])=>`${k}:${v}`).join(" ")}</span>
+            </span>)}
+          </div>
+        </details>}
         <UniformListView uniforms={uniforms} onEdit={u=>setUM({mode:"edit",data:u})} onDel={delU} onIO={d=>d.mode==="out"?setOM(d.item):setIO(d)} onAdd={()=>setUM("add")}/>
       </>}
       {tab==="equip"&&<>
