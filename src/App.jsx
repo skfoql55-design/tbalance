@@ -1322,7 +1322,7 @@ const addLogo = async (file) => {
       })()}
       {/* LEFT */}
       <div style={D.left}>
-        <Sec title="📁 목업 이미지">
+        <Sec title="1. 유니폼 고르기">
   {/* 다중 파일 드래그&드롭 존 */}
   <div
     onDragOver={e=>{e.preventDefault();if(!upProg)setLibDrag(true);}}
@@ -1416,21 +1416,24 @@ const addLogo = async (file) => {
     </div>
   </>}
 </Sec>
-        <Sec title="✏️ 텍스트 추가">
-          {["동호회명","한글명","영문명","번호","기타"].map(t=>(
-            <SBtn key={t} full onClick={()=>addText(t)} style={{marginBottom:4}}>{t}</SBtn>
-          ))}
+        <Sec title="2. 등판 글자 넣기">
+          <div style={{fontSize:12,color:"#6b7280",marginBottom:8}}>등판 자리에 바로 놓여요</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+            <button style={D.pillB} onClick={addBackPanel1}>이름 1줄</button>
+            <button style={D.pillB} onClick={addBackPanel2}>이름 2줄</button>
+            <button style={D.pillB} onClick={addSponBack}>스폰 등판</button>
+          </div>
+          <div style={{fontSize:12,color:"#6b7280",margin:"12px 0 8px"}}>글자 하나씩 추가</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+            {["동호회명","한글명","영문명","번호","기타"].map(t=>(
+              <button key={t} style={D.pill} onClick={()=>addText(t)}>{t}</button>
+            ))}
+          </div>
         </Sec>
-        <Sec title="👕 등판 레이아웃">
-          <div style={{fontSize:10,color:"#6b7280",marginBottom:5}}>현재 폰트·크기·위치 자동 적용</div>
-          <SBtn full onClick={addBackPanel1} color="#1d4ed8" style={{marginBottom:4}}>등판 1줄</SBtn>
-          <SBtn full onClick={addBackPanel2} color="#1d4ed8" style={{marginBottom:4}}>등판 2줄</SBtn>
-          <SBtn full onClick={addSponBack}   color="#1d4ed8" style={{marginBottom:4}}>스폰 등판</SBtn>
-        </Sec>
-        <Sec title="🖼 로고">
+        <Sec title="3. 로고 넣기">
           <input type="file" accept="image/*" ref={lgRef} style={{display:"none"}} onChange={e=>addLogo(e.target.files[0])} />
-          <SBtn full onClick={()=>lgRef.current.click()}>📂 로고 불러오기</SBtn>
-          <a href="https://www.remove.bg" target="_blank" rel="noreferrer" style={{display:"block",background:"#f97316",color:"white",padding:"6px 0",borderRadius:6,textAlign:"center",fontSize:12,textDecoration:"none",marginTop:5}}>🖼 배경 제거 (remove.bg)</a>
+          <button style={{...D.pill,width:"100%"}} onClick={()=>lgRef.current.click()}>로고 파일 고르기</button>
+          <a href="https://www.remove.bg" target="_blank" rel="noreferrer" style={{...D.pill,display:"block",textAlign:"center",textDecoration:"none",marginTop:6,color:"#6b7280",fontSize:12}}>로고 배경 지우기 (remove.bg)</a>
         </Sec>
         {(()=>{
           const builtinNames = new Set(BUILTIN_FONTS.map(f=>f.name));
@@ -1450,7 +1453,7 @@ const addLogo = async (file) => {
             setFonts(p=>p.filter(x=>x.name!==fname));
           };
           return (
-            <Sec title="🔤 폰트">
+            <Sec title="글꼴 추가">
               <input type="file" accept=".ttf,.otf,.woff,.woff2" ref={fnRef} style={{display:"none"}} multiple onChange={e=>loadFonts(e.target.files)} />
               <SBtn full onClick={()=>fnRef.current.click()} disabled={!!fontProg}>
                 {fontProg ? `⏳ 폰트 등록 중... (${fontProg.current}/${fontProg.total})` : "📂 폰트 불러오기"}
@@ -1499,12 +1502,12 @@ const addLogo = async (file) => {
 
       {/* CENTER */}
       <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",overflowY:"auto"}}>
-        <div style={{display:"flex",gap:8,marginBottom:8,flexWrap:"wrap",alignItems:"center"}}>
-          <input style={D.cInput} placeholder="거래처명..." value={custName} onChange={e=>setCN(e.target.value)} />
-          <SBtn onClick={saveCust} color="#3b82f6">💾 저장</SBtn>
-          <SBtn onClick={download} color="#059669">⬇ 다운로드</SBtn>
-          <SBtn onClick={copy} color="#8b5cf6">📋 복사</SBtn>
-          <SBtn onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})} color="#2563eb">👥 명단으로 만들기</SBtn>
+        <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center",width:PW,boxSizing:"border-box",background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"10px 12px"}}>
+          <input style={D.cInput} placeholder="거래처 이름을 적고 저장" value={custName} onChange={e=>setCN(e.target.value)} />
+          <button style={D.primary} onClick={saveCust}>저장</button>
+          <button style={D.pill} onClick={download}>내려받기</button>
+          <button style={D.pill} onClick={copy}>복사</button>
+          <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
         </div>
         <div ref={prevRef} style={{...D.preview,...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
           onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
@@ -1515,6 +1518,7 @@ const addLogo = async (file) => {
             : <LogoLayerEl key={l.id} layer={l} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onRMD={e=>onLayerMD(e,l.id,"resize")} onClick={e=>{e.stopPropagation();if(e.shiftKey){setSelIds(p=>{const n=new Set(p);n.has(l.id)?n.delete(l.id):n.add(l.id);return n;});}else{setSelIds(new Set([l.id]));}setSel(l.id);setRTab("props");}} />
           )}
         </div>
+        <div style={{fontSize:12,color:"#6b7280",marginTop:10}}>글자나 로고를 눌러서 끌면 옮겨져요 · Shift를 누른 채 누르면 여러 개를 같이 고를 수 있어요</div>
       </div>
 
       {/* RIGHT */}
@@ -1632,7 +1636,7 @@ const addLogo = async (file) => {
               <SBtn full onClick={()=>delLayer(sel)} color="#fee2e2">🗑 삭제</SBtn>
             </div>
           )}
-          {rTab==="props" && !selL && <div style={{color:"#9ca3af",fontSize:12,textAlign:"center",paddingTop:30}}>레이어를 선택하세요</div>}
+          {rTab==="props" && !selL && <div style={{color:"#6b7280",fontSize:13,textAlign:"center",paddingTop:30,lineHeight:1.7}}>시안 위의 글자나 로고를 누르면<br/>여기서 글꼴·크기·색을 바꿀 수 있어요</div>}
           {rTab==="layers" && (
             <div style={{display:"flex",flexDirection:"column",gap:4}}>
               {layers.length===0&&<div style={{color:"#9ca3af",fontSize:12,textAlign:"center",paddingTop:20}}>레이어 없음</div>}
@@ -1746,14 +1750,17 @@ function Handles(){
   ));
 }
 const D = {
-  left:    { width:220,background:"#ffffff",borderRadius:10,padding:10,display:"flex",flexDirection:"column",gap:12,overflowY:"auto",flexShrink:0 },
-  cInput:  { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"6px 10px",color:"#111827",fontSize:12,outline:"none",width:140 },
-  preview: { position:"relative",width:PW,height:PH,background:"#1a1a2e",borderRadius:10,overflow:"hidden",border:"2px solid #e5e7eb",flexShrink:0 },
+  left:    { width:222,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:12,display:"flex",flexDirection:"column",gap:18,overflowY:"auto",flexShrink:0 },
+  pill:    { border:"1px solid #d9dde3",borderRadius:999,padding:"7px 14px",fontSize:13,background:"#ffffff",color:"#111827",cursor:"pointer",fontFamily:"inherit" },
+  pillB:   { border:"1px solid #bfdbfe",borderRadius:999,padding:"7px 14px",fontSize:13,background:"#eff6ff",color:"#1d4ed8",cursor:"pointer",fontWeight:600,fontFamily:"inherit" },
+  primary: { border:"none",borderRadius:10,padding:"9px 20px",fontSize:14,fontWeight:700,background:"#2563eb",color:"#ffffff",cursor:"pointer",fontFamily:"inherit" },
+  cInput:  { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:10,padding:"9px 12px",color:"#111827",fontSize:14,outline:"none",flex:1,minWidth:160 },
+  preview: { position:"relative",width:PW,height:PH,background:"#1a1a2e",borderRadius:14,overflow:"hidden",border:"1px solid #e5e7eb",flexShrink:0 },
   drop:    { position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",color:"#9ca3af",fontSize:14 },
-  right:   { width:250,background:"#ffffff",borderRadius:10,display:"flex",flexDirection:"column",flexShrink:0,overflow:"hidden" },
+  right:   { width:252,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,display:"flex",flexDirection:"column",flexShrink:0,overflow:"hidden" },
   rTabs:   { display:"flex",borderBottom:"1px solid #e5e7eb" },
-  rTab:    { flex:1,padding:"10px 2px",textAlign:"center",fontSize:12,color:"#6b7280",cursor:"pointer",transition:"all 0.15s" },
-  rTabA:   { color:"#3b82f6",borderBottom:"2px solid #3b82f6",background:"#ffffff" },
+  rTab:    { flex:1,padding:"12px 2px",textAlign:"center",fontSize:13,fontWeight:600,color:"#6b7280",cursor:"pointer",transition:"all 0.15s" },
+  rTabA:   { color:"#1d4ed8",borderBottom:"2px solid #2563eb",background:"#ffffff" },
 };
 const SI = {
   inp:      { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:5,padding:"5px 7px",color:"#111827",fontSize:12,outline:"none",width:"100%",boxSizing:"border-box" },
@@ -1773,7 +1780,7 @@ function SBtn({children,onClick,color="#64748b",full=false,style={}}){
 function MBtn({children,onClick,red=false}){
   return <button onClick={onClick} style={{background:red?"#fee2e2":"#ffffff",border:"1px solid "+(red?"#ef4444":"#d9dde3"),color:"#111827",padding:"3px 8px",borderRadius:5,cursor:"pointer",fontSize:11,fontWeight:500,whiteSpace:"nowrap"}}>{children}</button>;
 }
-function Sec({title,children}){ return <div><div style={{fontSize:10,fontWeight:600,color:"#6b7280",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>{title}</div>{children}</div>; }
+function Sec({title,children}){ return <div><div style={{fontSize:13,fontWeight:700,color:"#111827",marginBottom:8}}>{title}</div>{children}</div>; }
 function FRow({label,children}){ return <div style={{marginBottom:6}}><div style={{fontSize:10,color:"#4b5563",marginBottom:3}}>{label}</div>{children}</div>; }
 function Chip({children,active,onClick,green,red}){
   const bg=active?(green?"#d1fae5":red?"#fee2e2":"#1d4ed8"):"#ffffff";
