@@ -1185,7 +1185,8 @@ const addLogo = async (file) => {
     if(!custName.trim()){ toast("거래처명 입력 필요",false); return; }
     const k = custName.trim();
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
-    const meta = { key:k, custName:k, savedAt, layerCount:layers.length, club:saves.find(x=>x.key===k)?.club||openClub||k };
+    const old = saves.find(x=>x.key===k);
+    const meta = { ...old, key:k, custName:k, savedAt, layerCount:layers.length, club:old?.club||openClub||k };
     // 전체 데이터 저장 (mockup URL + layers 전체 속성)
     if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt }))){ toast("저장 실패",false); return; }
     // 목록 업데이트 (동일 거래처명이면 덮어씀)
@@ -1210,7 +1211,8 @@ const addLogo = async (file) => {
     const d=await ld(`ds:cust:${k}`,null); if(!d) return;
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
     if(!(await sv(`ds:cust:${name}`,{...d,custName:name,savedAt}))){ toast("복제 실패",false); return; }
-    const next=[{key:name,custName:name,savedAt,layerCount:(d.layers||[]).length,club:name},...(await ld("ds:__saves",[]))];
+    const o=saves.find(x=>x.key===k);
+    const next=[{key:name,custName:name,savedAt,layerCount:(d.layers||[]).length,club:name,lines:o?.lines,uniform:o?.uniform},...(await ld("ds:__saves",[]))];
     await sv("ds:__saves",next); setSaves(next); setOpenClub(name); setClubQ("");
     await loadCust(name);
   };
@@ -1565,7 +1567,10 @@ const addLogo = async (file) => {
                     {openClub===c && g[c].map(x=>(
                       <div key={x.key} style={{display:"flex",alignItems:"center",gap:4,padding:"5px 8px 5px 10px",borderTop:"1px solid #e5e7eb"}}>
                         <span onClick={()=>loadCust(x.key)} title={x.custName}
-                          style={{flex:1,fontSize:11,cursor:"pointer",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:custName===x.custName?"#1d4ed8":"#374151"}}>{x.custName}</span>
+                          style={{flex:1,minWidth:0,fontSize:11,cursor:"pointer",color:custName===x.custName?"#1d4ed8":"#374151"}}>
+                          <div style={{fontWeight:600}}>{[x.lines,x.uniform].filter(Boolean).join(" · ")||"표시 없음"}</div>
+                          <div style={{color:"#6b7280",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.custName}</div>
+                        </span>
                         <button onClick={()=>dupCust(x.key)} style={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:4,padding:"2px 7px",fontSize:10,cursor:"pointer",flexShrink:0}}>복제</button>
                       </div>
                     ))}
@@ -1606,7 +1611,7 @@ const addLogo = async (file) => {
                     {/* 저장 날짜·시간 + 레이어 수 */}
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
                       <span style={{fontSize:10,color:"#6b7280"}}>
-                        {date ? `🕐 ${date}` : "날짜 없음"}
+                        {[item.lines,item.uniform,date].filter(Boolean).join(" · ")||"날짜 없음"}
                       </span>
                       {cnt!=null && (
                         <span style={{fontSize:10,color:"#9ca3af"}}>
