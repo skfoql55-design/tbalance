@@ -161,6 +161,13 @@ const fileLoad = async (key, n) => {
 const fileDel = (key, n) => Promise.all(Array.from({ length: n||0 }, (_, i) =>
   deleteDoc(doc(db, COLL, `${key}:${i}`.replace(/[:/]/g, "_"))).catch(()=>{})));
 
+// 일러스트에서 옮긴 시안(레이어 id가 A로 시작)은 포토샵 원본보다 29px쯤 아래에 들어가 있어서, 열 때 한 번 올려 줌. up 표시가 있으면 이미 올린 것
+const loadDesign = async k => {
+  const d=await ld(`ds:cust:${k}`,null), ls=d?.layers;
+  if(!ls?.length || String(ls[0].id)[0]!=="A" || ls[0].up) return d;
+  const top=Math.min(...ls.map(l=>l.box?l.box.y:l.y)), dy=top>=100&&top<200?-29:0;
+  return {...d,layers:ls.map(l=>l.box?{...l,up:1,box:{...l.box,y:l.box.y+dy}}:{...l,up:1,y:l.y+dy})};
+};
 const gid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const td  = () => new Date().toISOString().slice(0,10);
 const fmt = n => Number(n||0).toLocaleString("ko-KR");
@@ -1325,7 +1332,7 @@ const selectFromLib = (name) => {
     toast(`💾 "${k}" 저장 완료! (${savedAt})`);
   };
   const loadCust = async(k)=>{ try{
-    const d=await ld(`ds:cust:${k}`,null); if(!d)return;
+    const d=await loadDesign(k); if(!d)return;
     setMockup(d.mockup?.startsWith("fsimg:") ? await ld(d.mockup.slice(6),null) : d.mockup||null);
     const ls=await fitBoxLayers(d.layers||[]);
     setLayers(ls);
@@ -1347,7 +1354,7 @@ const selectFromLib = (name) => {
         thumbBusy.current.add(m.key);
         let u="";
         try{
-          const d=await ld(`ds:cust:${m.key}`,null);
+          const d=await loadDesign(m.key);
           let mk=d?.mockup||null;
           if(mk?.startsWith("fsimg:")){ if(!mkCache.current.has(mk)) mkCache.current.set(mk,ld(mk.slice(6),null)); mk=await mkCache.current.get(mk); }
           u=(await renderCanvas(0.45,await fitBoxLayers(d?.layers||[]),mk)).toDataURL("image/jpeg",0.75);
@@ -1459,7 +1466,7 @@ const selectFromLib = (name) => {
   const dupCust = async(k)=>{
     const name=(window.prompt("새 거래처 이름","")||"").trim(); if(!name) return;
     if(saves.some(x=>x.key===name)){ toast("같은 이름의 시안이 이미 있습니다",false); return; }
-    const d=await ld(`ds:cust:${k}`,null); if(!d) return;
+    const d=await loadDesign(k); if(!d) return;
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
     if(!(await sv(`ds:cust:${name}`,{...d,custName:name,savedAt}))){ toast("복제 실패",false); return; }
     const o=saves.find(x=>x.key===k);
