@@ -782,7 +782,9 @@ function DesignTool() {
   const fontLoadedRef           = useRef(false); // 폰트 초기 로드 여부
   const [custName, setCN]     = useState("");
   const [saves, setSaves]     = useState([]);
-  const [saveQ, setSaveQ]     = useState(""); // [{key,custName,savedAt,layerCount}]
+  const [saveQ, setSaveQ]     = useState("");
+  const [clubQ, setClubQ]     = useState("");
+  const [openClub, setOpenClub] = useState(""); // [{key,custName,savedAt,layerCount}]
   const [rTab, setRTab]       = useState("props");
   const [toast_, setToast]    = useState(null);
   const [drag, setDrag]       = useState(false);
@@ -1183,7 +1185,7 @@ const addLogo = async (file) => {
     if(!custName.trim()){ toast("거래처명 입력 필요",false); return; }
     const k = custName.trim();
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
-    const meta = { key:k, custName:k, savedAt, layerCount:layers.length };
+    const meta = { key:k, custName:k, savedAt, layerCount:layers.length, club:saves.find(x=>x.key===k)?.club||openClub||k };
     // 전체 데이터 저장 (mockup URL + layers 전체 속성)
     if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt }))){ toast("저장 실패",false); return; }
     // 목록 업데이트 (동일 거래처명이면 덮어씀)
@@ -1202,6 +1204,16 @@ const addLogo = async (file) => {
     setSel(null); setSelIds(new Set());
     toast(`📂 "${d.custName||k}" 불러오기 완료!`);
   }catch(e){ console.error(e); toast("불러오기 실패",false); } };
+  const dupCust = async(k)=>{
+    const name=(window.prompt("새 거래처 이름","")||"").trim(); if(!name) return;
+    if(saves.some(x=>x.key===name)){ toast("같은 이름의 시안이 이미 있습니다",false); return; }
+    const d=await ld(`ds:cust:${k}`,null); if(!d) return;
+    const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+    if(!(await sv(`ds:cust:${name}`,{...d,custName:name,savedAt}))){ toast("복제 실패",false); return; }
+    const next=[{key:name,custName:name,savedAt,layerCount:(d.layers||[]).length,club:name},...(await ld("ds:__saves",[]))];
+    await sv("ds:__saves",next); setSaves(next); setOpenClub(name); setClubQ("");
+    await loadCust(name);
+  };
   const delCust = async(k)=>{
     const list = await ld("ds:__saves",[]);
     const next = list.filter(x=>(typeof x==="string"?x:x.key) !== k);
@@ -1412,7 +1424,7 @@ const addLogo = async (file) => {
       {/* RIGHT */}
       <div style={D.right}>
         <div style={D.rTabs}>
-          {[["props","⚙️ 속성"],["layers","📋 레이어"],["saves","📂 저장"]].map(([k,l])=>(
+          {[["props","속성"],["layers","레이어"],["clubs","거래처"],["saves","저장"]].map(([k,l])=>(
             <div key={k} style={{...D.rTab,...(rTab===k?D.rTabA:{})}} onClick={()=>setRTab(k)}>{l}</div>
           ))}
         </div>
@@ -1537,6 +1549,32 @@ const addLogo = async (file) => {
               ))}
             </div>
           )}
+          {rTab==="clubs" && (()=>{
+            const g={}; saves.forEach(x=>{ const c=x.club||x.custName; (g[c]=g[c]||[]).push(x); });
+            const names=Object.keys(g).filter(c=>c.toLowerCase().includes(clubQ.toLowerCase())).sort((a,b)=>a.localeCompare(b,"ko"));
+            return (
+              <div style={{display:"flex",flexDirection:"column",gap:4}}>
+                <input style={SI.inp} placeholder={`거래처 검색 (${Object.keys(g).length}곳)`} value={clubQ} onChange={e=>setClubQ(e.target.value)} />
+                {names.slice(0,80).map(c=>(
+                  <div key={c} style={{border:"1px solid #e5e7eb",borderRadius:8,background:openClub===c?"#eff4ff":"#ffffff"}}>
+                    <div onClick={()=>{ setOpenClub(c); loadCust(g[c][0].key); }}
+                      style={{display:"flex",justifyContent:"space-between",gap:6,padding:"8px 10px",cursor:"pointer",fontSize:13,fontWeight:600}}>
+                      <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c}</span>
+                      <span style={{color:"#6b7280",fontWeight:400,flexShrink:0}}>{g[c].length}</span>
+                    </div>
+                    {openClub===c && g[c].map(x=>(
+                      <div key={x.key} style={{display:"flex",alignItems:"center",gap:4,padding:"5px 8px 5px 10px",borderTop:"1px solid #e5e7eb"}}>
+                        <span onClick={()=>loadCust(x.key)} title={x.custName}
+                          style={{flex:1,fontSize:11,cursor:"pointer",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:custName===x.custName?"#1d4ed8":"#374151"}}>{x.custName}</span>
+                        <button onClick={()=>dupCust(x.key)} style={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:4,padding:"2px 7px",fontSize:10,cursor:"pointer",flexShrink:0}}>복제</button>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+                {names.length>80 && <div style={{fontSize:11,color:"#6b7280",textAlign:"center"}}>검색해서 더 찾기</div>}
+              </div>
+            );
+          })()}
           {rTab==="saves" && (
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
               <div style={{fontSize:10,color:"#6b7280",marginBottom:4}}>
