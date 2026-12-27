@@ -1502,7 +1502,7 @@ const selectFromLib = (name) => {
         const upd=(i,k,v)=>setFo(f=>({...f,rows:f.rows.map((r,j)=>j===i?{...r,[k]:v}:r)}));
         const readImg=async file=>{
           if(!file||fo.busy) return;
-          if(!getKey()){ setFo(f=>({...f,keyEdit:true,err:"먼저 API 키를 한 번 넣어 주세요."})); return; }
+          if(!getKey()){ setFo(f=>({...f,keyEdit:true,err:"오른쪽 위 톱니바퀴에서 API 키를 먼저 한 번 넣어 주세요."})); return; }
           setFo(f=>({...f,busy:true,err:""}));
           try{
             const out=await readRosterImage(await shrinkImage(file,2000));
@@ -1519,6 +1519,18 @@ const selectFromLib = (name) => {
                 <div style={{flex:1,minWidth:240}}>
                   <div style={{fontSize:17,fontWeight:700,color:"#111827"}}>공장 주문서 만들기</div>
                   <div style={{fontSize:13,color:"#6b7280",marginTop:4}}>명단을 붙여넣으면 늘 쓰던 유니폼주문서 엑셀 양식에 채워서 내려받아요.</div>
+                </div>
+                <div style={{position:"relative"}}>
+                  <button title="설정 (API 키)" aria-label="설정" style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>⚙</button>
+                  {fo.keyEdit && <form style={{position:"absolute",right:0,top:"calc(100% + 8px)",zIndex:5,width:340,background:"#ffffff",border:"1px solid #d9dde3",borderRadius:12,padding:14,boxShadow:"0 8px 24px rgba(0,0,0,.12)",display:"flex",flexDirection:"column",gap:8}}
+                    onSubmit={e=>{e.preventDefault(); setKey(e.target.k.value); setFo(f=>({...f,keyEdit:false,err:""}));}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#111827"}}>Claude API 키</div>
+                    <div style={{fontSize:12,color:"#6b7280"}}>{getKey()?"저장되어 있어요. 바꾸려면 새 키를 넣고, 지우려면 비운 채 저장하세요.":"명단 이미지를 읽을 때 써요. 이 컴퓨터의 이 브라우저에만 저장돼요."}</div>
+                    <div style={{display:"flex",gap:6}}>
+                      <input name="k" type="password" autoComplete="off" placeholder="sk-ant-…" style={inp} />
+                      <button style={{...D.primary,whiteSpace:"nowrap"}}>저장</button>
+                    </div>
+                  </form>}
                 </div>
                 <button style={D.pill} onClick={()=>setFo(null)}>닫기</button>
                 <button disabled={!fo.rows.length} onClick={foDownload}
@@ -1538,12 +1550,7 @@ const selectFromLib = (name) => {
                     <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
                       <label style={{...D.primary,cursor:fo.busy?"wait":"pointer",opacity:fo.busy?.6:1}}>{fo.busy?"읽는 중… (30초쯤 걸려요)":"이미지 고르기"}
                         <input type="file" accept="image/*" hidden disabled={fo.busy} onChange={e=>{readImg(e.target.files[0]); e.target.value="";}} /></label>
-                      <button style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>{getKey()?"API 키 저장됨 · 바꾸기":"API 키 넣기"}</button>
                     </div>
-                    {fo.keyEdit && <form style={{display:"flex",gap:6}} onSubmit={e=>{e.preventDefault(); setKey(e.target.k.value); setFo(f=>({...f,keyEdit:false,err:""}));}}>
-                      <input name="k" type="password" autoComplete="off" placeholder="sk-ant-… (이 컴퓨터의 이 브라우저에만 저장돼요)" style={inp} />
-                      <button style={{...D.primary,whiteSpace:"nowrap"}}>저장</button>
-                    </form>}
                     {fo.err && <div style={{fontSize:12,color:"#b91c1c"}}>{fo.err}</div>}
                     {fo.rows.some(r=>r.unsure) && <div style={{fontSize:12,color:"#b45309"}}>노란 줄은 글자가 흐려서 확실하지 않아요. 이미지와 꼭 대조해 주세요.</div>}
                   </div>
