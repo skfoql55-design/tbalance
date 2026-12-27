@@ -679,7 +679,7 @@ function MainApp({ user, onLogout }) {
         {/* DesignTool: 탭 이탈 시에도 상태 유지를 위해 항상 마운트, display:none으로 숨김 */}
         <div style={{ flex:1, overflowY:"auto", padding: isMobile ? 12 : 20,
           paddingBottom: isMobile ? 80 : 20, display: page==="design" ? "block" : "none" }}>
-          <DesignTool isMobile={isMobile}/>
+          <DesignTool isMobile={isMobile} db={db}/>
         </div>
         <div style={{ flex:1, overflowY:"auto", padding: isMobile ? 12 : 20,
           paddingBottom: isMobile ? 80 : 20, display: page!=="design" ? "block" : "none" }}>
@@ -777,7 +777,7 @@ console.assert(romanize("김재원")==="KIM JAE WON" && romanize("최유영")===
 const STYLE_KEYS=["fontFamily","fontWeight","fontSize","color","strokeColor","strokeWidth","italic","letterSpacing","scaleX","fitW"];
 const COLORS=["#ffffff","#000000","#ffdd00","#ff3333","#3399ff","#00cc66","#ff6600","#cc33ff","#ff99cc","#99ccff"];
 
-function DesignTool() {
+function DesignTool({db}) {
   const [mockup, setMockup]   = useState(null);
   const [mockupLib, setLib]   = useState([]);    // {name,src}[] 등록된 목업 라이브러리
   const [selLib, setSelLib]   = useState("");    // 드롭다운 선택값
@@ -826,6 +826,8 @@ function DesignTool() {
   const [saveQ, setSaveQ]     = useState("");
   const [clubQ, setClubQ]     = useState("");
   const [roster, setRoster]   = useState(null);
+  const [vers, setVers]       = useState(null);      // 수정 기록 창 [{slot,savedAt,layerCount}]
+  const [memo, setMemo]       = useState("");
   const [openClub, setOpenClub] = useState(""); // [{key,custName,savedAt,layerCount}]
   const [rTab, setRTab]       = useState("props");
   const [toast_, setToast]    = useState(null);
@@ -894,6 +896,7 @@ function DesignTool() {
         if(draft.mockup) setMockup(draft.mockup);
         if(draft.layers?.length) setLayers(draft.layers);
         if(draft.custName) setCN(draft.custName);
+        if(draft.memo) setMemo(draft.memo);
       }
     }catch(e){ console.warn("드래프트 복원 실패",e); }
     finally{ draftLoadedRef.current = true; }
@@ -913,11 +916,11 @@ function DesignTool() {
     if(!draftLoadedRef.current) return; // 드래프트 로드 전 저장 방지
     clearTimeout(draftTimerRef.current);
     draftTimerRef.current = setTimeout(()=>{
-      idbSet("draft", {mockup, layers, custName, updatedAt: new Date().toISOString()})
+      idbSet("draft", {mockup, layers, custName, memo, updatedAt: new Date().toISOString()})
         .catch(e=>notifyFail("작업 중인 시안 자동저장 실패: "+(e?.message||e)));
     }, 800); // 800ms 디바운스
     return ()=>clearTimeout(draftTimerRef.current);
-  },[mockup, layers, custName]);
+  },[mockup, layers, custName, memo]);
 
   // ── selIds → selIdsRef 동기화
   useEffect(()=>{ selIdsRef.current = selIds; },[selIds]);
@@ -1060,19 +1063,6 @@ const addToLib = async (files) => {
     return Object.values(map);
   });
   toast(`${savedCount}개 이미지 등록 완료!`);
-};
-const removeFromLib = async (name) => {
-  // Firebase Storage 파일 삭제 시도 (URL에서 경로 추출)
-  const item = mockupLib.find(x=>x.name===name);
-  if(item?.url && item.url.startsWith("https://")){
-    try{
-      const storageRef = ref(storage, decodeURIComponent(item.url.split("/o/")[1]?.split("?")[0]||""));
-      await deleteObject(storageRef);
-    }catch{}
-  }
-  // setState 순수하게: sv 호출은 mockupLib useEffect가 자동 처리
-  setLib(prev => prev.filter(x=>x.name!==name));
-  if(selLib===name) setSelLib("");
 };
 const selectFromLib = (name) => {
   setSelLib(name);
@@ -1315,7 +1305,13 @@ const selectFromLib = (name) => {
     const old = saves.find(x=>x.key===k);
     const meta = { ...old, key:k, custName:k, savedAt, layerCount:layers.length, club:old?.club||openClub||k };
     // 전체 데이터 저장 (mockup URL + layers 전체 속성)
-    if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt }))){ toast("저장 실패",false); return; }
+    // 수정 기록: 덮어쓰기 전 모양을 5칸에 돌려 가며 남김
+    const prev = old && await ld(`ds:cust:${k}`,null);
+    if(prev && JSON.stringify(prev.layers)!==JSON.stringify(layers)){
+      const vl=await ld(`ds:verlist:${k}`,[]), slot=((vl[0]?.slot??-1)+1)%5;
+      if(await sv(`ds:ver:${k}:${slot}`,prev)) await sv(`ds:verlist:${k}`,[{slot,savedAt:prev.savedAt||old.savedAt,layerCount:(prev.layers||[]).length},...vl.filter(v=>v.slot!==slot)]);
+    }
+    if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt, memo }))){ toast("저장 실패",false); return; }
     // 목록 업데이트 (동일 거래처명이면 덮어씀)
     const prevList = await ld("ds:__saves",[]);
     const filtered = prevList.filter(x=>(typeof x==="string"?x:x.key) !== k);
@@ -1328,10 +1324,13 @@ const selectFromLib = (name) => {
   const loadCust = async(k)=>{ try{
     const d=await ld(`ds:cust:${k}`,null); if(!d)return;
     setMockup(d.mockup?.startsWith("fsimg:") ? await ld(d.mockup.slice(6),null) : d.mockup||null);
-    setLayers(await fitBoxLayers(d.layers||[]));
+    const ls=await fitBoxLayers(d.layers||[]);
+    setLayers(ls);
     setCN(d.custName||k);
+    setMemo(d.memo||"");
     setSel(null); setSelIds(new Set());
     toast(`📂 "${d.custName||k}" 불러오기 완료!`);
+    return ls;
   }catch(e){ console.error(e); toast("불러오기 실패",false); } };
   // ── 작업 내역: 최근에 저장한 순서(목록 맨 앞이 가장 최근) + 미리보기 그림은 보이는 것만 차례로 만듦
   const histList = hist ? saves.filter(x=>typeof x!=="string"&&[x.custName,x.club,x.uniform,x.lines].join(" ").toLowerCase().includes(hist.q.toLowerCase())).slice(0,hist.n) : [];
@@ -1356,6 +1355,72 @@ const selectFromLib = (name) => {
     return ()=>{ off=true; };
   },[!!hist,hist?.q,hist?.n,saves]);
 
+  // ── 3단계: 수정 기록 · 고객 확인용 · 작업지시서 · 주문 등록 · 추가 주문
+  const openVers = async()=>{ const k=custName.trim(); if(!k){ toast("먼저 시안을 열거나 저장해 주세요",false); return; } setVers(await ld(`ds:verlist:${k}`,[])); };
+  const restoreVer = async v=>{
+    const d=await ld(`ds:ver:${custName.trim()}:${v.slot}`,null); if(!d) return;
+    pushHist();
+    setMockup(d.mockup?.startsWith("fsimg:") ? await ld(d.mockup.slice(6),null) : d.mockup||null);
+    setLayers(await fitBoxLayers(d.layers||[])); setMemo(d.memo||""); setSel(null); setSelIds(new Set()); setVers(null);
+    toast("예전 모양으로 되돌렸어요. 저장을 눌러야 반영돼요");
+  };
+  const sheetInfo = ()=>{ const m=saves.find(x=>x.key===custName.trim()); return {m, club:m?.club||openClub||custName.trim()||"거래처 미정", uniform:m?.uniform||"", lines:m?.lines||""}; };
+  const confirmSheet = async()=>{
+    const d=await renderCanvas(2), tl=layers.filter(l=>l.type==="text"&&l.text.trim()), info=sheetInfo();
+    const F="'Pretendard','Malgun Gothic',sans-serif", top=120, rows=Math.ceil(tl.length/2), W=d.width;
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=top+d.height+110+(rows?80+rows*46:0)+(memo?50:0);
+    const c=cv.getContext("2d"); c.fillStyle="#ffffff"; c.fillRect(0,0,cv.width,cv.height); c.textBaseline="middle";
+    c.fillStyle="#111827"; c.font=`700 40px ${F}`; c.fillText(`${info.club} 등판 시안`,40,50,W-80);
+    c.fillStyle="#6b7280"; c.font=`400 24px ${F}`; c.fillText([info.uniform,info.lines,new Date().toLocaleDateString("ko-KR")].filter(Boolean).join("  ·  "),40,95,W-80);
+    c.drawImage(d,0,top);
+    let y=top+d.height+45;
+    if(rows){
+      c.fillStyle="#111827"; c.font=`700 28px ${F}`; c.fillText("들어가는 글자 · 철자와 띄어쓰기를 확인해 주세요",40,y);
+      c.font=`400 28px ${F}`; tl.forEach((l,i)=>c.fillText(`${i+1}. ${l.text}`,40+(i%2)*(W/2-20),y+50+Math.floor(i/2)*46,W/2-60));
+      y+=60+rows*46;
+    }
+    if(memo){ c.fillStyle="#374151"; c.font=`400 24px ${F}`; c.fillText(`메모: ${memo}`,40,y,W-80); y+=50; }
+    c.fillStyle="#b91c1c"; c.font=`600 24px ${F}`;
+    c.fillText("확인해 주신 뒤에 제작에 들어가며, 제작이 시작되면 수정이 어렵습니다.",40,y);
+    c.fillText("보시는 화면에 따라 실제 색과 조금 다를 수 있습니다.",40,y+36);
+    const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}_확인용.png`; a.click(); toast("고객 확인용 그림을 내려받았어요");
+  };
+  const workSheet = async(rows=[])=>{
+    const w=window.open("","_blank"); if(!w){ toast("새 창이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요",false); return; }
+    // ponytail: 1px=2.276mm 는 일러스트 100(L) 실제사이즈 한 쌍으로 맞춘 배율, 다른 사이즈는 비례로 달라짐
+    const info=sheetInfo(), img=(await renderCanvas(2)).toDataURL("image/jpeg",0.9), cm=px=>(px*0.2276).toFixed(1);
+    const esc=t=>String(t??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+    const sw=col=>`<span class="sw" style="background:${esc(col)}"></span>${esc(col)}`;
+    const lr=layers.map((l,i)=>{
+      if(l.type!=="text") return `<tr><td>${i+1}</td><td>로고</td><td colspan="4">그림</td><td>${cm(l.width)} × ${cm(l.height)}</td></tr>`;
+      const wpx=textW(l)*fitScale(l), m=_mctx.measureText(l.text);
+      return `<tr><td>${i+1}</td><td>글자</td><td><b>${esc(l.text)}</b></td><td>${esc(l.fontFamily)} ${esc(l.fontWeight||"")}${l.italic?" 기울임":""}</td><td>${sw(l.color)}</td><td>${l.strokeWidth?sw(l.strokeColor)+" "+l.strokeWidth+"px":"없음"}</td><td>${cm(wpx)} × ${cm(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)}</td></tr>`;
+    }).join("");
+    const cols=Math.max(0,...rows.map(r=>r.length));
+    const rr=rows.length ? `<h2>명단 ${rows.length}명</h2><table><tr><th>번호</th>${Array.from({length:cols},(_,i)=>`<th>${i+1}번째 칸</th>`).join("")}<th>확인</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td>${Array.from({length:cols},(_,j)=>`<td>${esc(r[j]||"")}</td>`).join("")}<td></td></tr>`).join("")}</table>` : "";
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>작업지시서 ${esc(info.club)}</title><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Malgun Gothic',sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 6px}h2{font-size:14px;margin:14px 0 6px}p{margin:2px 0;font-size:13px}img{display:block;width:100%;max-width:720px;border:1px solid #ccc;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:5px 7px;text-align:left}th{background:#eee}.sw{display:inline-block;width:11px;height:11px;border:1px solid #666;margin-right:4px;vertical-align:-1px}@page{size:A4;margin:12mm}</style>
+<h1>등판 인쇄 작업지시서</h1><p><b>거래처</b> ${esc(info.club)}</p><p><b>유니폼</b> ${esc(info.uniform||"미정")}${info.lines?" · "+esc(info.lines):""}</p><p><b>시안 이름</b> ${esc(custName)}</p><p><b>작성일</b> ${new Date().toLocaleDateString("ko-KR")}</p>${memo?`<p><b>메모</b> ${esc(memo)}</p>`:""}
+<img src="${img}"><h2>글자와 로고</h2><table><tr><th>번호</th><th>종류</th><th>내용</th><th>글꼴</th><th>글자색</th><th>외곽선</th><th>가로 × 세로 (cm)</th></tr>${lr}</table><p style="color:#555;margin-top:4px">크기는 100(L) 실제 크기를 기준으로 한 참고값입니다. 인쇄 전에 원본 파일로 다시 재 주세요.</p>${rr}`);
+    w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+  };
+  const toOrder = async(rows=[])=>{
+    const {m,club}=sheetInfo();
+    if(!m){ toast("먼저 시안을 저장해 주세요",false); return; }
+    const code=(m.uniform||"").match(/y\d+-\d+/i)?.[0];
+    const u=code && db.uniforms.find(x=>new RegExp(code+"(?!\\d)","i").test(x.name||""));
+    const ag=db.agencies.find(a=>a.name===club), qty=rows.length||"", uName=u?.name||m.uniform||"";
+    if(!window.confirm(`"${club}" 주문을 단체복 주문 현황에 '시안확정'으로 올릴까요?\n유니폼: ${uName||"미정"}${qty?`\n수량: ${qty}벌`:""}`)) return;
+    await db.sgo([{ id:gid(), createdAt:td(), customer:club, agencyId:ag?.id||"", newAgency:ag?null:{name:club,agType:"대리점",phone:"",bizNo:""}, contact:"",
+      uniformName:uName||"-", uniformItems:[{lid:gid(),uniformId:u?.id||"",uniformName:uName,color:"",qty,shopPrice:u?Number(u.shopPrice||0):0}],
+      qty, amount:qty&&u?qty*Number(u.shopPrice||0):"", designs:[m], status:"design_sent", orderedAt:"", expectedAt:"", arrivedAt:"",
+      memo:[memo,rows.length?`명단: ${rows.map(r=>r.join(" ")).join(", ")}`:""].filter(Boolean).join("\n") }, ...db.groupOrders]);
+    toast("단체복 주문 현황에 올렸어요");
+  };
+  const reorder = async m=>{
+    setHist(null); setOpenClub(m.club||m.custName);
+    const ls=await loadCust(m.key);
+    if(ls) setRoster({text:"",map:ls.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]});
+  };
   const dupCust = async(k)=>{
     const name=(window.prompt("새 거래처 이름","")||"").trim(); if(!name) return;
     if(saves.some(x=>x.key===name)){ toast("같은 이름의 시안이 이미 있습니다",false); return; }
@@ -1381,7 +1446,7 @@ const selectFromLib = (name) => {
   const removeSel = () => { const ids=selSet(); if(!ids.size) return; pushHist(); setLayers(layers.filter(l=>!ids.has(l.id))); setSel(null); pickIds(new Set()); };
   const pasteLayers = src => { if(!src.length) return; pushHist(); const cp=src.map(l=>({...l,id:nid(),x:l.x+12,y:l.y+12})); setLayers([...layers,...cp]); pickIds(new Set(cp.map(l=>l.id))); setSel(cp[cp.length-1].id); };
   const nudge = (dx,dy,rec) => { const ids=selSet(); if(!ids.size) return false; if(rec) pushHist(); setLayers(layers.map(l=>ids.has(l.id)?{...l,x:l.x+dx,y:l.y+dy}:l)); return true; };
-  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist};
+  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist||vers};
   useEffect(()=>{
     const onKey = (e) => {
       const a = actRef.current;
@@ -1416,6 +1481,18 @@ const selectFromLib = (name) => {
 
   return (
     <div style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+      {vers && (
+        <Modal title="수정 기록" onClose={()=>setVers(null)}>
+          <div style={{fontSize:12,color:"#6b7280",marginBottom:10}}>저장할 때마다 바로 전 모양을 남겨요 (최근 5개까지). 되돌린 뒤 저장을 눌러야 반영돼요.</div>
+          {vers.length===0 && <div style={{fontSize:13,color:"#111827",padding:"20px 0"}}>아직 남은 기록이 없어요. 이 시안을 고쳐서 다시 저장하면 그때부터 쌓여요.</div>}
+          {vers.map(v=>(
+            <div key={v.slot} style={{display:"flex",alignItems:"center",gap:8,padding:"9px 0",borderBottom:"1px solid #f1f5f9"}}>
+              <span style={{flex:1,fontSize:13,color:"#111827"}}>{v.savedAt} 에 저장한 모양 · 글자와 로고 {v.layerCount}개</span>
+              <button style={D.pillB} onClick={()=>restoreVer(v)}>이 모양으로 되돌리기</button>
+            </div>
+          ))}
+        </Modal>
+      )}
       {hist && (
         <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
           <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
@@ -1442,6 +1519,7 @@ const selectFromLib = (name) => {
                     <div style={{display:"flex",alignItems:"center",gap:6,marginTop:4}}>
                       <span style={{flex:1,fontSize:11,color:"#6b7280"}}>{m.savedAt}</span>
                       <button style={{...D.pill,padding:"4px 10px",fontSize:12}} onClick={e=>{ e.stopPropagation(); setHist(null); dupCust(m.key); }}>복제</button>
+                      <button style={{...D.pillB,padding:"4px 10px",fontSize:12}} title="이 시안 그대로 새 명단만 넣어서 만들어요" onClick={e=>{ e.stopPropagation(); reorder(m); }}>추가 주문</button>
                     </div>
                   </div>
                 </div>
@@ -1464,6 +1542,8 @@ const selectFromLib = (name) => {
                   <div style={{fontSize:17,fontWeight:700,color:"#111827"}}>명단으로 한 번에 만들기</div>
                   <div style={{fontSize:13,color:"#6b7280",marginTop:4}}>지금 열려 있는 시안{custName?` "${custName}"`:""}의 글자만 바꿔서 사람 수만큼 만들어요.</div>
                 </div>
+                <button style={pill} onClick={()=>workSheet(rows)}>작업지시서</button>
+                <button style={pill} onClick={()=>toOrder(rows)}>주문 등록</button>
                 <button style={pill} onClick={()=>setRoster(null)}>닫기</button>
                 <button disabled={!rows.length||!tl.length} onClick={()=>rosterDownload(rows)}
                   style={{background:rows.length&&tl.length?"#2563eb":"#cbd5e1",color:"#ffffff",border:"none",borderRadius:10,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>
@@ -1593,9 +1673,6 @@ const selectFromLib = (name) => {
       return item ? (
         <div style={{position:"relative",marginBottom:6}}>
           <img src={item.url||item.src} style={{width:"100%",borderRadius:6,display:"block"}} alt=""/>
-          <button onClick={e=>{e.stopPropagation();removeFromLib(selLib);}}
-            style={{position:"absolute",top:4,right:4,width:20,height:20,borderRadius:4,
-              background:"rgba(127,29,29,0.9)",border:"none",color:"white",cursor:"pointer",fontSize:11,lineHeight:1}}>✕</button>
         </div>
       ) : null;
     })()}
@@ -1721,6 +1798,11 @@ const selectFromLib = (name) => {
           <button style={D.pill} onClick={download}>내려받기</button>
           <button style={D.pill} onClick={copy}>복사</button>
           <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
+          <button style={D.pill} onClick={openVers}>수정 기록</button>
+          <button style={D.pill} onClick={confirmSheet}>고객 확인용</button>
+          <button style={D.pill} onClick={()=>workSheet()}>작업지시서</button>
+          <button style={D.pill} onClick={()=>toOrder()}>주문 등록</button>
+          <input style={{...D.cInput,flex:"1 1 100%"}} placeholder="메모 · 고객이 요청한 내용이나 고친 점을 적어 두면 시안과 함께 저장돼요" value={memo} onChange={e=>setMemo(e.target.value)} />
         </div>
         <div style={{position:"relative",width:PW*zoom,height:PH*zoom,flexShrink:0}}>
         <div ref={prevRef} style={{...D.preview,transform:`scale(${zoom})`,transformOrigin:"top left",...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
