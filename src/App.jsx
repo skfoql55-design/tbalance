@@ -784,6 +784,7 @@ function DesignTool() {
   const [saves, setSaves]     = useState([]);
   const [saveQ, setSaveQ]     = useState("");
   const [clubQ, setClubQ]     = useState("");
+  const [roster, setRoster]   = useState(null);
   const [openClub, setOpenClub] = useState(""); // [{key,custName,savedAt,layerCount}]
   const [rTab, setRTab]       = useState("props");
   const [toast_, setToast]    = useState(null);
@@ -1143,12 +1144,13 @@ const addLogo = async (file) => {
     return ()=>window.removeEventListener("keydown",onKey);
   },[]);
 
-  const renderCanvas = async(scale=2) => {
+  const renderCanvas = async(scale=2, ls=layers) => {
+    await Promise.all(ls.filter(l=>l.type==="text").map(l=>document.fonts.load(`${l.fontWeight||"bold"} 20px ${l.fontFamily}`,l.text).catch(()=>{})));
     const cv=document.createElement("canvas"); cv.width=PW*scale; cv.height=PH*scale;
     const ctx=cv.getContext("2d");
     if(mockup){ const img=new Image(); img.src=mockup; await new Promise(r=>{img.onload=r;img.onerror=r;}); ctx.drawImage(img,0,0,cv.width,cv.height); }
     else{ ctx.fillStyle="#1a1a2e"; ctx.fillRect(0,0,cv.width,cv.height); }
-    for(const l of layers){
+    for(const l of ls){
       if(l.type==="text"){
         const fs=l.fontSize*scale; const style=l.italic?"italic ":"";
         ctx.font=`${style}${l.fontWeight||"bold"} ${fs}px ${l.fontFamily}`;
@@ -1166,6 +1168,30 @@ const addLogo = async (file) => {
       }
     }
     return cv;
+  };
+  const rosterRows = t => t.split("\n").map(r=>r.split(/\t|,|\//).map(c=>c.trim()).filter(Boolean)).filter(r=>r.length).slice(0,100);
+  const rosterLayers = (row,map) => layers.map(l=>{ const i=map.indexOf(l.id); return i>=0&&row[i]?{...l,text:row[i]}:l; });
+  const rosterRun = useRef(0);
+  useEffect(()=>{
+    if(!roster) return;
+    const t=setTimeout(async()=>{
+      const run=++rosterRun.current, prev=[];
+      for(const row of rosterRows(roster.text)){
+        const cv=await renderCanvas(0.6,rosterLayers(row,roster.map));
+        if(run!==rosterRun.current) return;
+        prev.push({row,url:cv.toDataURL("image/jpeg",0.85)});
+      }
+      setRoster(r=>r&&{...r,prev});
+    },500);
+    return ()=>clearTimeout(t);
+  },[roster?.text, roster?.map.join("|")]);
+  const rosterDownload = async(rows)=>{
+    for(const row of rows){
+      const cv=await renderCanvas(2,rosterLayers(row,roster.map));
+      const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}_${row[0]}.png`; a.click();
+      await new Promise(r=>setTimeout(r,300));
+    }
+    toast(`${rows.length}장 내려받기 완료!`);
   };
   const download = async()=>{ const cv=await renderCanvas(2); const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}.png`; a.click(); toast("다운로드 완료!"); };
   const copy = async()=>{ try{ const cv=await renderCanvas(2); cv.toBlob(async b=>{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); toast("클립보드 복사 완료!"); }); }catch{ toast("복사 실패",false); } };
@@ -1227,6 +1253,73 @@ const addLogo = async (file) => {
 
   return (
     <div style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+      {roster && (()=>{
+        const tl=layers.filter(l=>l.type==="text"), rows=rosterRows(roster.text), cols=Math.min(3,Math.max(1,...rows.map(r=>r.length)));
+        const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
+        const pill={border:"1px solid #d9dde3",borderRadius:999,padding:"6px 14px",fontSize:12,background:"#ffffff",cursor:"pointer",color:"#111827"};
+        return (
+          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+            <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
+              <div style={{...card,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+                <div style={{flex:1,minWidth:240}}>
+                  <div style={{fontSize:17,fontWeight:700,color:"#111827"}}>명단으로 한 번에 만들기</div>
+                  <div style={{fontSize:13,color:"#6b7280",marginTop:4}}>지금 열려 있는 시안{custName?` "${custName}"`:""}의 글자만 바꿔서 사람 수만큼 만들어요.</div>
+                </div>
+                <button style={pill} onClick={()=>setRoster(null)}>닫기</button>
+                <button disabled={!rows.length||!tl.length} onClick={()=>rosterDownload(rows)}
+                  style={{background:rows.length&&tl.length?"#2563eb":"#cbd5e1",color:"#ffffff",border:"none",borderRadius:10,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>
+                  {rows.length}장 모두 내려받기 →</button>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12}}>
+                {[["명단",rows.length,"명","#111827","붙여넣은 줄 수"],["바꿀 글자",roster.map.filter(Boolean).length,"칸","#ea580c","한 줄에서 바뀌는 글자 수"],["만들 시안",tl.length?rows.length:0,"장","#16a34a","사람마다 그림 한 장"]].map(([t,n,u,c,d])=>(
+                  <div key={t} style={card}>
+                    <div style={{fontSize:13,fontWeight:600,color:"#111827"}}>{t}</div>
+                    <div style={{fontSize:30,fontWeight:800,color:c,lineHeight:1.3}}>{n}<span style={{fontSize:12,fontWeight:600,marginLeft:3}}>{u}</span></div>
+                    <div style={{fontSize:12,color:"#6b7280"}}>{d}</div>
+                  </div>
+                ))}
+              </div>
+              {!tl.length ? (
+                <div style={{...card,fontSize:14,color:"#111827"}}>이 시안에는 바꿀 수 있는 글자가 없어요. 닫고 왼쪽의 [등판 1줄] 또는 [등판 2줄]로 이름 글자를 넣은 뒤 다시 열어 주세요.</div>
+              ) : (
+                <div style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
+                  <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
+                    <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>명단 붙여넣기</div>
+                    <div style={{fontSize:12,color:"#6b7280"}}>한 줄에 한 명. 두 줄짜리 등판은 쉼표나 탭으로 나눠 주세요. 예: 홍길동, HONG GIL DONG</div>
+                    <textarea value={roster.text} onChange={e=>setRoster(r=>({...r,text:e.target.value}))} placeholder={"홍길동, HONG GIL DONG\n김영호, KIM YOUNG HO"}
+                      style={{minHeight:260,border:"1px solid #d9dde3",borderRadius:10,padding:10,fontSize:13,fontFamily:"inherit",resize:"vertical",color:"#111827",background:"#ffffff"}} />
+                    {Array.from({length:cols},(_,i)=>(
+                      <label key={i} style={{display:"flex",alignItems:"center",gap:8,fontSize:12,color:"#111827"}}>
+                        <span style={{flexShrink:0,width:64}}>{i+1}번째 칸 →</span>
+                        <select value={roster.map[i]||""} onChange={e=>setRoster(r=>{const map=[...r.map]; map[i]=e.target.value?Number(e.target.value)||e.target.value:""; return {...r,map};})}
+                          style={{flex:1,minWidth:0,border:"1px solid #d9dde3",borderRadius:999,padding:"6px 10px",fontSize:12,background:"#ffffff",color:"#111827"}}>
+                          <option value="">바꾸지 않음</option>
+                          {tl.map(l=><option key={l.id} value={l.id}>{l.text}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                  <div style={card}>
+                    <div style={{fontSize:14,fontWeight:700,color:"#111827",marginBottom:12}}>미리보기 <span style={{fontSize:12,fontWeight:400,color:"#6b7280"}}>명단을 고치면 바로 다시 그려요</span></div>
+                    {!rows.length && <div style={{fontSize:13,color:"#6b7280",padding:"30px 0",textAlign:"center"}}>왼쪽에 명단을 붙여넣으면 여기에 한 장씩 나와요.</div>}
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(230px,1fr))",gap:14}}>
+                      {roster.prev.map((p,i)=>(
+                        <div key={i}>
+                          <img src={p.url} alt="" style={{width:"100%",borderRadius:10,border:"1px solid #e5e7eb",display:"block"}} />
+                          <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6}}>
+                            <span style={{flex:1,fontSize:13,fontWeight:600,color:"#111827",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.row.join(" · ")}</span>
+                            <button style={{...pill,padding:"4px 10px",color:"#2563eb",borderColor:"#bfdbfe",background:"#eff6ff"}} onClick={()=>rosterDownload([p.row])}>내려받기</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
       {/* LEFT */}
       <div style={D.left}>
         <Sec title="📁 목업 이미지">
@@ -1411,6 +1504,7 @@ const addLogo = async (file) => {
           <SBtn onClick={saveCust} color="#3b82f6">💾 저장</SBtn>
           <SBtn onClick={download} color="#059669">⬇ 다운로드</SBtn>
           <SBtn onClick={copy} color="#8b5cf6">📋 복사</SBtn>
+          <SBtn onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})} color="#2563eb">👥 명단으로 만들기</SBtn>
         </div>
         <div ref={prevRef} style={{...D.preview,...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
           onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
