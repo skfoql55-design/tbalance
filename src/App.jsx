@@ -763,6 +763,18 @@ const A = {
 ═══════════════════════════════════════════════════════ */
 const PW=720, PH=450;
 let _lid=0; const nid=()=>`L${++_lid}_${Date.now()}`;
+const _mctx = document.createElement("canvas").getContext("2d");
+// ponytail: 글꼴이 아직 안 불러와졌으면 폭이 조금 틀림 — 글꼴 로딩이 끝나면 다시 그려서 맞춤
+const textW = l => { _mctx.font=`${l.italic?"italic ":""}${l.fontWeight||"bold"} ${l.fontSize}px ${l.fontFamily}`; _mctx.letterSpacing=(l.letterSpacing||0)+"px"; return _mctx.measureText(l.text).width; };
+const fitScale = l => { const sx=l.scaleX||1; if(!l.fitW) return sx; const w=textW(l); return w*sx>l.fitW ? l.fitW/w : sx; };
+const ROMAN_SUR = {김:"KIM",이:"LEE",박:"PARK",최:"CHOI",정:"JUNG",강:"KANG",조:"CHO",윤:"YOON",장:"JANG",임:"LIM",한:"HAN",오:"OH",서:"SEO",신:"SHIN",권:"KWON",황:"HWANG",안:"AHN",송:"SONG",류:"RYU",유:"YOO",전:"JEON",홍:"HONG",고:"KO",문:"MOON",양:"YANG",손:"SON",배:"BAE",백:"BAEK",허:"HEO",남:"NAM",심:"SHIM",노:"NOH",하:"HA",곽:"KWAK",성:"SUNG",차:"CHA",주:"JOO",우:"WOO",구:"KOO",민:"MIN",진:"JIN",지:"JI",엄:"EOM",채:"CHAE",원:"WON",천:"CHEON",방:"BANG",공:"KONG",현:"HYUN",함:"HAM",변:"BYUN",염:"YEOM",여:"YEO",추:"CHOO",도:"DO",소:"SO",석:"SEOK",선:"SUN",설:"SEOL",마:"MA",길:"GIL",연:"YEON",위:"WI",표:"PYO",명:"MYUNG",기:"KI",반:"BAN",라:"RA",왕:"WANG",금:"KEUM",옥:"OK",육:"YOOK",인:"IN",맹:"MAENG",제:"JE",모:"MO",탁:"TAK",국:"KOOK",어:"EO",은:"EUN",편:"PYUN",용:"YONG"};
+const R_CHO=["G","KK","N","D","TT","R","M","B","PP","S","SS","","J","JJ","CH","K","T","P","H"];
+const R_JUNG=["A","AE","YA","YAE","EO","E","YEO","YE","O","WA","WAE","OE","YO","U","WO","WE","WI","YU","EU","UI","I"];
+const R_JONG=["","K","K","K","N","N","N","T","L","K","M","L","L","L","P","L","M","P","P","T","T","NG","T","T","K","T","P","T"];
+// ponytail: 두 글자 성(남궁·황보 등)은 한 글자씩 옮김 — 필요해지면 성 목록에 추가
+const romanize = t => [...t.trim()].map((ch,i)=>{ const c=ch.charCodeAt(0)-0xAC00; if(c<0||c>11171) return ch.trim(); if(i===0&&ROMAN_SUR[ch]) return ROMAN_SUR[ch]; return R_CHO[Math.floor(c/588)]+R_JUNG[Math.floor(c%588/28)]+R_JONG[c%28]; }).filter(Boolean).join(" ");
+console.assert(romanize("김재원")==="KIM JAE WON" && romanize("최유영")==="CHOI YU YEONG", "romanize");
+const STYLE_KEYS=["fontFamily","fontWeight","fontSize","color","strokeColor","strokeWidth","italic","letterSpacing","scaleX","fitW"];
 const COLORS=["#ffffff","#000000","#ffdd00","#ff3333","#3399ff","#00cc66","#ff6600","#cc33ff","#ff99cc","#99ccff"];
 
 function DesignTool() {
@@ -781,6 +793,23 @@ function DesignTool() {
   const [editTxt, setEditTxt] = useState(null);
   const [zoom, setZoom]       = useState(1);
   const centerRef             = useRef(null);
+  const [back, setBack]       = useState({x:553,y:90,dark:true});
+  const backRef               = useRef(back);
+  const switchRef             = useRef(false);
+  const [styles, setStyles]   = useState([]);
+  const [logos, setLogos]     = useState([]);
+  const [logoImgs, setLogoImgs] = useState({});
+  const [allLogos, setAllLogos] = useState(false);
+  const [hist, setHist]       = useState(null);      // 작업 내역 창 {q,n}
+  const [thumbs, setThumbs]   = useState({});
+  const mkCache               = useRef(new Map());
+  const thumbBusy             = useRef(new Set());
+  const [, setFontTick]       = useState(0);
+  useEffect(()=>{
+    ld("ds:__styles",[]).then(setStyles); ld("ds:__logos",[]).then(setLogos);
+    const f=()=>setFontTick(t=>t+1); document.fonts.addEventListener("loadingdone",f);
+    return ()=>document.fonts.removeEventListener("loadingdone",f);
+  },[]);
   const clipRef               = useRef([]);
   const actRef                = useRef({});
   useEffect(()=>{
@@ -908,15 +937,50 @@ function DesignTool() {
     const lastFont = fonts[fonts.length-1];
     const fontFamily = lastFont?.value || lastFont?.name || "'Arial Black',sans-serif";
     const fontWeight = lastFont?.weight || "900";
-    setLayers(p=>[...p,{ id,type:"text",text:preset,x:PW/2,y:PH/2-25,fontSize:52,fontFamily,fontWeight,color:"#ffffff",strokeColor:"#000000",strokeWidth:3,italic:false,letterSpacing:2,textAlign:"center" }]);
+    setLayers(p=>[...p,{ id,type:"text",text:preset,x:PW/2,y:PH/2-25,fontSize:52,fontFamily,fontWeight,color:recColors[0],strokeColor:"#000000",strokeWidth:3,italic:false,letterSpacing:2,textAlign:"center" }]);
     setSel(id); setRTab("props");
   };
 
   // ── 등판 레이아웃 템플릿 ──
   // 캔버스(720×450) 기준: 등판 중심 x≈540(오른쪽 패널 중앙), y≈265
   // 이미지 기준: 등판 텍스트 위치 (캔버스 720x450) — 실측값 x=553, y=115
-  const BACK_X = 553;
-  const BACK_Y = 115;
+  const BACK_X = back.x;
+  const BACK_Y = back.y;
+  const recColors = back.dark ? ["#ffffff","#fde047","#7dd3fc","#f9a8d4"] : ["#111827","#1e3a8a","#b91c1c","#065f46"];
+  // 유니폼 그림에서 등판(오른쪽 옷)의 가운데와 바탕 밝기를 찾음. 못 찾으면 기본 자리
+  useEffect(()=>{
+    if(!mockup) return;
+    let off=false; const img=new Image(); img.crossOrigin="anonymous";
+    img.onload=()=>{
+      if(off) return;
+      const nb={x:553,y:90,dark:true};
+      try{
+        const W=180,H=112,k=PW/W, c=document.createElement("canvas"); c.width=W; c.height=H;
+        const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(img,0,0,W,H);
+        const d=g.getImageData(0,0,W,H).data, px=(x,y)=>{ const i=(y*W+x)*4; return [d[i],d[i+1],d[i+2],d[i+3]]; };
+        const bg=px(1,1), on=(x,y)=>{ const q=px(x,y); return q[3]<40 ? bg[3]>=40 : bg[3]<40 || Math.abs(q[0]-bg[0])+Math.abs(q[1]-bg[1])+Math.abs(q[2]-bg[2])>40; };
+        const col=x=>{ let n=0; for(let y=0;y<H;y++) if(on(x,y)) n++; return n>2; };
+        let s0=W/2; while(s0<W && col(s0)) s0++;
+        let x0=W,x1=0,y0=H,y1=0;
+        for(let y=0;y<H;y++) for(let x=s0;x<W;x++) if(on(x,y)){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+        if((x1-x0)*k>150 && (y1-y0)*k>200){ nb.x=Math.round((x0+x1+1)/2*k); nb.y=Math.round((y0+(y1-y0)*0.16)*k); }
+        let r=0,gg=0,b=0,n=0; const ax=Math.round(nb.x/k), ay=Math.round((nb.y+25)/k);
+        for(let y=ay-5;y<=ay+5;y++) for(let x=ax-10;x<=ax+10;x++){ const q=px(x,y); r+=q[0]; gg+=q[1]; b+=q[2]; n++; }
+        nb.dark=(0.299*r+0.587*gg+0.114*b)/n<150;
+      }catch(e){}
+      const ob=backRef.current; backRef.current=nb; setBack(nb);
+      if(switchRef.current){
+        switchRef.current=false;
+        const dx=nb.x-ob.x, dy=nb.y-ob.y;
+        if(Math.abs(dx)>3||Math.abs(dy)>3){
+          setLayers(ls=>{ historyRef.current=[...historyRef.current.slice(-(MAX_HISTORY-1)),ls]; return ls.map(l=>({...l,x:l.x+dx,y:l.y+dy})); });
+          toast("글자를 새 유니폼의 등판 자리로 옮겼어요");
+        }
+      }
+    };
+    img.src=mockup;
+    return ()=>{ off=true; };
+  },[mockup]);
 
   // 현재 폰트 목록에서 사용할 폰트 결정 (커스텀 폰트 우선, 없으면 빌트인 마지막)
   const getActiveFont = () => {
@@ -934,8 +998,8 @@ function DesignTool() {
       id, type:"text", text:"YU NA RAE",
       x:BACK_X, y:BACK_Y,
       fontSize:25, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
+      color:recColors[0], strokeColor:"#000000", strokeWidth:0,
+      italic:false, letterSpacing:0, textAlign:"center", scaleX:1, fitW:160,
     }]);
     setSel(id); setRTab("props");
   };
@@ -945,11 +1009,11 @@ function DesignTool() {
     const id1=nid(), id2=nid();
     const {family, weight} = getActiveFont();
     const base = { type:"text", x:BACK_X, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1 };
+      color:recColors[0], strokeColor:"#000000", strokeWidth:0,
+      italic:false, letterSpacing:0, textAlign:"center", scaleX:1, fitW:160 };
     setLayers(p=>[...p,
-      {...base, id:id1, text:"홍길동",    fontSize:25, y:115},
-      {...base, id:id2, text:"YU NA RAE", fontSize:25, y:149},
+      {...base, id:id1, text:"홍길동",    fontSize:25, y:BACK_Y},
+      {...base, id:id2, text:"YU NA RAE", fontSize:25, y:BACK_Y+34},
     ]);
     setSel(id1); setRTab("props");
     toast("등판 2줄 레이아웃 추가!");
@@ -961,7 +1025,7 @@ function DesignTool() {
     const {family, weight} = getActiveFont();
     setLayers(p=>[...p,{
       id, type:"text", text:"SPONSOR",
-      x:BACK_X, y:Math.round(PH*0.32),
+      x:BACK_X, y:BACK_Y+30,
       fontSize:14, fontFamily:family, fontWeight:weight,
       color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
       italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
@@ -1013,19 +1077,36 @@ const removeFromLib = async (name) => {
 const selectFromLib = (name) => {
   setSelLib(name);
   const item = mockupLib.find(x=>x.name===name);
-  if(item) setMockup(item.url || item.src);
+  if(item){ const m=item.url||item.src; if(m!==mockup) switchRef.current=true; setMockup(m); }
 };
 
-const addLogo = async (file) => {
+  const curClub = saves.find(x=>x.custName===custName)?.club || openClub || custName.trim() || "공통";
+  const placeLogo = async (src) => {
+    const img = new Image(); img.src = src; await img.decode();
+    const ratio=img.width/img.height; const w=Math.min(150,img.width); const h=w/ratio;
+    const id=nid(); setLayers(p=>[...p,{id,type:"logo",src,x:PW/2-w/2,y:PH/2-h/2,width:w,height:h}]);
+    setSel(id); setRTab("props");
+  };
+  const addLogo = async (file) => {
     if(!file)return;
     try{
       const src = await shrinkImage(file, 800);
-      const img = new Image(); img.src = src; await img.decode();
-      const ratio=img.width/img.height; const w=Math.min(150,img.width); const h=w/ratio;
-      const id=nid(); setLayers(p=>[...p,{id,type:"logo",src,x:PW/2-w/2,y:PH/2-h/2,width:w,height:h}]);
-      setSel(id); setRTab("props");
+      await placeLogo(src);
+      if(logos.some(g=>g.club===curClub&&g.name===file.name)) return;
+      const g={id:"lg"+Date.now().toString(36),name:file.name,club:curClub};
+      if(!(await sv("ds:logoimg:"+g.id,src))) return;
+      const n=[...logos,g]; setLogos(n); setLogoImgs(m=>({...m,[g.id]:src})); sv("ds:__logos",n);
     }catch(e){ toast("로고를 불러오지 못했습니다",false); }
   };
+  const delLogo = g => {
+    if(!confirm(`보관함에서 "${g.name}" 로고를 지울까요? 이미 시안에 넣은 로고는 그대로 남습니다.`)) return;
+    const n=logos.filter(x=>x.id!==g.id); setLogos(n); sv("ds:__logos",n);
+    deleteDoc(doc(db,"storage",("ds:logoimg:"+g.id).replace(/[:/]/g,"_"))).catch(()=>{});
+  };
+  const shownLogos = allLogos ? logos : logos.filter(g=>g.club===curClub);
+  useEffect(()=>{
+    shownLogos.filter(g=>!(g.id in logoImgs)).forEach(g=>ld("ds:logoimg:"+g.id,null).then(src=>setLogoImgs(m=>({...m,[g.id]:src}))));
+  },[logos,curClub,allLogos]);
   // ── 폰트 다중 등록: IndexedDB(로컬캐시) + Firebase Storage(다른기기) + 로딩바
   const loadFonts = async(files) => {
     const arr = Array.from(files).filter(f=>/\.(ttf|otf|woff|woff2)$/i.test(f.name));
@@ -1164,11 +1245,11 @@ const addLogo = async (file) => {
   }, []);
   const onMU = useCallback(() => { dragRef.current = null; setMoving(false); setGuides({v:null,h:null}); }, []);
   useEffect(()=>{ window.addEventListener("mousemove",onMM); window.addEventListener("mouseup",onMU); return()=>{ window.removeEventListener("mousemove",onMM); window.removeEventListener("mouseup",onMU); }; },[onMM,onMU]);
-  const renderCanvas = async(scale=2, ls=layers) => {
+  const renderCanvas = async(scale=2, ls=layers, mk=mockup) => {
     await Promise.all(ls.filter(l=>l.type==="text").map(l=>document.fonts.load(`${l.fontWeight||"bold"} 20px ${l.fontFamily}`,l.text).catch(()=>{})));
     const cv=document.createElement("canvas"); cv.width=PW*scale; cv.height=PH*scale;
     const ctx=cv.getContext("2d");
-    if(mockup){ const img=new Image(); img.src=mockup; await new Promise(r=>{img.onload=r;img.onerror=r;}); ctx.drawImage(img,0,0,cv.width,cv.height); }
+    if(mk){ const img=new Image(); img.src=mk; await new Promise(r=>{img.onload=r;img.onerror=r;}); ctx.drawImage(img,0,0,cv.width,cv.height); }
     else{ ctx.fillStyle="#1a1a2e"; ctx.fillRect(0,0,cv.width,cv.height); }
     for(const l of ls){
       if(l.type==="text"){
@@ -1178,7 +1259,7 @@ const addLogo = async (file) => {
         const m=ctx.measureText(l.text), al=l.textAlign||"center", boxW=m.width+4*scale;
         const cx=l.x*scale+(al==="center"?0:al==="right"?-boxW/2:boxW/2);
         const by=l.y*scale+(1.1*fs-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
-        ctx.save(); ctx.translate(cx,by); ctx.scale(l.scaleX||1,1);
+        ctx.save(); ctx.translate(cx,by); ctx.scale(fitScale(l),1);
         if(l.strokeWidth>0){ ctx.strokeStyle=l.strokeColor; ctx.lineWidth=l.strokeWidth*scale; ctx.lineJoin="round"; ctx.strokeText(l.text,0,0); }
         ctx.fillStyle=l.color; ctx.fillText(l.text,0,0);
         ctx.restore();
@@ -1190,7 +1271,7 @@ const addLogo = async (file) => {
     return cv;
   };
   const rosterRows = t => t.split("\n").map(r=>r.split(/\t|,|\//).map(c=>c.trim()).filter(Boolean)).filter(r=>r.length).slice(0,100);
-  const rosterLayers = (row,map) => layers.map(l=>{ const i=map.indexOf(l.id); return i>=0&&row[i]?{...l,text:row[i]}:l; });
+  const rosterLayers = (row,map) => layers.map(l=>{ const i=map.indexOf(l.id); return i>=0&&row[i]?{...l,text:row[i],fitW:l.fitW||Math.max(160,textW(l)*(l.scaleX||1))}:l; });
   const rosterRun = useRef(0);
   useEffect(()=>{
     if(!roster) return;
@@ -1239,6 +1320,7 @@ const addLogo = async (file) => {
     const prevList = await ld("ds:__saves",[]);
     const filtered = prevList.filter(x=>(typeof x==="string"?x:x.key) !== k);
     const next = [meta, ...filtered]; // 최신이 맨 위
+    thumbBusy.current.delete(k);
     await sv("ds:__saves", next);
     setSaves(next);
     toast(`💾 "${k}" 저장 완료! (${savedAt})`);
@@ -1251,6 +1333,29 @@ const addLogo = async (file) => {
     setSel(null); setSelIds(new Set());
     toast(`📂 "${d.custName||k}" 불러오기 완료!`);
   }catch(e){ console.error(e); toast("불러오기 실패",false); } };
+  // ── 작업 내역: 최근에 저장한 순서(목록 맨 앞이 가장 최근) + 미리보기 그림은 보이는 것만 차례로 만듦
+  const histList = hist ? saves.filter(x=>typeof x!=="string"&&[x.custName,x.club,x.uniform,x.lines].join(" ").toLowerCase().includes(hist.q.toLowerCase())).slice(0,hist.n) : [];
+  useEffect(()=>{
+    if(!hist) return;
+    let off=false;
+    (async()=>{
+      for(const m of histList){
+        if(off) return;
+        if(thumbBusy.current.has(m.key)) continue;
+        thumbBusy.current.add(m.key);
+        let u="";
+        try{
+          const d=await ld(`ds:cust:${m.key}`,null);
+          let mk=d?.mockup||null;
+          if(mk?.startsWith("fsimg:")){ if(!mkCache.current.has(mk)) mkCache.current.set(mk,ld(mk.slice(6),null)); mk=await mkCache.current.get(mk); }
+          u=(await renderCanvas(0.45,await fitBoxLayers(d?.layers||[]),mk)).toDataURL("image/jpeg",0.75);
+        }catch(e){}
+        setThumbs(t=>({...t,[m.key]:u}));
+      }
+    })();
+    return ()=>{ off=true; };
+  },[!!hist,hist?.q,hist?.n,saves]);
+
   const dupCust = async(k)=>{
     const name=(window.prompt("새 거래처 이름","")||"").trim(); if(!name) return;
     if(saves.some(x=>x.key===name)){ toast("같은 이름의 시안이 이미 있습니다",false); return; }
@@ -1276,7 +1381,7 @@ const addLogo = async (file) => {
   const removeSel = () => { const ids=selSet(); if(!ids.size) return; pushHist(); setLayers(layers.filter(l=>!ids.has(l.id))); setSel(null); pickIds(new Set()); };
   const pasteLayers = src => { if(!src.length) return; pushHist(); const cp=src.map(l=>({...l,id:nid(),x:l.x+12,y:l.y+12})); setLayers([...layers,...cp]); pickIds(new Set(cp.map(l=>l.id))); setSel(cp[cp.length-1].id); };
   const nudge = (dx,dy,rec) => { const ids=selSet(); if(!ids.size) return false; if(rec) pushHist(); setLayers(layers.map(l=>ids.has(l.id)?{...l,x:l.x+dx,y:l.y+dy}:l)); return true; };
-  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster};
+  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist};
   useEffect(()=>{
     const onKey = (e) => {
       const a = actRef.current;
@@ -1311,6 +1416,42 @@ const addLogo = async (file) => {
 
   return (
     <div style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+      {hist && (
+        <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+          <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+              <div style={{flex:1,minWidth:200}}>
+                <div style={{fontSize:17,fontWeight:700,color:"#111827"}}>작업 내역</div>
+                <div style={{fontSize:12,color:"#6b7280"}}>가장 최근에 저장한 시안이 맨 위에 있어요 · 전체 {saves.length}개 · 그림을 누르면 바로 열려요</div>
+              </div>
+              <input autoFocus style={{...D.cInput,flex:"0 1 280px"}} placeholder="거래처·유니폼 이름으로 찾기" value={hist.q} onChange={e=>setHist(h=>({...h,q:e.target.value,n:24}))} />
+              <button style={D.pill} onClick={()=>setHist(null)}>닫기</button>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:14}}>
+              {histList.map((m,i)=>(
+                <div key={m.key} onClick={()=>{ loadCust(m.key); setOpenClub(m.club||m.custName); setHist(null); }}
+                  style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,overflow:"hidden",cursor:"pointer",display:"flex",flexDirection:"column"}}>
+                  <div style={{position:"relative",aspectRatio:"720 / 450",background:"#f3f4f6"}}>
+                    {thumbs[m.key] && <img src={thumbs[m.key]} alt="" style={{width:"100%",height:"100%",display:"block"}} />}
+                    {i===0 && !hist.q && <span style={{position:"absolute",top:8,left:8,background:"#2563eb",color:"#ffffff",fontSize:11,fontWeight:700,borderRadius:999,padding:"3px 9px"}}>가장 최근</span>}
+                  </div>
+                  <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:3}}>
+                    <div style={{fontSize:14,fontWeight:700,color:"#111827",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.club||m.custName}</div>
+                    <div style={{fontSize:12,color:"#374151"}}>{[m.lines,m.uniform].filter(Boolean).join(" · ")||"표시 없음"}</div>
+                    <div style={{fontSize:11,color:"#9ca3af",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={m.custName}>{m.custName}</div>
+                    <div style={{display:"flex",alignItems:"center",gap:6,marginTop:4}}>
+                      <span style={{flex:1,fontSize:11,color:"#6b7280"}}>{m.savedAt}</span>
+                      <button style={{...D.pill,padding:"4px 10px",fontSize:12}} onClick={e=>{ e.stopPropagation(); setHist(null); dupCust(m.key); }}>복제</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {histList.length===0 && <div style={{textAlign:"center",color:"#6b7280",fontSize:13,padding:40}}>찾는 시안이 없어요</div>}
+            {histList.length===hist.n && <button style={{...D.pill,alignSelf:"center",padding:"9px 24px"}} onClick={()=>setHist(h=>({...h,n:h.n+24}))}>더 보기</button>}
+          </div>
+        </div>
+      )}
       {roster && (()=>{
         const tl=layers.filter(l=>l.type==="text"), rows=rosterRows(roster.text), cols=Math.min(3,Math.max(1,...rows.map(r=>r.length)));
         const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
@@ -1344,6 +1485,7 @@ const addLogo = async (file) => {
                   <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
                     <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>명단 붙여넣기</div>
                     <div style={{fontSize:12,color:"#6b7280"}}>한 줄에 한 명. 두 줄짜리 등판은 쉼표나 탭으로 나눠 주세요. 예: 홍길동, HONG GIL DONG</div>
+                    <button style={{...D.pillB,alignSelf:"flex-start"}} onClick={()=>setRoster(r=>({...r,text:r.text.split("\n").map(line=>{ const c=line.split(/\t|,|\//).map(x=>x.trim()).filter(Boolean); return c.length===1&&/[가-힣]/.test(c[0]) ? `${c[0]}, ${romanize(c[0])}` : line; }).join("\n")}))}>한글 이름 옆에 영문 이름 채우기</button>
                     <textarea value={roster.text} onChange={e=>setRoster(r=>({...r,text:e.target.value}))} placeholder={"홍길동, HONG GIL DONG\n김영호, KIM YOUNG HO"}
                       style={{minHeight:260,border:"1px solid #d9dde3",borderRadius:10,padding:10,fontSize:13,fontFamily:"inherit",resize:"vertical",color:"#111827",background:"#ffffff"}} />
                     {Array.from({length:cols},(_,i)=>(
@@ -1491,6 +1633,18 @@ const addLogo = async (file) => {
         <Sec title="3. 로고 넣기">
           <input type="file" accept="image/*" ref={lgRef} style={{display:"none"}} onChange={e=>addLogo(e.target.files[0])} />
           <button style={{...D.pill,width:"100%"}} onClick={()=>lgRef.current.click()}>로고 파일 고르기</button>
+          <div style={{fontSize:12,color:"#6b7280",margin:"10px 0 6px"}}>{allLogos?"보관함 전체":`${curClub} 로고`} · {shownLogos.length}개</div>
+          {shownLogos.length===0 && <div style={{fontSize:12,color:"#9ca3af"}}>로고를 올리면 거래처별로 여기에 남아요</div>}
+          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+            {shownLogos.map(g=>(
+              <div key={g.id} title={`${g.club} · ${g.name}`} onClick={()=>logoImgs[g.id]&&placeLogo(logoImgs[g.id])}
+                style={{position:"relative",width:54,height:54,borderRadius:8,background:"#9ca3af",cursor:"pointer",overflow:"hidden"}}>
+                {logoImgs[g.id] && <img src={logoImgs[g.id]} alt={g.name} style={{width:"100%",height:"100%",objectFit:"contain"}} />}
+                <span onClick={e=>{e.stopPropagation();delLogo(g);}} title="보관함에서 지우기" style={{position:"absolute",top:0,right:0,width:16,height:16,lineHeight:"16px",textAlign:"center",fontSize:11,background:"rgba(17,24,39,0.6)",color:"#ffffff",borderBottomLeftRadius:6}}>×</span>
+              </div>
+            ))}
+          </div>
+          {logos.length>logos.filter(g=>g.club===curClub).length && <button style={{...D.pill,width:"100%",marginTop:8,fontSize:12,color:"#6b7280"}} onClick={()=>setAllLogos(v=>!v)}>{allLogos?"이 거래처 것만 보기":"다른 거래처 로고도 보기"}</button>}
           <a href="https://www.remove.bg" target="_blank" rel="noreferrer" style={{...D.pill,display:"block",textAlign:"center",textDecoration:"none",marginTop:6,color:"#6b7280",fontSize:12}}>로고 배경 지우기 (remove.bg)</a>
         </Sec>
         {(()=>{
@@ -1563,6 +1717,7 @@ const addLogo = async (file) => {
         <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center",width:PW*zoom,boxSizing:"border-box",background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"10px 12px"}}>
           <input style={D.cInput} placeholder="거래처 이름을 적고 저장" value={custName} onChange={e=>setCN(e.target.value)} />
           <button style={D.primary} onClick={saveCust}>저장</button>
+          <button style={D.pillB} onClick={()=>setHist({q:"",n:24})}>작업 내역</button>
           <button style={D.pill} onClick={download}>내려받기</button>
           <button style={D.pill} onClick={copy}>복사</button>
           <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
@@ -1594,6 +1749,7 @@ const addLogo = async (file) => {
               <span style={{fontSize:12,color:"#6b7280",minWidth:20,textAlign:"center"}}>{selL.fontSize}</span>
               <button style={tb} title="글자 크게" onClick={()=>upd(sel,{fontSize:selL.fontSize+2})}>+</button>
               <input type="color" title="글자 색" value={/^#[0-9a-f]{6}$/i.test(selL.color)?selL.color:"#ffffff"} onChange={e=>upd(sel,{color:e.target.value})} style={{width:26,height:26,padding:0,border:"none",background:"none",cursor:"pointer"}} />
+              {recColors.slice(0,3).map(c=><span key={c} title="이 유니폼에 잘 보이는 색" onClick={()=>upd(sel,{color:c})} style={{width:16,height:16,borderRadius:"50%",background:c,border:"1px solid #d9dde3",cursor:"pointer",margin:"0 1px"}} />)}
             </> : <>
               <button style={tb} title="작게" onClick={()=>upd(sel,{width:selL.width*0.9,height:selL.height*0.9})}>−</button>
               <span style={{fontSize:12,color:"#6b7280"}}>크기</span>
@@ -1618,6 +1774,17 @@ const addLogo = async (file) => {
           {rTab==="props" && selL?.type==="text" && (
             <div style={{display:"flex",flexDirection:"column",gap:10}}>
               <FRow label="텍스트"><input style={SI.inp} value={selL.text} onChange={e=>upd(sel,{text:e.target.value})} /></FRow>
+              {/[가-힣]/.test(selL.text) && <button style={{...D.pill,fontSize:12,textAlign:"left"}} onClick={()=>{ pushHist(); upd(sel,{text:romanize(selL.text)}); }}>영문으로 바꾸기 → {romanize(selL.text)}</button>}
+              <FRow label="저장한 스타일">
+                <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                  {styles.map(st=>(
+                    <span key={st.name} style={SI.chip} title="눌러서 이 모양 입히기" onClick={()=>{ pushHist(); const ids=selSet(); setLayers(layers.map(l=>ids.has(l.id)&&l.type==="text"?{...l,...st.v}:l)); }}>
+                      {st.name} <span title="스타일 지우기" style={{color:"#9ca3af",marginLeft:2}} onClick={e=>{ e.stopPropagation(); if(!confirm(`"${st.name}" 스타일을 지울까요?`)) return; const n=styles.filter(x=>x.name!==st.name); setStyles(n); sv("ds:__styles",n); }}>×</span>
+                    </span>
+                  ))}
+                  <span style={{...SI.chip,borderStyle:"dashed"}} onClick={()=>{ const name=(prompt("이 글자 모양을 어떤 이름으로 저장할까요?")||"").trim(); if(!name) return; const v=Object.fromEntries(STYLE_KEYS.filter(k=>selL[k]!==undefined).map(k=>[k,selL[k]])); const n=[...styles.filter(x=>x.name!==name),{name,v}]; setStyles(n); sv("ds:__styles",n); toast("스타일을 저장했어요"); }}>+ 지금 모양 저장</span>
+                </div>
+              </FRow>
               <FRow label="폰트">
                 <select style={SI.inp} value={selL.fontFamily} onChange={e=>upd(sel,{fontFamily:e.target.value})}>
                   {fonts.map(f=><option key={f.name} value={f.value}>{f.name}</option>)}
@@ -1646,7 +1813,14 @@ const addLogo = async (file) => {
                   ))}
                 </div>
               </FRow>
+              <label style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"#374151",cursor:"pointer"}}>
+                <input type="checkbox" checked={!!selL.fitW} onChange={e=>upd(sel,{fitW:e.target.checked?160:undefined})} />
+                긴 이름은 자동으로 좁히기
+                {selL.fitW && <><input type="number" min={40} max={400} value={Math.round(selL.fitW)} onChange={e=>upd(sel,{fitW:Number(e.target.value)||160})} style={{...SI.inp,width:58}} /><span style={{color:"#9ca3af"}}>폭</span></>}
+              </label>
               <FRow label="색상">
+                <div style={{fontSize:11,color:"#6b7280",marginBottom:3}}>이 유니폼에 잘 보이는 색</div>
+                <div style={{display:"flex",gap:4,marginBottom:6}}>{recColors.map(c=><div key={c} onClick={()=>upd(sel,{color:c})} style={{width:26,height:26,borderRadius:6,background:c,cursor:"pointer",border:selL.color===c?"2px solid #3b82f6":"1px solid #d9dde3"}} />)}</div>
                 <div style={{display:"flex",flexWrap:"wrap",gap:3,marginBottom:4}}>{COLORS.map(c=><div key={c} onClick={()=>upd(sel,{color:c})} style={{width:20,height:20,borderRadius:3,background:c,cursor:"pointer",border:selL.color===c?"2px solid #3b82f6":"2px solid transparent"}} />)}</div>
                 <input type="color" style={{...SI.inp,height:28}} value={selL.color} onChange={e=>upd(sel,{color:e.target.value})} />
               </FRow>
@@ -1818,7 +1992,7 @@ const addLogo = async (file) => {
 }
 function TextLayerEl({layer,sel,onMD,onClick,editing,onEdit,onDone}){
   const t={left:"translateX(0)",center:"translateX(-50%)",right:"translateX(-100%)"}[layer.textAlign||"center"];
-  const sx = layer.scaleX||1;
+  const sx = fitScale(layer);
   const transformStr = `${t} scaleX(${sx})`;
   const st = {position:"absolute",left:layer.x,top:layer.y,transform:transformStr,cursor:"move",userSelect:"none",outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:3,borderRadius:2,padding:"0 2px",whiteSpace:"pre",fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight||"bold",fontStyle:layer.italic?"italic":"normal",color:layer.color,letterSpacing:(layer.letterSpacing||0)+"px",WebkitTextStroke:layer.strokeWidth>0?`${layer.strokeWidth}px ${layer.strokeColor}`:"0px transparent",paintOrder:"stroke fill",lineHeight:1.1};
   if(editing) return <input autoFocus defaultValue={layer.text} onFocus={e=>e.target.select()}
