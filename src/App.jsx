@@ -1383,7 +1383,13 @@ const selectFromLib = (name) => {
     c.fillStyle="#b91c1c"; c.font=`600 24px ${F}`;
     c.fillText("확인해 주신 뒤에 제작에 들어가며, 제작이 시작되면 수정이 어렵습니다.",40,y);
     c.fillText("보시는 화면에 따라 실제 색과 조금 다를 수 있습니다.",40,y+36);
-    const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}_확인용.png`; a.click(); toast("고객 확인용 그림을 내려받았어요");
+    try{
+      const b=await new Promise(r=>cv.toBlob(r,"image/png"));
+      await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);
+      toast("확인용 그림을 복사했어요. 카톡 창에 Ctrl+V 로 붙여넣으세요");
+    }catch{
+      const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}_확인용.png`; a.click(); toast("복사가 막혀 있어서 파일로 내려받았어요");
+    }
   };
   const workSheet = async(rows=[])=>{
     const w=window.open("","_blank"); if(!w){ toast("새 창이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요",false); return; }
