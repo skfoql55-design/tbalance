@@ -4,6 +4,7 @@ import { db } from "./firebase";
 import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+import { parseOrderText, makeOrderXlsx } from "./orderXlsx";
 
 /* ═══════════════════════════════════════════════════════
    GLOBAL HELPERS — Firebase Firestore 기반
@@ -828,6 +829,7 @@ function DesignTool({db}) {
   const [roster, setRoster]   = useState(null);
   const [vers, setVers]       = useState(null);      // 수정 기록 창 [{slot,savedAt,layerCount}]
   const [memo, setMemo]       = useState("");
+  const [fo, setFo]           = useState(null);      // 공장 주문서 창 {text,rows,skipped,code,due,urgent,note1,note2}
   const [openClub, setOpenClub] = useState(""); // [{key,custName,savedAt,layerCount}]
   const [rTab, setRTab]       = useState("props");
   const [toast_, setToast]    = useState(null);
@@ -1422,6 +1424,12 @@ const selectFromLib = (name) => {
       memo:[memo,rows.length?`명단: ${rows.map(r=>r.join(" ")).join(", ")}`:""].filter(Boolean).join("\n") }, ...db.groupOrders]);
     toast("단체복 주문 현황에 올렸어요");
   };
+  const openFo = ()=>{ const info=sheetInfo(); setFo({text:"",rows:[],skipped:[],code:(info.uniform.match(/y\d+-\d+/i)||[""])[0],club:info.m?info.club:"",due:"",urgent:false,note1:"등판 내용 보내드리겠습니다.",note2:"확인 후 작업 부탁드립니다."}); };
+  const foDownload = ()=>{
+    const n=fo.rows.reduce((a,r)=>a+(Number(r.qty)||0),0);
+    const a=document.createElement("a"); a.href=URL.createObjectURL(makeOrderXlsx(fo)); a.download=`${[fo.code,fo.club,n+"벌"].filter(Boolean).join(" ")} 주문서.xlsx`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("주문서 엑셀을 내려받았어요");
+  };
   const reorder = async m=>{
     setHist(null); setOpenClub(m.club||m.custName);
     const ls=await loadCust(m.key);
@@ -1452,7 +1460,7 @@ const selectFromLib = (name) => {
   const removeSel = () => { const ids=selSet(); if(!ids.size) return; pushHist(); setLayers(layers.filter(l=>!ids.has(l.id))); setSel(null); pickIds(new Set()); };
   const pasteLayers = src => { if(!src.length) return; pushHist(); const cp=src.map(l=>({...l,id:nid(),x:l.x+12,y:l.y+12})); setLayers([...layers,...cp]); pickIds(new Set(cp.map(l=>l.id))); setSel(cp[cp.length-1].id); };
   const nudge = (dx,dy,rec) => { const ids=selSet(); if(!ids.size) return false; if(rec) pushHist(); setLayers(layers.map(l=>ids.has(l.id)?{...l,x:l.x+dx,y:l.y+dy}:l)); return true; };
-  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist||vers};
+  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist||vers||fo};
   useEffect(()=>{
     const onKey = (e) => {
       const a = actRef.current;
@@ -1487,6 +1495,74 @@ const selectFromLib = (name) => {
 
   return (
     <div style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+      {fo && (()=>{
+        const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
+        const inp={border:"1px solid #d9dde3",borderRadius:8,padding:"6px 8px",fontSize:13,color:"#111827",background:"#ffffff",width:"100%",boxSizing:"border-box",fontFamily:"inherit"};
+        const upd=(i,k,v)=>setFo(f=>({...f,rows:f.rows.map((r,j)=>j===i?{...r,[k]:v}:r)}));
+        const bySize={}; fo.rows.forEach(r=>{ const k=r.size||"사이즈 없음"; bySize[k]=(bySize[k]||0)+(Number(r.qty)||0); });
+        const total=Object.values(bySize).reduce((a,b)=>a+b,0);
+        return (
+          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+            <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
+              <div style={{...card,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+                <div style={{flex:1,minWidth:240}}>
+                  <div style={{fontSize:17,fontWeight:700,color:"#111827"}}>공장 주문서 만들기</div>
+                  <div style={{fontSize:13,color:"#6b7280",marginTop:4}}>명단을 붙여넣으면 늘 쓰던 유니폼주문서 엑셀 양식에 채워서 내려받아요.</div>
+                </div>
+                <button style={D.pill} onClick={()=>setFo(null)}>닫기</button>
+                <button disabled={!fo.rows.length} onClick={foDownload}
+                  style={{background:fo.rows.length?"#2563eb":"#cbd5e1",color:"#ffffff",border:"none",borderRadius:10,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>엑셀 내려받기 →</button>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
+                <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
+                  <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>1. 명단 붙여넣기</div>
+                  <div style={{fontSize:12,color:"#6b7280"}}>사이즈별로 묶인 글도, 한 줄에 이름과 사이즈가 같이 있는 글도 읽어요.</div>
+                  <textarea value={fo.text} onChange={e=>setFo(f=>({...f,text:e.target.value}))} placeholder={"110(3명)\nLEE JAE GYU\nOH KYEUNG MIN\n\n또는\n\n1 신종인 SHIN.J.I 110"}
+                    style={{...inp,minHeight:260,resize:"vertical",padding:10}} />
+                  <button style={{...D.primary,alignSelf:"flex-start"}} onClick={()=>setFo(f=>({...f,...parseOrderText(f.text)}))}>명단 읽기</button>
+                  {fo.skipped.length>0 && <div style={{fontSize:12,color:"#b45309",background:"#fffbeb",border:"1px solid #fde68a",borderRadius:8,padding:"8px 10px"}}>
+                    <b>명단에 넣지 않은 줄</b> · 필요한 내용이면 표에 직접 적어 주세요
+                    {fo.skipped.map((t,i)=><div key={i} style={{color:"#111827",marginTop:3}}>{t}</div>)}
+                  </div>}
+                  <div style={{fontSize:14,fontWeight:700,color:"#111827",marginTop:6}}>2. 주문서 위쪽 칸</div>
+                  <label style={{fontSize:12,color:"#111827"}}>유니폼 제목<input style={inp} value={fo.code} placeholder="예: y14-9" onChange={e=>setFo(f=>({...f,code:e.target.value}))} /></label>
+                  <label style={{fontSize:12,color:"#111827"}}>거래처 (파일 이름에만 들어가요)<input style={inp} value={fo.club} onChange={e=>setFo(f=>({...f,club:e.target.value}))} /></label>
+                  <label style={{fontSize:12,color:"#111827"}}>납기일<input type="date" style={inp} value={fo.due} onChange={e=>setFo(f=>({...f,due:e.target.value}))} /></label>
+                  <label style={{fontSize:12,color:"#111827",display:"flex",alignItems:"center",gap:6}}><input type="checkbox" checked={fo.urgent} onChange={e=>setFo(f=>({...f,urgent:e.target.checked,note1:e.target.checked?"긴급으로 요청드립니다.":"등판 내용 보내드리겠습니다.",note2:e.target.checked?"등판 내용 보내드리겠습니다.":"확인 후 작업 부탁드립니다."}))} />긴급 (납기일 칸에 "긴급"이라고 적혀요)</label>
+                  <label style={{fontSize:12,color:"#111827"}}>비고 첫째 줄<input style={inp} value={fo.note1} onChange={e=>setFo(f=>({...f,note1:e.target.value}))} /></label>
+                  <label style={{fontSize:12,color:"#111827"}}>비고 둘째 줄<input style={inp} value={fo.note2} onChange={e=>setFo(f=>({...f,note2:e.target.value}))} /></label>
+                </div>
+                <div style={card}>
+                  <div style={{fontSize:14,fontWeight:700,color:"#111827",marginBottom:4}}>3. 확인하고 고치기 <span style={{fontSize:12,fontWeight:400,color:"#6b7280"}}>칸을 눌러서 바로 고칠 수 있어요</span></div>
+                  <div style={{fontSize:13,color:"#111827",margin:"6px 0 10px"}}>
+                    <b>총 {total}벌</b>{Object.keys(bySize).sort((a,b)=>Number(a)-Number(b)).map(k=><span key={k} style={{marginLeft:10,color:k==="사이즈 없음"?"#b91c1c":"#374151"}}>{k} · {bySize[k]}벌</span>)}
+                  </div>
+                  {fo.rows.length>50 && <div style={{fontSize:12,color:"#b91c1c",marginBottom:8}}>양식의 명단 칸은 50줄이라 51번째부터는 엑셀에 들어가지 않아요. 나눠서 만들어 주세요.</div>}
+                  {!fo.rows.length ? <div style={{fontSize:13,color:"#6b7280",padding:"30px 0",textAlign:"center"}}>왼쪽에 명단을 붙여넣고 [명단 읽기]를 누르면 여기에 표로 나와요.</div> : (
+                    <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
+                      <thead><tr>{["순번","성명","등이름","등번호","사이즈","수량","비고",""].map((h,i)=><th key={i} style={{textAlign:"left",padding:"6px 4px",borderBottom:"1px solid #e5e7eb",color:"#374151",fontWeight:600,fontSize:12}}>{h}</th>)}</tr></thead>
+                      <tbody>{fo.rows.map((r,i)=>(
+                        <tr key={i}>
+                          <td style={{padding:"3px 4px",color:"#6b7280",width:34}}>{i+1}</td>
+                          <td style={{padding:3,width:"16%"}}><input style={inp} value={r.kor} onChange={e=>upd(i,"kor",e.target.value)} /></td>
+                          <td style={{padding:3}}><input style={inp} value={r.eng} onChange={e=>upd(i,"eng",e.target.value)} /></td>
+                          <td style={{padding:3,width:62}}><input style={inp} value={r.no||""} onChange={e=>upd(i,"no",e.target.value)} /></td>
+                          <td style={{padding:3,width:66}}><input style={{...inp,borderColor:r.size?"#d9dde3":"#ef4444"}} value={r.size} onChange={e=>upd(i,"size",e.target.value)} /></td>
+                          <td style={{padding:3,width:54}}><input style={inp} value={r.qty} onChange={e=>upd(i,"qty",e.target.value)} /></td>
+                          <td style={{padding:3,width:"22%"}}><input style={inp} value={r.note} onChange={e=>upd(i,"note",e.target.value)} /></td>
+                          <td style={{padding:3,width:30}}><button title="이 줄 지우기" style={{border:"none",background:"none",color:"#9ca3af",cursor:"pointer",fontSize:14}} onClick={()=>setFo(f=>({...f,rows:f.rows.filter((_,j)=>j!==i)}))}>✕</button></td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  )}
+                  <button style={{...D.pill,marginTop:10}} onClick={()=>setFo(f=>({...f,rows:[...f.rows,{kor:"",eng:"",size:"",qty:1,note:""}]}))}>+ 한 줄 추가</button>
+                  <div style={{fontSize:12,color:"#6b7280",marginTop:10}}>영문 이름이 있으면 성명 칸에 한글, 등이름 칸에 영문이 들어가요. 이름이 하나뿐이면 등이름 칸에 들어가요. 비고는 엑셀 맨 오른쪽 비고 칸에 들어가요.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {vers && (
         <Modal title="수정 기록" onClose={()=>setVers(null)}>
           <div style={{fontSize:12,color:"#6b7280",marginBottom:10}}>저장할 때마다 바로 전 모양을 남겨요 (최근 5개까지). 되돌린 뒤 저장을 눌러야 반영돼요.</div>
@@ -1808,6 +1884,7 @@ const selectFromLib = (name) => {
           <button style={D.pill} onClick={confirmSheet}>고객 확인용</button>
           <button style={D.pill} onClick={()=>workSheet()}>작업지시서</button>
           <button style={D.pill} onClick={()=>toOrder()}>주문 등록</button>
+          <button style={D.pillB} onClick={openFo}>공장 주문서</button>
           <input style={{...D.cInput,flex:"1 1 100%"}} placeholder="메모 · 고객이 요청한 내용이나 고친 점을 적어 두면 시안과 함께 저장돼요" value={memo} onChange={e=>setMemo(e.target.value)} />
         </div>
         <div style={{position:"relative",width:PW*zoom,height:PH*zoom,flexShrink:0}}>
