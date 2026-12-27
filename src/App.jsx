@@ -54,8 +54,6 @@ const idbKeys = async (prefix) => {
   });
 };
 
-<<<<<<< Updated upstream
-=======
 // 저장 실패를 화면에 알림 (조용히 사라지는 것 방지)
 let _failAt = 0;
 const notifyFail = (msg) => {
@@ -69,7 +67,6 @@ const notifyFail = (msg) => {
   setTimeout(() => el.remove(), 6000);
 };
 const MAX_DOC = 1000000; // Firestore 문서 1개 한도(1MB)
->>>>>>> Stashed changes
 const sv = async (k, v) => {
   try {
     const value = JSON.stringify(v);
@@ -779,11 +776,7 @@ function DesignTool() {
     // 목업 이미지 라이브러리 로드 (Firestore: URL 목록)
     try{
       const lib=await ld("ds:__mklib",[]);
-<<<<<<< Updated upstream
-      if(lib?.length) setLib(lib);
-=======
       if(lib?.length) setLib(await unpackImgs(lib,"url"));
->>>>>>> Stashed changes
     }catch(e){ console.error("라이브러리 로드 실패",e); }
     finally{ libLoadedRef.current=true; }
     // ── 커스텀 폰트 복원
@@ -792,41 +785,6 @@ function DesignTool() {
     try{
       const saved = await ld("ds:__fonts",[]);
       if(saved?.length){
-<<<<<<< Updated upstream
-        const loaded=[];
-        for(const f of saved){
-          try{
-            // 1) 같은 기기: IndexedDB ArrayBuffer로 로드 (빠름, CORS 없음)
-            const buf = await idbGet("font:"+f.name).catch(()=>null);
-            if(buf){
-              const ff = new FontFace(f.name, buf, {weight:f.weight||"400"});
-              await ff.load();
-              document.fonts.add(ff);
-              loaded.push(f);
-              continue;
-            }
-            // 2) 다른 기기: Firebase URL로 FontFace 직접 로드
-            //    fetch()+ArrayBuffer 대신 url() 방식 사용 → CORS 차단 없음
-            if(f.url){
-              try{
-                const ff = new FontFace(f.name, `url(${f.url})`, {weight:f.weight||"400"});
-                await ff.load();
-                document.fonts.add(ff);
-                // 이후 빠른 로드를 위해 IndexedDB에 캐시 (background)
-                try{
-                  const res = await fetch(f.url, {mode:"cors"});
-                  if(res.ok){
-                    const ab = await res.arrayBuffer();
-                    await idbSet("font:"+f.name, ab);
-                  }
-                }catch(_){} // 캐시 실패해도 폰트는 이미 로드됨
-                loaded.push(f);
-              }catch(fe){ console.warn("폰트 URL 로드 실패:",f.name,fe); }
-            }
-          }catch(e){ console.warn("폰트 복원 실패:",f.name,e); }
-        }
-        if(loaded.length) setFonts(p=>[...BUILTIN_FONTS,...loaded]);
-=======
         const out=[];
         for(const f0 of saved){
           let f=f0;
@@ -856,17 +814,12 @@ function DesignTool() {
           const bn=new Set(BUILTIN_FONTS.map(f=>f.name)), names=new Set(out.map(f=>f.name));
           return [...BUILTIN_FONTS, ...out, ...p.filter(f=>!bn.has(f.name)&&!names.has(f.name))];
         });
->>>>>>> Stashed changes
       }
     }catch(e){ console.error("폰트 목록 로드 실패",e); }
     finally{ fontLoadedRef.current=true; }
     // ── 드래프트 복원: 새로고침/탭이동 후 마지막 작업 상태 복원
     try{
-<<<<<<< Updated upstream
-      const draft = await ld("ds:__draft", null);
-=======
       const draft = (await idbGet("draft").catch(()=>null)) || await ld("ds:__draft", null);
->>>>>>> Stashed changes
       if(draft?.layers?.length || draft?.mockup){
         if(draft.mockup) setMockup(draft.mockup);
         if(draft.layers?.length) setLayers(draft.layers);
@@ -879,13 +832,8 @@ function DesignTool() {
   // ── mockupLib 변경될 때마다 Firestore에 자동 저장
   useEffect(()=>{
     if(!libLoadedRef.current) return;
-<<<<<<< Updated upstream
-    const toSave = mockupLib.filter(x=>x.url?.startsWith("https://"));
-    sv("ds:__mklib", toSave).catch(console.error);
-=======
     // 서버 주소(https)는 그대로, data URL은 이미지별 문서로 분리 저장
     packImgs(mockupLib.filter(x=>x.url),"url","ds:mkimg",x=>x.name).then(l=>sv("ds:__mklib", l));
->>>>>>> Stashed changes
   },[mockupLib]);
 
   // ── 드래프트 자동저장: mockup/layers/custName 변경 시 Firestore에 실시간 저장
@@ -895,13 +843,8 @@ function DesignTool() {
     if(!draftLoadedRef.current) return; // 드래프트 로드 전 저장 방지
     clearTimeout(draftTimerRef.current);
     draftTimerRef.current = setTimeout(()=>{
-<<<<<<< Updated upstream
-      sv("ds:__draft", {mockup, layers, custName, updatedAt: new Date().toISOString()})
-        .catch(e=>console.warn("드래프트 저장 실패",e));
-=======
       idbSet("draft", {mockup, layers, custName, updatedAt: new Date().toISOString()})
         .catch(e=>notifyFail("작업 중인 시안 자동저장 실패: "+(e?.message||e)));
->>>>>>> Stashed changes
     }, 800); // 800ms 디바운스
     return ()=>clearTimeout(draftTimerRef.current);
   },[mockup, layers, custName]);
@@ -940,109 +883,6 @@ function DesignTool() {
     const custom = fonts.filter(f=>!builtinNames.has(f.name));
     const target = custom.length ? custom[custom.length-1] : fonts[fonts.length-1];
     return { family: target?.value||target?.name||"'Arial Black',sans-serif", weight: target?.weight||"400" };
-<<<<<<< Updated upstream
-  };
-
-  // 등판 1줄: 영문명 한 줄 — 등판 중앙 배치, 크기 25, 현재 폰트
-  const addBackPanel1 = () => {
-    const id = nid();
-    const {family, weight} = getActiveFont();
-    setLayers(p=>[...p,{
-      id, type:"text", text:"YU NA RAE",
-      x:BACK_X, y:BACK_Y,
-      fontSize:25, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
-    }]);
-    setSel(id); setRTab("props");
-  };
-
-  // 등판 2줄: 한글명(위) + 영문명(아래) 두 줄 — 등판 중앙 배치
-  const addBackPanel2 = () => {
-    const id1=nid(), id2=nid();
-    const {family, weight} = getActiveFont();
-    const base = { type:"text", x:BACK_X, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1 };
-    setLayers(p=>[...p,
-      {...base, id:id1, text:"홍길동",    fontSize:25, y:115},
-      {...base, id:id2, text:"YU NA RAE", fontSize:25, y:149},
-    ]);
-    setSel(id1); setRTab("props");
-    toast("등판 2줄 레이아웃 추가!");
-  };
-
-  // 스폰 등판: 스폰서 로고 위치용 텍스트 플레이스홀더 (추후 로고 레이어로 확장 예정)
-  const addSponBack = () => {
-    const id = nid();
-    const {family, weight} = getActiveFont();
-    setLayers(p=>[...p,{
-      id, type:"text", text:"SPONSOR",
-      x:BACK_X, y:Math.round(PH*0.32),
-      fontSize:14, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
-    }]);
-    setSel(id); setRTab("props");
-    toast("스폰 등판 플레이스홀더 추가!");
-  };
-  // ── 목업 라이브러리: 여러 파일 추가
-const addToLib = async (files) => {
-  const arr = Array.from(files).filter(f=>f.type.startsWith("image/"));
-  if(!arr.length) return;
-  const total = arr.length;
-  let savedCount=0;
-  const newItems=[];
-  for(let i=0; i<arr.length; i++){
-    const file = arr[i];
-    const name = file.name.replace(/\.[^/.]+$/,"");
-    setUpProg({current:i+1, total, name});
-    try{
-      const path = `mockup_lib/${name}_${Date.now()}`;
-      const url  = await uploadImage(file, path);
-      newItems.push({name, url});
-      savedCount++;
-    }catch(e){ console.warn(`업로드 실패: ${file.name}`, e); }
-  }
-  setUpProg(null);
-  if(!newItems.length){ toast("업로드 실패", false); return; }
-  // setState 순수하게: sv 호출은 mockupLib useEffect가 자동 처리
-  setLib(prev => {
-    const map = Object.fromEntries(prev.map(x=>[x.name,x]));
-    newItems.forEach(x=>{ map[x.name]=x; });
-    return Object.values(map);
-  });
-  toast(`${savedCount}개 이미지 등록 완료!`);
-};
-const removeFromLib = async (name) => {
-  // Firebase Storage 파일 삭제 시도 (URL에서 경로 추출)
-  const item = mockupLib.find(x=>x.name===name);
-  if(item?.url && item.url.startsWith("https://")){
-    try{
-      const storageRef = ref(storage, decodeURIComponent(item.url.split("/o/")[1]?.split("?")[0]||""));
-      await deleteObject(storageRef);
-    }catch{}
-  }
-  // setState 순수하게: sv 호출은 mockupLib useEffect가 자동 처리
-  setLib(prev => prev.filter(x=>x.name!==name));
-  if(selLib===name) setSelLib("");
-};
-const selectFromLib = (name) => {
-  setSelLib(name);
-  const item = mockupLib.find(x=>x.name===name);
-  if(item) setMockup(item.url || item.src);
-};
-
-const addLogo = (file) => {
-    if(!file)return; const r=new FileReader(); r.onload=e=>{
-      const img=new Image(); img.onload=()=>{
-        const ratio=img.width/img.height; const w=Math.min(150,img.width); const h=w/ratio;
-        const id=nid(); setLayers(p=>[...p,{id,type:"logo",src:e.target.result,x:PW/2-w/2,y:PH/2-h/2,width:w,height:h}]);
-        setSel(id); setRTab("props");
-      }; img.src=e.target.result;
-    }; r.readAsDataURL(file);
-  };
-=======
   };
 
   // 등판 1줄: 영문명 한 줄 — 등판 중앙 배치, 크기 25, 현재 폰트
@@ -1145,15 +985,10 @@ const addLogo = async (file) => {
       setSel(id); setRTab("props");
     }catch(e){ toast("로고를 불러오지 못했습니다",false); }
   };
->>>>>>> Stashed changes
   // ── 폰트 다중 등록: IndexedDB(로컬캐시) + Firebase Storage(다른기기) + 로딩바
   const loadFonts = async(files) => {
     const arr = Array.from(files).filter(f=>/\.(ttf|otf|woff|woff2)$/i.test(f.name));
     if(!arr.length) return;
-<<<<<<< Updated upstream
-    fontLoadedRef.current = true; // 로드 전에 true로 설정해 저장 useEffect 활성화
-=======
->>>>>>> Stashed changes
     const total = arr.length;
     let successCount = 0;
     const newFonts = [];
@@ -1171,17 +1006,6 @@ const addLogo = async (file) => {
         await ff.load();
         document.fonts.add(ff);
         setFontProg({current:i+1, total, name, pct:60});
-<<<<<<< Updated upstream
-        // 4) Firebase Storage 업로드 (다른 기기 공유용)
-        let url = "";
-        try{
-          const sRef = ref(storage, `fonts/${name}_${Date.now()}.${file.name.split(".").pop()}`);
-          await uploadBytes(sRef, file);
-          url = await getDownloadURL(sRef);
-          setFontProg({current:i+1, total, name, pct:100});
-        }catch(e){ console.warn("폰트 Firebase 업로드 실패 (로컬은 유지됨):",e); }
-        newFonts.push({name, value:name, weight:"400", url});
-=======
         // 4) 서버(Firestore)에 나눠 저장 (다른 기기 공유용)
         let chunks;
         try{
@@ -1189,7 +1013,6 @@ const addLogo = async (file) => {
           setFontProg({current:i+1, total, name, pct:100});
         }catch(e){ console.warn("폰트 서버 저장 실패 (이 기기에는 유지됨):",e); }
         newFonts.push({name, value:name, weight:"400", chunks});
->>>>>>> Stashed changes
         successCount++;
       }catch(e){
         console.error("폰트 로드 실패:",file.name,e);
@@ -1202,11 +1025,7 @@ const addLogo = async (file) => {
       const added = newFonts.filter(f=>!existing.has(f.name));
       return [...prev, ...added];
     });
-<<<<<<< Updated upstream
-    toast(`폰트 ${successCount}개 등록 완료!${newFonts.some(f=>f.url)?" ☁️":" 💾"}`);
-=======
     toast(`폰트 ${successCount}개 등록 완료!${newFonts.every(f=>f.chunks)?" ☁️":" ⚠️ 이 컴퓨터에만 저장됨"}`);
->>>>>>> Stashed changes
   };
 
   const onLayerMD = (e,id,mode="move") => {
@@ -1323,11 +1142,7 @@ const addLogo = async (file) => {
     const savedAt = new Date().toLocaleString("ko-KR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
     const meta = { key:k, custName:k, savedAt, layerCount:layers.length };
     // 전체 데이터 저장 (mockup URL + layers 전체 속성)
-<<<<<<< Updated upstream
-    await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt });
-=======
     if(!(await sv(`ds:cust:${k}`, { mockup, layers, custName:k, savedAt }))){ toast("저장 실패",false); return; }
->>>>>>> Stashed changes
     // 목록 업데이트 (동일 거래처명이면 덮어씀)
     const prevList = await ld("ds:__saves",[]);
     const filtered = prevList.filter(x=>(typeof x==="string"?x:x.key) !== k);
@@ -1481,10 +1296,7 @@ const addLogo = async (file) => {
             }
             // IndexedDB 캐시 삭제
             try{ await idbDel("font:"+fname); }catch{}
-<<<<<<< Updated upstream
-=======
             if(item?.chunks) await fileDel("ds:fontfile:"+fname, item.chunks);
->>>>>>> Stashed changes
             setFonts(p=>p.filter(x=>x.name!==fname));
           };
           return (
