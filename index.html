@@ -8,16 +8,41 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>" />
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { background: #0b0f1a; overflow: hidden; }
+      body { background: #f3f4f6; overflow: hidden; }
       #root { height: 100vh; }
       /* 스크롤바 스타일 */
       ::-webkit-scrollbar { width: 5px; height: 5px; }
-      ::-webkit-scrollbar-track { background: #0b0f1a; }
-      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-      ::-webkit-scrollbar-thumb:hover { background: #475569; }
+      ::-webkit-scrollbar-track { background: #f3f4f6; }
+      ::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #aab1bb; }
       /* input/select 기본 스타일 초기화 */
       input, select, textarea, button { font-family: inherit; }
+      @font-face { font-family:'Pretendard'; src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030106@font-variable-694/variable-694/PretendardVariable.woff2'); font-weight:45 920; font-display:swap; }
+      /* 등판 시안용 무료 폰트 (눈누) — 쓰일 때만 내려받음 */
+      @font-face { font-family:'Pretendard-Black'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Black.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Pretendard-ExtraBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-ExtraBold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Pretendard-Bold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Bold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Pretendard-SemiBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-SemiBold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'NanumSquareEB'; src:url('https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/NanumSquareEB.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'NanumSquareB'; src:url('https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/NanumSquareB.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'S-CoreDream-9Black'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-9Black.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'S-CoreDream-8Heavy'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-8Heavy.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'S-CoreDream-7ExtraBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'S-CoreDream-6Bold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Paperlogy-9Black'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Paperlogy-8ExtraBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Paperlogy-7Bold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Paperlogy-6SemiBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'GmarketSansBold'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'GmarketSansMedium'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'Tenada'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-2@1.0/Tenada.woff2'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'BMJUA'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'GangwonEduPowerExtraBoldA'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduPowerExtraBoldA.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'yg-jalnan'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'SBAggroB'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff'); font-weight:100 900; font-display:swap; }
+      @font-face { font-family:'kdg_Medium'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts-20-12@1.0/kdg_Medium.woff'); font-weight:100 900; font-display:swap; }
     </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Nanum+Gothic:wght@700;800&family=Noto+Sans+KR:wght@700;900&display=swap" />
   </head>
   <body>
     <div id="root"></div>

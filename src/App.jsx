@@ -196,12 +196,12 @@ const CUST_TYPES  = ["동호회","개인","대리점","학교/기관","기타"];
 const REGIONS     = ["서울","경기","인천","부산","대구","대전","광주","울산","강원","충북","충남","전북","전남","경북","경남","제주","기타"];
 const MONTHS      = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
 const STATUS_FLOW = [
-  { key:"consulting", label:"상담중",   color:"#64748b", bg:"#1e293b" },
-  { key:"confirmed",  label:"시안확정", color:"#f59e0b", bg:"#78350f" },
-  { key:"roster",     label:"명단접수", color:"#3b82f6", bg:"#1e3a5f" },
-  { key:"producing",  label:"제작중",   color:"#8b5cf6", bg:"#3b0764" },
+  { key:"consulting", label:"상담중",   color:"#6b7280", bg:"#ffffff" },
+  { key:"confirmed",  label:"시안확정", color:"#d97706", bg:"#fef3c7" },
+  { key:"roster",     label:"명단접수", color:"#3b82f6", bg:"#dbeafe" },
+  { key:"producing",  label:"제작중",   color:"#8b5cf6", bg:"#f5f3ff" },
   { key:"shipping",   label:"배송중",   color:"#06b6d4", bg:"#164e63" },
-  { key:"done",       label:"완료",     color:"#10b981", bg:"#064e3b" },
+  { key:"done",       label:"완료",     color:"#059669", bg:"#d1fae5" },
 ];
 const DEFAULT_TPLS = [
   { id:"t1", title:"배송 지연 안내",    category:"배송", body:"안녕하세요, {거래처}님!\n주문하신 상품이 {날짜}까지 배송이 지연될 예정입니다.\n불편을 드려 진심으로 사과드립니다. 감사합니다. 🏓" },
@@ -212,7 +212,32 @@ const DEFAULT_TPLS = [
   { id:"t6", title:"이벤트·신상품 안내",category:"공지", body:"안녕하세요, {거래처}님!\n신규 유니폼 출시 소식을 알려드립니다.\n{내용}\n문의는 언제든지 연락 주세요. 감사합니다! 🏓" },
 ];
 const BUILTIN_FONTS = [
-  { name:"나눔고딕 Bold",  value:"'Nanum Gothic',sans-serif", weight:"800" },
+  { name:"프리텐다드 Black", value:"'Pretendard-Black'", weight:"400" },
+  { name:"프리텐다드 ExtraBold", value:"'Pretendard-ExtraBold'", weight:"400" },
+  { name:"프리텐다드 Bold", value:"'Pretendard-Bold'", weight:"400" },
+  { name:"프리텐다드 SemiBold", value:"'Pretendard-SemiBold'", weight:"400" },
+  { name:"나눔스퀘어 ExtraBold", value:"'NanumSquareEB'", weight:"400" },
+  { name:"나눔스퀘어 Bold", value:"'NanumSquareB'", weight:"400" },
+  { name:"에스코어드림 9 Black", value:"'S-CoreDream-9Black'", weight:"400" },
+  { name:"에스코어드림 8 Heavy", value:"'S-CoreDream-8Heavy'", weight:"400" },
+  { name:"에스코어드림 7 ExtraBold", value:"'S-CoreDream-7ExtraBold'", weight:"400" },
+  { name:"에스코어드림 6 Bold", value:"'S-CoreDream-6Bold'", weight:"400" },
+  { name:"페이퍼로지 9 Black", value:"'Paperlogy-9Black'", weight:"400" },
+  { name:"페이퍼로지 8 ExtraBold", value:"'Paperlogy-8ExtraBold'", weight:"400" },
+  { name:"페이퍼로지 7 Bold", value:"'Paperlogy-7Bold'", weight:"400" },
+  { name:"페이퍼로지 6 SemiBold", value:"'Paperlogy-6SemiBold'", weight:"400" },
+  { name:"G마켓 산스 Bold", value:"'GmarketSansBold'", weight:"400" },
+  { name:"G마켓 산스 Medium", value:"'GmarketSansMedium'", weight:"400" },
+  { name:"태나다체", value:"'Tenada'", weight:"400" },
+  { name:"주아체", value:"'BMJUA'", weight:"400" },
+  { name:"강원교육튼튼체", value:"'GangwonEduPowerExtraBoldA'", weight:"400" },
+  { name:"여기어때 잘난체", value:"'yg-jalnan'", weight:"400" },
+  { name:"어그로체 Bold", value:"'SBAggroB'", weight:"400" },
+  { name:"솔뫼 김대건체", value:"'kdg_Medium'", weight:"400" },
+  { name:"검은고딕", value:"'Black Han Sans',sans-serif", weight:"400" },
+  { name:"Anton", value:"'Anton',sans-serif", weight:"400" },
+  { name:"나눔고딕 ExtraBold", value:"'Nanum Gothic',sans-serif", weight:"800" },
+  { name:"본고딕 Black",   value:"'Noto Sans KR',sans-serif", weight:"900" },
   { name:"Impact",         value:"Impact,'Arial Black'",      weight:"400" },
   { name:"Arial Black",    value:"'Arial Black',sans-serif",  weight:"900" },
   { name:"Georgia",        value:"Georgia,serif",             weight:"400" },
@@ -286,7 +311,7 @@ export default function App() {
 ═══════════════════════════════════════════════════════ */
 function Loading() {
   return (
-    <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:"100vh",background:"#0b0f1a",color:"#64748b",gap:12}}>
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:"100vh",background:"#f3f4f6",color:"#6b7280",gap:12}}>
       <div style={{fontSize:32}}>🏓</div>
       <div style={{fontSize:14}}>로딩 중...</div>
     </div>
@@ -421,7 +446,7 @@ function LoginScreen({ onLogin }) {
         {step === "code" && (
           <div style={LS.form}>
             <div style={LS.stepTitle}>인증번호 입력</div>
-            <div style={{fontSize:12,color:"#64748b",marginBottom:10,textAlign:"center"}}>{phone}으로 발송된 4자리를 입력하세요<br/><span style={{color:"#f59e0b"}}>(데모: 1234)</span></div>
+            <div style={{fontSize:12,color:"#6b7280",marginBottom:10,textAlign:"center"}}>{phone}으로 발송된 4자리를 입력하세요<br/><span style={{color:"#d97706"}}>(데모: 1234)</span></div>
             <input style={{...LS.inp,textAlign:"center",fontSize:24,letterSpacing:12,fontWeight:700}} placeholder="0000"
               maxLength={4} value={code} onChange={e=>{ setCode(e.target.value); setErr(""); }}
               onKeyDown={e=>e.key==="Enter"&&verify()} autoFocus />
@@ -437,23 +462,23 @@ function LoginScreen({ onLogin }) {
   );
 }
 const LS = {
-  bg:       { display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh",background:"linear-gradient(135deg,#0b0f1a 0%,#0d1117 50%,#0b0f1a 100%)" },
-  card:     { background:"#111827",border:"1px solid #1e293b",borderRadius:20,padding:"40px 36px",width:"min(380px,90vw)",boxShadow:"0 25px 50px rgba(0,0,0,0.5)" },
+  bg:       { display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh",background:"#f3f4f6" },
+  card:     { background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:20,padding:"40px 36px",width:"min(380px,90vw)",boxShadow:"0 25px 50px rgba(15,23,42,0.10)" },
   logoArea: { textAlign:"center",marginBottom:32 },
   logoIcon: { fontSize:52,marginBottom:10 },
-  logoText: { fontSize:18,fontWeight:700,color:"#f1f5f9",letterSpacing:"-0.5px" },
-  logoSub:  { fontSize:11,color:"#64748b",marginTop:5,lineHeight:1.5 },
+  logoText: { fontSize:18,fontWeight:700,color:"#111827",letterSpacing:"-0.5px" },
+  logoSub:  { fontSize:11,color:"#6b7280",marginTop:5,lineHeight:1.5 },
   form:     { display:"flex",flexDirection:"column",gap:10 },
-  kakaoBtn: { display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:"#FEE500",color:"#000",border:"none",borderRadius:10,padding:"13px",fontWeight:700,fontSize:14,cursor:"pointer",boxShadow:"0 2px 8px rgba(254,229,0,0.3)" },
+  kakaoBtn: { display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:"#FEE500",color:"#000",border:"none",borderRadius:10,padding:"13px",fontWeight:700,fontSize:14,cursor:"pointer",boxShadow:"0 2px 8px rgba(15,23,42,0.10)" },
   kakaoBtnIcon:{ display:"flex",alignItems:"center" },
-  phoneBtn: { background:"#1e293b",color:"#e2e8f0",border:"1px solid #334155",borderRadius:10,padding:"13px",fontWeight:500,fontSize:14,cursor:"pointer" },
-  divider:  { display:"flex",alignItems:"center",gap:10,color:"#334155",fontSize:12 },
-  stepTitle:{ fontSize:15,fontWeight:600,color:"#f1f5f9",textAlign:"center",marginBottom:4 },
-  inp:      { background:"#1e293b",border:"1px solid #334155",borderRadius:8,padding:"12px 14px",color:"#f1f5f9",fontSize:15,outline:"none",width:"100%",boxSizing:"border-box" },
+  phoneBtn: { background:"#ffffff",color:"#1f2937",border:"1px solid #d9dde3",borderRadius:10,padding:"13px",fontWeight:500,fontSize:14,cursor:"pointer" },
+  divider:  { display:"flex",alignItems:"center",gap:10,color:"#d9dde3",fontSize:12 },
+  stepTitle:{ fontSize:15,fontWeight:600,color:"#111827",textAlign:"center",marginBottom:4 },
+  inp:      { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:8,padding:"12px 14px",color:"#111827",fontSize:15,outline:"none",width:"100%",boxSizing:"border-box" },
   submitBtn:{ background:"#3b82f6",color:"white",border:"none",borderRadius:8,padding:"13px",fontWeight:600,fontSize:14,cursor:"pointer" },
-  backBtn:  { background:"none",color:"#64748b",border:"none",padding:"8px",cursor:"pointer",fontSize:13,width:"100%",textAlign:"center" },
-  err:      { color:"#f87171",fontSize:12,textAlign:"center" },
-  notice:   { fontSize:10,color:"#334155",textAlign:"center",lineHeight:1.6,marginTop:8 },
+  backBtn:  { background:"none",color:"#6b7280",border:"none",padding:"8px",cursor:"pointer",fontSize:13,width:"100%",textAlign:"center" },
+  err:      { color:"#dc2626",fontSize:12,textAlign:"center" },
+  notice:   { fontSize:10,color:"#d9dde3",textAlign:"center",lineHeight:1.6,marginTop:8 },
 };
 
 /* ═══════════════════════════════════════════════════════
@@ -537,26 +562,26 @@ function MainApp({ user, onLogout }) {
   const curItem = NAV_ITEMS.find(n=>n.id===page);
 
   return (
-    <div style={{ display:"flex", height:"100vh", background:"#0b0f1a", color:"#e2e8f0",
-      fontFamily:"'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif",
+    <div style={{ display:"flex", height:"100vh", background:"#f3f4f6", color:"#1f2937",
+      fontFamily:"'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif",
       overflow:"hidden", flexDirection: isMobile ? "column" : "row" }}>
 
       {/* ── PC SIDEBAR ── */}
       {!isMobile && (
-        <div style={{ width:sideOpen?220:56, background:"#0d1117", borderRight:"1px solid #1e293b",
+        <div style={{ width:sideOpen?220:56, background:"#ffffff", borderRight:"1px solid #e5e7eb",
           display:"flex", flexDirection:"column", transition:"width 0.2s", flexShrink:0, overflow:"hidden" }}>
-          <div style={{ padding:"14px 12px", borderBottom:"1px solid #1e293b" }}>
+          <div style={{ padding:"14px 12px", borderBottom:"1px solid #e5e7eb" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:sideOpen?10:0 }}>
-              {sideOpen && <span style={{ fontSize:13, fontWeight:700, color:"#f1f5f9", whiteSpace:"nowrap" }}>🏓 티밸런스</span>}
-              <button style={{ background:"none", border:"none", color:"#64748b", cursor:"pointer", fontSize:12, padding:4, borderRadius:4 }}
+              {sideOpen && <span style={{ fontSize:13, fontWeight:700, color:"#111827", whiteSpace:"nowrap" }}>🏓 티밸런스</span>}
+              <button style={{ background:"none", border:"none", color:"#6b7280", cursor:"pointer", fontSize:12, padding:4, borderRadius:4 }}
                 onClick={()=>setSide(p=>!p)}>{sideOpen?"◀":"▶"}</button>
             </div>
             {sideOpen && <div style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 0" }}>
               {user.avatar ? <img src={user.avatar} alt="" style={{width:22,height:22,borderRadius:"50%",objectFit:"cover",verticalAlign:"middle"}} /> : <span style={{fontSize:18}}>👤</span>}
               <div>
-                <div style={{ fontSize:12, fontWeight:600, color:"#f1f5f9" }}>{user.name}</div>
-            {user.email&&<div style={{fontSize:10,color:"#64748b"}}>{user.email}</div>}
-                <div style={{ fontSize:10, color:"#64748b" }}>{user.phone||"카카오 로그인"}</div>
+                <div style={{ fontSize:12, fontWeight:600, color:"#111827" }}>{user.name}</div>
+            {user.email&&<div style={{fontSize:10,color:"#6b7280"}}>{user.email}</div>}
+                <div style={{ fontSize:10, color:"#6b7280" }}>{user.phone||"카카오 로그인"}</div>
               </div>
             </div>}
           </div>
@@ -564,8 +589,8 @@ function MainApp({ user, onLogout }) {
             {NAV_ITEMS.map(item=>(
               <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 10px", borderRadius:8,
                 cursor:"pointer", transition:"all 0.15s",
-                background:page===item.id?"#1e293b":"transparent",
-                color:page===item.id?"#f1f5f9":"#64748b",
+                background:page===item.id?"#ffffff":"transparent",
+                color:page===item.id?"#111827":"#6b7280",
                 borderLeft:page===item.id?"3px solid #3b82f6":"3px solid transparent" }}
                 onClick={()=>setPage(item.id)} title={item.label}>
                 <span style={{ fontSize:16, flexShrink:0, width:20, textAlign:"center" }}>{item.icon}</span>
@@ -576,8 +601,8 @@ function MainApp({ user, onLogout }) {
               </div>
             ))}
           </nav>
-          {sideOpen && <div style={{ padding:"12px", borderTop:"1px solid #1e293b" }}>
-            <button style={{ background:"none", border:"1px solid #334155", color:"#64748b", borderRadius:7, padding:"7px 12px", cursor:"pointer", fontSize:12, width:"100%" }}
+          {sideOpen && <div style={{ padding:"12px", borderTop:"1px solid #e5e7eb" }}>
+            <button style={{ background:"none", border:"1px solid #d9dde3", color:"#6b7280", borderRadius:7, padding:"7px 12px", cursor:"pointer", fontSize:12, width:"100%" }}
               onClick={onLogout}>🚪 로그아웃</button>
           </div>}
         </div>
@@ -589,25 +614,25 @@ function MainApp({ user, onLogout }) {
           {/* backdrop */}
           <div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.7)" }} onClick={()=>setDrw(false)}/>
           {/* drawer panel */}
-          <div style={{ position:"relative", width:260, background:"#0d1117", borderRight:"1px solid #1e293b",
+          <div style={{ position:"relative", width:260, background:"#ffffff", borderRight:"1px solid #e5e7eb",
             display:"flex", flexDirection:"column", height:"100%", zIndex:1 }}>
-            <div style={{ padding:"16px 14px", borderBottom:"1px solid #1e293b", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+            <div style={{ padding:"16px 14px", borderBottom:"1px solid #e5e7eb", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                 {user.avatar ? <img src={user.avatar} alt="" style={{width:28,height:28,borderRadius:"50%",objectFit:"cover"}} /> : <span style={{fontSize:22}}>👤</span>}
                 <div>
-                  <div style={{ fontSize:13, fontWeight:700, color:"#f1f5f9" }}>{user.name}</div>
-              {user.email&&<div style={{fontSize:10,color:"#64748b"}}>{user.email}</div>}
-                  <div style={{ fontSize:11, color:"#64748b" }}>{user.phone||"카카오 로그인"}</div>
+                  <div style={{ fontSize:13, fontWeight:700, color:"#111827" }}>{user.name}</div>
+              {user.email&&<div style={{fontSize:10,color:"#6b7280"}}>{user.email}</div>}
+                  <div style={{ fontSize:11, color:"#6b7280" }}>{user.phone||"카카오 로그인"}</div>
                 </div>
               </div>
-              <button style={{ background:"none", border:"none", color:"#64748b", fontSize:20, cursor:"pointer" }} onClick={()=>setDrw(false)}>✕</button>
+              <button style={{ background:"none", border:"none", color:"#6b7280", fontSize:20, cursor:"pointer" }} onClick={()=>setDrw(false)}>✕</button>
             </div>
             <nav style={{ flex:1, padding:"10px 8px", overflowY:"auto", display:"flex", flexDirection:"column", gap:2 }}>
               {NAV_ITEMS.map(item=>(
                 <div key={item.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 12px", borderRadius:10,
                   cursor:"pointer",
-                  background:page===item.id?"#1e293b":"transparent",
-                  color:page===item.id?"#f1f5f9":"#94a3b8",
+                  background:page===item.id?"#ffffff":"transparent",
+                  color:page===item.id?"#111827":"#4b5563",
                   borderLeft:page===item.id?"3px solid #3b82f6":"3px solid transparent" }}
                   onClick={()=>goPage(item.id)}>
                   <span style={{ fontSize:18 }}>{item.icon}</span>
@@ -618,8 +643,8 @@ function MainApp({ user, onLogout }) {
                 </div>
               ))}
             </nav>
-            <div style={{ padding:"14px", borderTop:"1px solid #1e293b" }}>
-              <button style={{ background:"#1e293b", border:"1px solid #334155", color:"#94a3b8", borderRadius:8, padding:"10px", cursor:"pointer", fontSize:13, width:"100%" }}
+            <div style={{ padding:"14px", borderTop:"1px solid #e5e7eb" }}>
+              <button style={{ background:"#ffffff", border:"1px solid #d9dde3", color:"#4b5563", borderRadius:8, padding:"10px", cursor:"pointer", fontSize:13, width:"100%" }}
                 onClick={()=>{ onLogout(); setDrw(false); }}>🚪 로그아웃</button>
             </div>
           </div>
@@ -631,20 +656,20 @@ function MainApp({ user, onLogout }) {
         {/* TOP BAR */}
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
           padding: isMobile ? "10px 14px" : "12px 20px",
-          background:"#0d1117", borderBottom:"1px solid #1e293b", flexShrink:0 }}>
+          background:"#ffffff", borderBottom:"1px solid #e5e7eb", flexShrink:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             {isMobile && (
-              <button style={{ background:"none", border:"none", color:"#94a3b8", fontSize:20, cursor:"pointer", padding:"2px 4px", lineHeight:1 }}
+              <button style={{ background:"none", border:"none", color:"#4b5563", fontSize:20, cursor:"pointer", padding:"2px 4px", lineHeight:1 }}
                 onClick={()=>setDrw(true)}>☰</button>
             )}
-            <div style={{ fontSize: isMobile?14:16, fontWeight:600, color:"#f1f5f9" }}>
+            <div style={{ fontSize: isMobile?14:16, fontWeight:600, color:"#111827" }}>
               {curItem?.icon} {curItem?.label}
             </div>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             {/* 알림 벨 */}
             <NotifBell payments={payments} groupOrders={groupOrders} onGoPage={goPage}/>
-            <div style={{ fontSize:11, color:"#64748b" }}>
+            <div style={{ fontSize:11, color:"#6b7280" }}>
               {new Date().toLocaleDateString("ko-KR",{month:"short",day:"numeric",weekday:"short"})}
             </div>
           </div>
@@ -673,7 +698,7 @@ function MainApp({ user, onLogout }) {
       {/* ── MOBILE BOTTOM NAV ── */}
       {isMobile && (
         <div style={{ position:"fixed", bottom:0, left:0, right:0, zIndex:200,
-          background:"#0d1117", borderTop:"1px solid #1e293b",
+          background:"#ffffff", borderTop:"1px solid #e5e7eb",
           display:"flex", alignItems:"stretch",
           paddingBottom:"env(safe-area-inset-bottom,0px)" }}>
           {BOT_NAV.map(item=>{
@@ -683,7 +708,7 @@ function MainApp({ user, onLogout }) {
               <div key={item.id} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center",
                 justifyContent:"center", padding:"8px 4px 6px",
                 cursor:"pointer", position:"relative",
-                color: isActive?"#3b82f6":"#64748b",
+                color: isActive?"#3b82f6":"#6b7280",
                 borderTop: isActive?"2px solid #3b82f6":"2px solid transparent" }}
                 onClick={()=>isMore ? setDrw(true) : goPage(item.id)}>
                 <span style={{ fontSize:18, lineHeight:1 }}>{item.icon}</span>
@@ -701,8 +726,8 @@ function MainApp({ user, onLogout }) {
 
       {toast && <div style={{ position:"fixed", bottom: isMobile?76:24, left:"50%", transform:"translateX(-50%)",
         padding:"10px 26px", borderRadius:10, color:"white", fontSize:13, fontWeight:500,
-        zIndex:999, boxShadow:"0 4px 24px rgba(0,0,0,0.5)", whiteSpace:"nowrap",
-        background:toast.ok?"#064e3b":"#7f1d1d" }}>{toast.msg}</div>}
+        zIndex:999, boxShadow:"0 4px 24px rgba(15,23,42,0.10)", whiteSpace:"nowrap",
+        background:toast.ok?"#d1fae5":"#fee2e2" }}>{toast.msg}</div>}
 
       {/* ── 티봇 AI 챗봇 ── */}
       <TiBotFloat open={botOpen} onToggle={()=>setBotOpen(p=>!p)} isMobile={isMobile}/>
@@ -710,27 +735,27 @@ function MainApp({ user, onLogout }) {
   );
 }
 const A = {
-  root:        { display:"flex",height:"100vh",background:"#0b0f1a",color:"#e2e8f0",fontFamily:"'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif",overflow:"hidden" },
-  sidebar:     { width:220,background:"#0d1117",borderRight:"1px solid #1e293b",display:"flex",flexDirection:"column",transition:"width 0.2s",flexShrink:0,overflow:"hidden" },
+  root:        { display:"flex",height:"100vh",background:"#f3f4f6",color:"#1f2937",fontFamily:"'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif",overflow:"hidden" },
+  sidebar:     { width:220,background:"#ffffff",borderRight:"1px solid #e5e7eb",display:"flex",flexDirection:"column",transition:"width 0.2s",flexShrink:0,overflow:"hidden" },
   sidebarClosed:{ width:56 },
-  sideTop:     { padding:"14px 12px",borderBottom:"1px solid #1e293b" },
+  sideTop:     { padding:"14px 12px",borderBottom:"1px solid #e5e7eb" },
   sideLogoRow: { display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10 },
-  sideLogo:    { fontSize:13,fontWeight:700,color:"#f1f5f9",whiteSpace:"nowrap" },
-  sideToggle:  { background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:12,padding:4,borderRadius:4,flexShrink:0 },
+  sideLogo:    { fontSize:13,fontWeight:700,color:"#111827",whiteSpace:"nowrap" },
+  sideToggle:  { background:"none",border:"none",color:"#6b7280",cursor:"pointer",fontSize:12,padding:4,borderRadius:4,flexShrink:0 },
   sideUser:    { display:"flex",alignItems:"center",gap:8,padding:"6px 0" },
   nav:         { flex:1,padding:"8px 6px",overflowY:"auto",display:"flex",flexDirection:"column",gap:2 },
-  navItem:     { display:"flex",alignItems:"center",gap:10,padding:"9px 10px",borderRadius:8,cursor:"pointer",transition:"all 0.15s",color:"#64748b" },
-  navItemA:    { background:"#1e293b",color:"#f1f5f9",borderLeft:"3px solid #3b82f6" },
+  navItem:     { display:"flex",alignItems:"center",gap:10,padding:"9px 10px",borderRadius:8,cursor:"pointer",transition:"all 0.15s",color:"#6b7280" },
+  navItemA:    { background:"#eff4ff",color:"#1d4ed8",fontWeight:600,borderLeft:"3px solid #2563eb" },
   navIcon:     { fontSize:16,flexShrink:0,width:20,textAlign:"center" },
   navLabel:    { fontSize:12,fontWeight:500,whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:6 },
   navBadge:    { background:"#ef4444",color:"white",borderRadius:10,padding:"1px 5px",fontSize:10,fontWeight:700 },
-  sideBottom:  { padding:"12px",borderTop:"1px solid #1e293b" },
-  logoutBtn:   { background:"none",border:"1px solid #334155",color:"#64748b",borderRadius:7,padding:"7px 12px",cursor:"pointer",fontSize:12,width:"100%",transition:"all 0.15s" },
+  sideBottom:  { padding:"12px",borderTop:"1px solid #e5e7eb" },
+  logoutBtn:   { background:"none",border:"1px solid #d9dde3",color:"#6b7280",borderRadius:7,padding:"7px 12px",cursor:"pointer",fontSize:12,width:"100%",transition:"all 0.15s" },
   main:        { flex:1,display:"flex",flexDirection:"column",overflow:"hidden" },
-  topBar:      { display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 20px",background:"#0d1117",borderBottom:"1px solid #1e293b",flexShrink:0 },
-  pageTitle:   { fontSize:16,fontWeight:600,color:"#f1f5f9" },
+  topBar:      { display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 20px",background:"#ffffff",borderBottom:"1px solid #e5e7eb",flexShrink:0 },
+  pageTitle:   { fontSize:16,fontWeight:600,color:"#111827" },
   pageContent: { flex:1,overflowY:"auto",padding:20 },
-  toast:       { position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",padding:"10px 26px",borderRadius:10,color:"white",fontSize:13,fontWeight:500,zIndex:999,boxShadow:"0 4px 24px rgba(0,0,0,0.5)",whiteSpace:"nowrap" },
+  toast:       { position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",padding:"10px 26px",borderRadius:10,color:"#111827",border:"1px solid #d9dde3",fontSize:13,fontWeight:500,zIndex:999,boxShadow:"0 4px 24px rgba(15,23,42,0.10)",whiteSpace:"nowrap" },
 };
 
 /* ═══════════════════════════════════════════════════════
@@ -756,7 +781,8 @@ function DesignTool() {
   const [fonts, setFonts]       = useState(BUILTIN_FONTS);
   const fontLoadedRef           = useRef(false); // 폰트 초기 로드 여부
   const [custName, setCN]     = useState("");
-  const [saves, setSaves]     = useState([]); // [{key,custName,savedAt,layerCount}]
+  const [saves, setSaves]     = useState([]);
+  const [saveQ, setSaveQ]     = useState(""); // [{key,custName,savedAt,layerCount}]
   const [rTab, setRTab]       = useState("props");
   const [toast_, setToast]    = useState(null);
   const [drag, setDrag]       = useState(false);
@@ -1124,9 +1150,14 @@ const addLogo = async (file) => {
       if(l.type==="text"){
         const fs=l.fontSize*scale; const style=l.italic?"italic ":"";
         ctx.font=`${style}${l.fontWeight||"bold"} ${fs}px ${l.fontFamily}`;
-        ctx.textBaseline="top"; ctx.textAlign=l.textAlign||"left"; ctx.letterSpacing=((l.letterSpacing||0)*scale)+"px";
-        if(l.strokeWidth>0){ ctx.strokeStyle=l.strokeColor; ctx.lineWidth=l.strokeWidth*scale*2; ctx.lineJoin="round"; ctx.strokeText(l.text,l.x*scale,l.y*scale); }
-        ctx.fillStyle=l.color; ctx.fillText(l.text,l.x*scale,l.y*scale);
+        ctx.textBaseline="alphabetic"; ctx.textAlign="center"; ctx.letterSpacing=((l.letterSpacing||0)*scale)+"px";
+        const m=ctx.measureText(l.text), al=l.textAlign||"center", boxW=m.width+4*scale;
+        const cx=l.x*scale+(al==="center"?0:al==="right"?-boxW/2:boxW/2);
+        const by=l.y*scale+(1.1*fs-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+        ctx.save(); ctx.translate(cx,by); ctx.scale(l.scaleX||1,1);
+        if(l.strokeWidth>0){ ctx.strokeStyle=l.strokeColor; ctx.lineWidth=l.strokeWidth*scale; ctx.lineJoin="round"; ctx.strokeText(l.text,0,0); }
+        ctx.fillStyle=l.color; ctx.fillText(l.text,0,0);
+        ctx.restore();
       } else if(l.type==="logo"){
         const img=new Image(); img.src=l.src; await new Promise(r=>{img.onload=r;img.onerror=r;});
         ctx.drawImage(img,l.x*scale,l.y*scale,l.width*scale,l.height*scale);
@@ -1136,6 +1167,18 @@ const addLogo = async (file) => {
   };
   const download = async()=>{ const cv=await renderCanvas(2); const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`${custName||"등판시안"}.png`; a.click(); toast("다운로드 완료!"); };
   const copy = async()=>{ try{ const cv=await renderCanvas(2); cv.toBlob(async b=>{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); toast("클립보드 복사 완료!"); }); }catch{ toast("복사 실패",false); } };
+  const fitBoxLayers = (ls) => Promise.all(ls.map(async l=>{
+    if(!l.box) return l;
+    const {box,...r}=l, font=`${l.fontWeight||"400"} 100px ${l.fontFamily}`;
+    await document.fonts.load(font,l.text).catch(()=>{});
+    const ctx=document.createElement("canvas").getContext("2d");
+    ctx.font=font; ctx.textBaseline="alphabetic";
+    const m=ctx.measureText(l.text);
+    const k=box.h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent);
+    const base=(110-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))*k/2+m.fontBoundingBoxAscent*k;
+    const sx=box.w/((m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*k);
+    return {...r,fontSize:Math.round(k*1000)/10,scaleX:Math.round(Math.min(1.5,Math.max(.6,sx))*100)/100,x:box.x+box.w/2,y:box.y-(base-m.actualBoundingBoxAscent*k)};
+  }));
   const saveCust = async()=>{
     if(!custName.trim()){ toast("거래처명 입력 필요",false); return; }
     const k = custName.trim();
@@ -1153,8 +1196,8 @@ const addLogo = async (file) => {
   };
   const loadCust = async(k)=>{ try{
     const d=await ld(`ds:cust:${k}`,null); if(!d)return;
-    setMockup(d.mockup||null);
-    setLayers(d.layers||[]);
+    setMockup(d.mockup?.startsWith("fsimg:") ? await ld(d.mockup.slice(6),null) : d.mockup||null);
+    setLayers(await fitBoxLayers(d.layers||[]));
     setCN(d.custName||k);
     setSel(null); setSelIds(new Set());
     toast(`📂 "${d.custName||k}" 불러오기 완료!`);
@@ -1180,41 +1223,41 @@ const addLogo = async (file) => {
     onDrop={e=>{e.preventDefault();setLibDrag(false);if(!upProg)addToLib(e.dataTransfer.files);}}
     onClick={()=>{ if(!upProg) libRef.current.click(); }}
     style={{
-      border:`2px dashed ${upProg?"#3b82f6":libDrag?"#60a5fa":"#334155"}`,
+      border:`2px dashed ${upProg?"#3b82f6":libDrag?"#2563eb":"#d9dde3"}`,
       borderRadius:8, padding:"12px 8px", textAlign:"center",
       cursor:upProg?"default":"pointer",
-      background:upProg?"rgba(59,130,246,0.06)":libDrag?"rgba(59,130,246,0.08)":"#0b0f1a",
+      background:upProg?"rgba(59,130,246,0.06)":libDrag?"rgba(59,130,246,0.08)":"#f3f4f6",
       transition:"all 0.15s", marginBottom:8,
     }}>
     {upProg ? (
       /* ── 업로드 진행 중 표시 ── */
       <div style={{padding:"4px 0"}}>
         <div style={{fontSize:14,marginBottom:6}}>☁️</div>
-        <div style={{fontSize:11,color:"#60a5fa",fontWeight:600,marginBottom:4,
+        <div style={{fontSize:11,color:"#2563eb",fontWeight:600,marginBottom:4,
           overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:"100%"}}>
           {upProg.name}
         </div>
         {/* 로딩바 */}
-        <div style={{background:"#1e293b",borderRadius:99,height:6,overflow:"hidden",marginBottom:4}}>
+        <div style={{background:"#ffffff",borderRadius:99,height:6,overflow:"hidden",marginBottom:4}}>
           <div style={{
             height:"100%", borderRadius:99,
-            background:"linear-gradient(90deg,#3b82f6,#60a5fa)",
+            background:"#3b82f6",
             width:`${Math.round((upProg.current/upProg.total)*100)}%`,
             transition:"width 0.3s ease",
-            boxShadow:"0 0 6px rgba(96,165,250,0.6)",
+            boxShadow:"0 0 6px rgba(15,23,42,0.10)",
           }}/>
         </div>
-        <div style={{fontSize:10,color:"#64748b"}}>
+        <div style={{fontSize:10,color:"#6b7280"}}>
           {upProg.current} / {upProg.total}개 업로드 중...
         </div>
       </div>
     ) : (
       <>
         <div style={{fontSize:20,marginBottom:4}}>🖼</div>
-        <div style={{fontSize:11,color:libDrag?"#60a5fa":"#64748b",lineHeight:1.4}}>
+        <div style={{fontSize:11,color:libDrag?"#2563eb":"#6b7280",lineHeight:1.4}}>
           이미지를 드래그하거나<br/>클릭해서 등록
         </div>
-        <div style={{fontSize:10,color:"#374151",marginTop:3}}>여러 파일 동시 등록 가능</div>
+        <div style={{fontSize:10,color:"#64748b",marginTop:3}}>여러 파일 동시 등록 가능</div>
       </>
     )}
   </div>
@@ -1227,8 +1270,8 @@ const addLogo = async (file) => {
       value={selLib}
       onChange={e=>selectFromLib(e.target.value)}
       style={{
-        width:"100%", background:"#1e293b", border:"1px solid #334155",
-        borderRadius:7, color:"#f1f5f9", fontSize:12, padding:"6px 8px",
+        width:"100%", background:"#ffffff", border:"1px solid #d9dde3",
+        borderRadius:7, color:"#111827", fontSize:12, padding:"6px 8px",
         marginBottom:6, outline:"none", cursor:"pointer",
       }}>
       <option value="">— 이미지 선택 ({mockupLib.length}개) —</option>
@@ -1251,13 +1294,13 @@ const addLogo = async (file) => {
     })()}
 
     {/* 등록된 이미지 썸네일 목록 */}
-    <div style={{display:"flex",flexWrap:"wrap",gap:4,maxHeight:90,overflowY:"auto"}}>
+    <div style={{display:"flex",flexWrap:"wrap",gap:4,maxHeight:250,overflowY:"auto"}}>
       {mockupLib.map(x=>(
         <div key={x.name} title={x.name}
           onClick={()=>selectFromLib(x.name)}
           style={{
-            width:44,height:44,borderRadius:5,overflow:"hidden",cursor:"pointer",flexShrink:0,
-            border:`2px solid ${selLib===x.name?"#3b82f6":"#1e293b"}`,
+            width:62,height:39,borderRadius:5,overflow:"hidden",cursor:"pointer",flexShrink:0,
+            border:`2px solid ${selLib===x.name?"#3b82f6":"#ffffff"}`,
             transition:"border-color 0.15s",
           }}>
           <img src={x.url||x.src} style={{width:"100%",height:"100%",objectFit:"cover"}} alt={x.name}/>
@@ -1272,10 +1315,10 @@ const addLogo = async (file) => {
           ))}
         </Sec>
         <Sec title="👕 등판 레이아웃">
-          <div style={{fontSize:10,color:"#64748b",marginBottom:5}}>현재 폰트·크기·위치 자동 적용</div>
+          <div style={{fontSize:10,color:"#6b7280",marginBottom:5}}>현재 폰트·크기·위치 자동 적용</div>
           <SBtn full onClick={addBackPanel1} color="#1d4ed8" style={{marginBottom:4}}>등판 1줄</SBtn>
-          <SBtn full onClick={addBackPanel2} color="#065f46" style={{marginBottom:4}}>등판 2줄</SBtn>
-          <SBtn full onClick={addSponBack}   color="#4c1d95" style={{marginBottom:4}}>스폰 등판</SBtn>
+          <SBtn full onClick={addBackPanel2} color="#1d4ed8" style={{marginBottom:4}}>등판 2줄</SBtn>
+          <SBtn full onClick={addSponBack}   color="#1d4ed8" style={{marginBottom:4}}>스폰 등판</SBtn>
         </Sec>
         <Sec title="🖼 로고">
           <input type="file" accept="image/*" ref={lgRef} style={{display:"none"}} onChange={e=>addLogo(e.target.files[0])} />
@@ -1307,36 +1350,36 @@ const addLogo = async (file) => {
               </SBtn>
               {/* 폰트 업로드 로딩바 */}
               {fontProg&&(
-                <div style={{marginTop:6,background:"#0f172a",borderRadius:7,padding:"8px 10px",border:"1px solid #1e3a5f"}}>
-                  <div style={{fontSize:10,color:"#93c5fd",marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                <div style={{marginTop:6,background:"#f3f4f6",borderRadius:7,padding:"8px 10px",border:"1px solid #dbeafe"}}>
+                  <div style={{fontSize:10,color:"#1d4ed8",marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
                     📝 {fontProg.name}
                   </div>
-                  <div style={{background:"#1e293b",borderRadius:4,height:6,overflow:"hidden"}}>
+                  <div style={{background:"#ffffff",borderRadius:4,height:6,overflow:"hidden"}}>
                     <div style={{
                       height:"100%",borderRadius:4,transition:"width 0.3s ease",
                       width:`${fontProg.pct||0}%`,
-                      background:"linear-gradient(90deg,#3b82f6,#8b5cf6)",
+                      background:"#3b82f6",
                       boxShadow:"0 0 6px #3b82f6aa"
                     }}/>
                   </div>
                   <div style={{display:"flex",justifyContent:"space-between",marginTop:3}}>
-                    <span style={{fontSize:9,color:"#475569"}}>{fontProg.current}/{fontProg.total}개 처리 중</span>
+                    <span style={{fontSize:9,color:"#9ca3af"}}>{fontProg.current}/{fontProg.total}개 처리 중</span>
                     <span style={{fontSize:9,color:"#3b82f6"}}>{fontProg.pct||0}%</span>
                   </div>
                 </div>
               )}
               {customFonts.length>0&&(
                 <div style={{marginTop:6,display:"flex",flexDirection:"column",gap:3}}>
-                  <div style={{fontSize:10,color:"#64748b",marginBottom:2}}>등록된 폰트 ({customFonts.length}개)</div>
+                  <div style={{fontSize:10,color:"#6b7280",marginBottom:2}}>등록된 폰트 ({customFonts.length}개)</div>
                   {customFonts.map(f=>(
                     <div key={f.name} style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-                      background:"#1e293b",borderRadius:6,padding:"4px 8px",border:"1px solid #334155"}}>
-                      <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",
+                      background:"#ffffff",borderRadius:6,padding:"4px 8px",border:"1px solid #d9dde3"}}>
+                      <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",
                         whiteSpace:"nowrap",maxWidth:"80%",fontFamily:f.value||f.name}}>
                         {f.url?"☁️ ":"💾 "}{f.name}
                       </span>
                       <button onClick={()=>removeFont(f.name)}
-                        style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:4,
+                        style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:4,
                           width:18,height:18,cursor:"pointer",fontSize:10,flexShrink:0,lineHeight:1}}>✕</button>
                     </div>
                   ))}
@@ -1352,7 +1395,7 @@ const addLogo = async (file) => {
         <div style={{display:"flex",gap:8,marginBottom:8,flexWrap:"wrap",alignItems:"center"}}>
           <input style={D.cInput} placeholder="거래처명..." value={custName} onChange={e=>setCN(e.target.value)} />
           <SBtn onClick={saveCust} color="#3b82f6">💾 저장</SBtn>
-          <SBtn onClick={download} color="#10b981">⬇ 다운로드</SBtn>
+          <SBtn onClick={download} color="#059669">⬇ 다운로드</SBtn>
           <SBtn onClick={copy} color="#8b5cf6">📋 복사</SBtn>
         </div>
         <div ref={prevRef} style={{...D.preview,...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
@@ -1391,7 +1434,7 @@ const addLogo = async (file) => {
                   <input type="range" min={30} max={200} step={1} style={{flex:1,accentColor:"#3b82f6"}}
                     value={Math.round((selL.scaleX||1)*100)}
                     onChange={e=>upd(sel,{scaleX:Number(e.target.value)/100})} />
-                  <span style={{fontSize:11,color:"#f59e0b",minWidth:34,textAlign:"right",fontWeight:600}}>
+                  <span style={{fontSize:11,color:"#d97706",minWidth:34,textAlign:"right",fontWeight:600}}>
                     {Math.round((selL.scaleX||1)*100)}%
                   </span>
                 </div>
@@ -1414,9 +1457,9 @@ const addLogo = async (file) => {
                 <div style={{marginBottom:4}}>
                   <div onClick={()=>upd(sel,{strokeWidth:0})}
                     style={{display:"inline-flex",alignItems:"center",gap:4,padding:"2px 10px",borderRadius:5,fontSize:11,cursor:"pointer",
-                      background:selL.strokeWidth===0?"#1d4ed8":"#1e293b",
-                      border:selL.strokeWidth===0?"1px solid #3b82f6":"1px solid #334155",
-                      color:selL.strokeWidth===0?"white":"#94a3b8",fontWeight:selL.strokeWidth===0?700:400}}>
+                      background:selL.strokeWidth===0?"#1d4ed8":"#ffffff",
+                      border:selL.strokeWidth===0?"1px solid #3b82f6":"1px solid #d9dde3",
+                      color:selL.strokeWidth===0?"white":"#4b5563",fontWeight:selL.strokeWidth===0?700:400}}>
                     없음
                   </div>
                 </div>
@@ -1429,7 +1472,7 @@ const addLogo = async (file) => {
                 <div style={{display:"flex",alignItems:"center",gap:6,marginTop:4}}>
                   <input type="range" min={0} max={10} step={0.5} style={{flex:1,accentColor:"#3b82f6"}}
                     value={selL.strokeWidth} onChange={e=>upd(sel,{strokeWidth:Number(e.target.value)})} />
-                  <span style={{fontSize:10,color:"#64748b",minWidth:20,textAlign:"right"}}>{selL.strokeWidth}</span>
+                  <span style={{fontSize:10,color:"#6b7280",minWidth:20,textAlign:"right"}}>{selL.strokeWidth}</span>
                 </div>
               </FRow>
               <FRow label="정렬">
@@ -1446,30 +1489,30 @@ const addLogo = async (file) => {
               <FRow label="위치 (X / Y)">
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
                   <div>
-                    <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>X (좌우)</div>
+                    <div style={{fontSize:9,color:"#6b7280",marginBottom:2}}>X (좌우)</div>
                     <div style={{display:"flex",alignItems:"center",gap:3}}>
                       <button onClick={()=>upd(sel,{x:Math.round(selL.x-1)})}
-                        style={{width:20,height:24,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>‹</button>
+                        style={{width:20,height:24,background:"#ffffff",border:"1px solid #d9dde3",color:"#4b5563",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>‹</button>
                       <input type="number" style={{...SI.inp,textAlign:"center",padding:"3px 2px",fontSize:11}}
                         value={Math.round(selL.x)} onChange={e=>upd(sel,{x:Number(e.target.value)})}/>
                       <button onClick={()=>upd(sel,{x:Math.round(selL.x+1)})}
-                        style={{width:20,height:24,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>›</button>
+                        style={{width:20,height:24,background:"#ffffff",border:"1px solid #d9dde3",color:"#4b5563",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>›</button>
                     </div>
                   </div>
                   <div>
-                    <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>Y (상하)</div>
+                    <div style={{fontSize:9,color:"#6b7280",marginBottom:2}}>Y (상하)</div>
                     <div style={{display:"flex",alignItems:"center",gap:3}}>
                       <button onClick={()=>upd(sel,{y:Math.round(selL.y-1)})}
-                        style={{width:20,height:24,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>‹</button>
+                        style={{width:20,height:24,background:"#ffffff",border:"1px solid #d9dde3",color:"#4b5563",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>‹</button>
                       <input type="number" style={{...SI.inp,textAlign:"center",padding:"3px 2px",fontSize:11}}
                         value={Math.round(selL.y)} onChange={e=>upd(sel,{y:Number(e.target.value)})}/>
                       <button onClick={()=>upd(sel,{y:Math.round(selL.y+1)})}
-                        style={{width:20,height:24,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>›</button>
+                        style={{width:20,height:24,background:"#ffffff",border:"1px solid #d9dde3",color:"#4b5563",borderRadius:4,cursor:"pointer",fontSize:12,lineHeight:1,flexShrink:0}}>›</button>
                     </div>
                   </div>
                 </div>
               </FRow>
-              <SBtn full onClick={()=>delLayer(sel)} color="#7f1d1d">🗑 삭제</SBtn>
+              <SBtn full onClick={()=>delLayer(sel)} color="#fee2e2">🗑 삭제</SBtn>
             </div>
           )}
           {rTab==="props" && selL?.type==="logo" && (
@@ -1478,62 +1521,63 @@ const addLogo = async (file) => {
                 <FRow label="너비"><input type="number" style={SI.inp} value={Math.round(selL.width)} onChange={e=>upd(sel,{width:Number(e.target.value)})} /></FRow>
                 <FRow label="높이"><input type="number" style={SI.inp} value={Math.round(selL.height)} onChange={e=>upd(sel,{height:Number(e.target.value)})} /></FRow>
               </div>
-              <SBtn full onClick={()=>delLayer(sel)} color="#7f1d1d">🗑 삭제</SBtn>
+              <SBtn full onClick={()=>delLayer(sel)} color="#fee2e2">🗑 삭제</SBtn>
             </div>
           )}
-          {rTab==="props" && !selL && <div style={{color:"#4b5563",fontSize:12,textAlign:"center",paddingTop:30}}>레이어를 선택하세요</div>}
+          {rTab==="props" && !selL && <div style={{color:"#9ca3af",fontSize:12,textAlign:"center",paddingTop:30}}>레이어를 선택하세요</div>}
           {rTab==="layers" && (
             <div style={{display:"flex",flexDirection:"column",gap:4}}>
-              {layers.length===0&&<div style={{color:"#4b5563",fontSize:12,textAlign:"center",paddingTop:20}}>레이어 없음</div>}
+              {layers.length===0&&<div style={{color:"#9ca3af",fontSize:12,textAlign:"center",paddingTop:20}}>레이어 없음</div>}
               {[...layers].reverse().map(l=>(
-                <div key={l.id} style={{...SI.layerRow,...(sel===l.id?{border:"1px solid #3b82f6",background:"#1e3a5f"}:{})}} onClick={()=>{setSel(l.id);setRTab("props");}}>
+                <div key={l.id} style={{...SI.layerRow,...(sel===l.id?{border:"1px solid #3b82f6",background:"#dbeafe"}:{})}} onClick={()=>{setSel(l.id);setRTab("props");}}>
                   <span>{l.type==="text"?"✏️":"🖼"}</span>
                   <span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12}}>{l.type==="text"?l.text:"로고"}</span>
-                  <button onClick={e=>{e.stopPropagation();delLayer(l.id);}} style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:3,cursor:"pointer",fontSize:10,padding:"1px 5px"}}>✕</button>
+                  <button onClick={e=>{e.stopPropagation();delLayer(l.id);}} style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:3,cursor:"pointer",fontSize:10,padding:"1px 5px"}}>✕</button>
                 </div>
               ))}
             </div>
           )}
           {rTab==="saves" && (
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
-              <div style={{fontSize:10,color:"#64748b",marginBottom:4}}>
+              <div style={{fontSize:10,color:"#6b7280",marginBottom:4}}>
                 거래처명 입력 후 [💾 저장] — 새로고침 후에도 유지됩니다
               </div>
               {saves.length===0 && (
-                <div style={{color:"#4b5563",fontSize:12,textAlign:"center",paddingTop:20}}>
+                <div style={{color:"#9ca3af",fontSize:12,textAlign:"center",paddingTop:20}}>
                   저장된 시안 없음
                 </div>
               )}
-              {saves.map(item=>{
+              <input style={SI.inp} placeholder={`시안 검색 (${saves.length}개)`} value={saveQ} onChange={e=>setSaveQ(e.target.value)} />
+              {saves.filter(x=>(typeof x==="string"?x:x.custName||"").toLowerCase().includes(saveQ.toLowerCase())).slice(0,60).map(item=>{
                 const k    = typeof item==="string" ? item : item.key;
                 const name = typeof item==="string" ? item : item.custName;
                 const date = typeof item==="string" ? null  : item.savedAt;
                 const cnt  = typeof item==="string" ? null  : item.layerCount;
                 return (
-                  <div key={k} style={{background:"#1e293b",borderRadius:8,padding:"8px 10px",border:"1px solid #334155"}}>
+                  <div key={k} style={{background:"#ffffff",borderRadius:8,padding:"8px 10px",border:"1px solid #d9dde3"}}>
                     {/* 거래처명 + 삭제 */}
                     <div style={{display:"flex",alignItems:"center",gap:4,marginBottom:4}}>
                       <span style={{flex:1,fontSize:13,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
                         {name}
                       </span>
                       <button onClick={()=>delCust(k)}
-                        style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:4,padding:"2px 7px",fontSize:10,cursor:"pointer",flexShrink:0}}>
+                        style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:4,padding:"2px 7px",fontSize:10,cursor:"pointer",flexShrink:0}}>
                         삭제
                       </button>
                     </div>
                     {/* 저장 날짜·시간 + 레이어 수 */}
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-                      <span style={{fontSize:10,color:"#64748b"}}>
+                      <span style={{fontSize:10,color:"#6b7280"}}>
                         {date ? `🕐 ${date}` : "날짜 없음"}
                       </span>
                       {cnt!=null && (
-                        <span style={{fontSize:10,color:"#475569"}}>
+                        <span style={{fontSize:10,color:"#9ca3af"}}>
                           레이어 {cnt}개
                         </span>
                       )}
                     </div>
                     {/* 열기 버튼 */}
-                    <SBtn full onClick={()=>loadCust(k)} color="#1e3a5f">📂 열기</SBtn>
+                    <SBtn full onClick={()=>loadCust(k)} color="#dbeafe">📂 열기</SBtn>
                   </div>
                 );
               })}
@@ -1541,7 +1585,7 @@ const addLogo = async (file) => {
           )}
         </div>
       </div>
-      {toast_ && <div style={{...A.toast,background:toast_.ok?"#064e3b":"#7f1d1d",zIndex:999}}>{toast_.m}</div>}
+      {toast_ && <div style={{...A.toast,background:toast_.ok?"#d1fae5":"#fee2e2",zIndex:999}}>{toast_.m}</div>}
     </div>
   );
 }
@@ -1565,39 +1609,39 @@ function Handles(){
   ));
 }
 const D = {
-  left:    { width:168,background:"#0d1117",borderRadius:10,padding:10,display:"flex",flexDirection:"column",gap:12,overflowY:"auto",flexShrink:0 },
-  cInput:  { background:"#1e293b",border:"1px solid #334155",borderRadius:7,padding:"6px 10px",color:"#f1f5f9",fontSize:12,outline:"none",width:140 },
-  preview: { position:"relative",width:PW,height:PH,background:"#1a1a2e",borderRadius:10,overflow:"hidden",border:"2px solid #1e293b",flexShrink:0 },
-  drop:    { position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",color:"#4b5563",fontSize:14 },
-  right:   { width:210,background:"#0d1117",borderRadius:10,display:"flex",flexDirection:"column",flexShrink:0,overflow:"hidden" },
-  rTabs:   { display:"flex",borderBottom:"1px solid #1e293b" },
-  rTab:    { flex:1,padding:"8px 2px",textAlign:"center",fontSize:10,color:"#64748b",cursor:"pointer",transition:"all 0.15s" },
-  rTabA:   { color:"#3b82f6",borderBottom:"2px solid #3b82f6",background:"#1e293b" },
+  left:    { width:220,background:"#ffffff",borderRadius:10,padding:10,display:"flex",flexDirection:"column",gap:12,overflowY:"auto",flexShrink:0 },
+  cInput:  { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"6px 10px",color:"#111827",fontSize:12,outline:"none",width:140 },
+  preview: { position:"relative",width:PW,height:PH,background:"#1a1a2e",borderRadius:10,overflow:"hidden",border:"2px solid #e5e7eb",flexShrink:0 },
+  drop:    { position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",color:"#9ca3af",fontSize:14 },
+  right:   { width:250,background:"#ffffff",borderRadius:10,display:"flex",flexDirection:"column",flexShrink:0,overflow:"hidden" },
+  rTabs:   { display:"flex",borderBottom:"1px solid #e5e7eb" },
+  rTab:    { flex:1,padding:"10px 2px",textAlign:"center",fontSize:12,color:"#6b7280",cursor:"pointer",transition:"all 0.15s" },
+  rTabA:   { color:"#3b82f6",borderBottom:"2px solid #3b82f6",background:"#ffffff" },
 };
 const SI = {
-  inp:      { background:"#1e293b",border:"1px solid #334155",borderRadius:5,padding:"5px 7px",color:"#f1f5f9",fontSize:12,outline:"none",width:"100%",boxSizing:"border-box" },
-  chip:     { padding:"3px 8px",borderRadius:5,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",cursor:"pointer",fontSize:11,fontWeight:500,userSelect:"none" },
+  inp:      { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:5,padding:"5px 7px",color:"#111827",fontSize:12,outline:"none",width:"100%",boxSizing:"border-box" },
+  chip:     { padding:"3px 8px",borderRadius:5,background:"#ffffff",border:"1px solid #d9dde3",color:"#4b5563",cursor:"pointer",fontSize:11,fontWeight:500,userSelect:"none" },
   chipA:    { background:"#1d4ed8",border:"1px solid #3b82f6",color:"white" },
-  layerRow: { display:"flex",alignItems:"center",gap:6,padding:"6px 8px",borderRadius:6,cursor:"pointer",background:"#1e293b",border:"1px solid #1e293b" },
+  layerRow: { display:"flex",alignItems:"center",gap:6,padding:"6px 8px",borderRadius:6,cursor:"pointer",background:"#ffffff",border:"1px solid #e5e7eb" },
 };
 
 /* ═══════════════════════════════════════════════════════
    SHARED UI PRIMITIVES
 ═══════════════════════════════════════════════════════ */
-function SBtn({children,onClick,color="#374151",full=false,style={}}){
+function SBtn({children,onClick,color="#64748b",full=false,style={}}){
   const [h,setH]=useState(false);
   return <button onClick={onClick} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
-    style={{background:h?color+"cc":color,border:"none",color:"white",padding:"6px 11px",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:500,width:full?"100%":"auto",transition:"all 0.15s",whiteSpace:"nowrap",...style}}>{children}</button>;
+    style={{background:h?color+"cc":color,border:"none",color:parseInt(color.slice(1,3),16)*.3+parseInt(color.slice(3,5),16)*.59+parseInt(color.slice(5,7),16)*.11>170?"#111827":"white",padding:"6px 11px",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:500,width:full?"100%":"auto",transition:"all 0.15s",whiteSpace:"nowrap",...style}}>{children}</button>;
 }
 function MBtn({children,onClick,red=false}){
-  return <button onClick={onClick} style={{background:red?"#7f1d1d":"#1e293b",border:"1px solid "+(red?"#ef4444":"#334155"),color:"white",padding:"3px 8px",borderRadius:5,cursor:"pointer",fontSize:11,fontWeight:500,whiteSpace:"nowrap"}}>{children}</button>;
+  return <button onClick={onClick} style={{background:red?"#fee2e2":"#ffffff",border:"1px solid "+(red?"#ef4444":"#d9dde3"),color:"#111827",padding:"3px 8px",borderRadius:5,cursor:"pointer",fontSize:11,fontWeight:500,whiteSpace:"nowrap"}}>{children}</button>;
 }
-function Sec({title,children}){ return <div><div style={{fontSize:10,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>{title}</div>{children}</div>; }
-function FRow({label,children}){ return <div style={{marginBottom:6}}><div style={{fontSize:10,color:"#94a3b8",marginBottom:3}}>{label}</div>{children}</div>; }
+function Sec({title,children}){ return <div><div style={{fontSize:10,fontWeight:600,color:"#6b7280",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>{title}</div>{children}</div>; }
+function FRow({label,children}){ return <div style={{marginBottom:6}}><div style={{fontSize:10,color:"#4b5563",marginBottom:3}}>{label}</div>{children}</div>; }
 function Chip({children,active,onClick,green,red}){
-  const bg=active?(green?"#064e3b":red?"#7f1d1d":"#1d4ed8"):"#1e293b";
-  const bc=active?(green?"#10b981":red?"#ef4444":"#3b82f6"):"#334155";
-  const cl=active?(green?"#6ee7b7":red?"#fca5a5":"white"):"#94a3b8";
+  const bg=active?(green?"#d1fae5":red?"#fee2e2":"#1d4ed8"):"#ffffff";
+  const bc=active?(green?"#059669":red?"#ef4444":"#3b82f6"):"#d9dde3";
+  const cl=active?(green?"#047857":red?"#b91c1c":"white"):"#4b5563";
   return <div onClick={onClick} style={{padding:"4px 9px",borderRadius:6,background:bg,border:`1px solid ${bc}`,color:cl,cursor:"pointer",fontSize:11,fontWeight:500,userSelect:"none",whiteSpace:"nowrap"}}>{children}</div>;
 }
 function Modal({title,onClose,children,wide=false}){
@@ -1605,49 +1649,49 @@ function Modal({title,onClose,children,wide=false}){
   return <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.78)",zIndex:200,display:"flex",
     alignItems:isMob?"flex-end":"center",justifyContent:"center",backdropFilter:"blur(4px)"}}
     onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <div style={{background:"#111827",border:"1px solid #1e293b",
+    <div style={{background:"#ffffff",border:"1px solid #e5e7eb",
       borderRadius:isMob?"20px 20px 0 0":"14px",
       width:isMob?"100vw":wide?"min(700px,97vw)":"min(540px,97vw)",
       maxHeight:isMob?"92vh":"90vh",
       overflow:"hidden",display:"flex",flexDirection:"column"}}>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 20px",borderBottom:"1px solid #1e293b",flexShrink:0}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 20px",borderBottom:"1px solid #e5e7eb",flexShrink:0}}>
         <span style={{fontSize:15,fontWeight:600}}>{title}</span>
-        <button style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:20,lineHeight:1,padding:"2px 6px"}} onClick={onClose}>✕</button>
+        <button style={{background:"none",border:"none",color:"#6b7280",cursor:"pointer",fontSize:20,lineHeight:1,padding:"2px 6px"}} onClick={onClose}>✕</button>
       </div>
       <div style={{padding:"16px 20px",overflowY:"auto",flex:1,WebkitOverflowScrolling:"touch"}}>{children}</div>
     </div>
   </div>;
 }
-function EmptyState({icon,msg,sub}){ return <div style={{textAlign:"center",padding:"50px 0",color:"#4b5563"}}><div style={{fontSize:40,marginBottom:8}}>{icon}</div><div style={{color:"#9ca3af",fontWeight:500}}>{msg}</div>{sub&&<div style={{fontSize:12,marginTop:4}}>{sub}</div>}</div>; }
-function THead({cols,style={}}){ return <div style={{display:"grid",gap:6,padding:"8px 14px",background:"#0b0f1a",fontSize:10,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.4px",...style}}>{cols.map((c,i)=><span key={i} style={{textAlign:c.align||"left"}}>{c.label}</span>)}</div>; }
+function EmptyState({icon,msg,sub}){ return <div style={{textAlign:"center",padding:"50px 0",color:"#9ca3af"}}><div style={{fontSize:40,marginBottom:8}}>{icon}</div><div style={{color:"#6b7280",fontWeight:500}}>{msg}</div>{sub&&<div style={{fontSize:12,marginTop:4}}>{sub}</div>}</div>; }
+function THead({cols,style={}}){ return <div style={{display:"grid",gap:6,padding:"8px 14px",background:"#f3f4f6",fontSize:10,fontWeight:600,color:"#6b7280",textTransform:"uppercase",letterSpacing:"0.4px",...style}}>{cols.map((c,i)=><span key={i} style={{textAlign:c.align||"left"}}>{c.label}</span>)}</div>; }
 function TypeBadge({type}){
-  const m={동호회:"#1d4ed8",개인:"#374151",대리점:"#7c3aed","학교/기관":"#065f46",기타:"#374151"};
-  return <span style={{background:m[type]||"#374151",color:"white",padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:600}}>{type}</span>;
+  const m={동호회:"#1d4ed8",개인:"#64748b",대리점:"#7c3aed","학교/기관":"#a7f3d0",기타:"#64748b"};
+  return <span style={{background:m[type]||"#64748b",color:"white",padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:600}}>{type}</span>;
 }
 function PayTag({method}){
-  const bg={계좌이체:"#1e3a5f",카드:"#3b0764",현금:"#064e3b",카카오페이:"#78350f",네이버페이:"#14532d"}[method]||"#374151";
+  const bg={계좌이체:"#dbeafe",카드:"#f5f3ff",현금:"#d1fae5",카카오페이:"#fef3c7",네이버페이:"#14532d"}[method]||"#64748b";
   return <span style={{background:bg,color:"white",padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:500}}>{method||"-"}</span>;
 }
 function PaidBtn({paid,onClick}){
-  return <button onClick={onClick} style={{background:paid?"#064e3b":"#7f1d1d",color:paid?"#6ee7b7":"#fca5a5",border:"none",borderRadius:5,padding:"5px 10px",cursor:"pointer",fontSize:11,fontWeight:600,whiteSpace:"nowrap"}}>{paid?"✓ 완료":"미수금"}</button>;
+  return <button onClick={onClick} style={{background:paid?"#d1fae5":"#fee2e2",color:paid?"#047857":"#b91c1c",border:"none",borderRadius:5,padding:"5px 10px",cursor:"pointer",fontSize:11,fontWeight:600,whiteSpace:"nowrap"}}>{paid?"✓ 완료":"미수금"}</button>;
 }
 const GS = {
   page:    { display:"flex",flexDirection:"column",gap:0 },
   toolbar: { display:"flex",gap:8,marginBottom:14,flexWrap:"wrap",alignItems:"center" },
-  sInp:    { background:"#1e293b",border:"1px solid #334155",borderRadius:7,padding:"7px 12px",color:"#f1f5f9",fontSize:14,outline:"none" },
-  sSel:    { background:"#1e293b",border:"1px solid #334155",borderRadius:7,padding:"7px 10px",color:"#f1f5f9",fontSize:14,outline:"none",cursor:"pointer" },
-  tbl:     { background:"#111827",borderRadius:12,overflow:"hidden",border:"1px solid #1e293b" },
-  tRow:    { display:"grid",gap:6,padding:"9px 14px",alignItems:"center",borderTop:"1px solid #1e293b",fontSize:12 },
+  sInp:    { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"7px 12px",color:"#111827",fontSize:14,outline:"none" },
+  sSel:    { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"7px 10px",color:"#111827",fontSize:14,outline:"none",cursor:"pointer" },
+  tbl:     { background:"#ffffff",borderRadius:12,overflow:"hidden",border:"1px solid #e5e7eb" },
+  tRow:    { display:"grid",gap:6,padding:"9px 14px",alignItems:"center",borderTop:"1px solid #e5e7eb",fontSize:12 },
   fRow:    { marginBottom:12 },
-  fLabel:  { fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:5 },
-  inp:     { background:"#1e293b",border:"1px solid #334155",borderRadius:7,padding:"10px 12px",color:"#f1f5f9",fontSize:16,outline:"none",width:"100%",boxSizing:"border-box" },
+  fLabel:  { fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:5 },
+  inp:     { background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"10px 12px",color:"#111827",fontSize:16,outline:"none",width:"100%",boxSizing:"border-box" },
   mBtns:   { display:"flex",gap:8,marginTop:16 },
   fGrid:   { display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:4 },
   chips:   { display:"flex",flexWrap:"wrap",gap:5 },
 };
 function MFR({label,children}){ return <div style={GS.fRow}><div style={GS.fLabel}>{label}</div>{children}</div>; }
-function SumPill({label,val,color}){ return <div style={{background:"#1e293b",border:"1px solid #334155",borderRadius:7,padding:"6px 12px",display:"flex",flexDirection:"column",alignItems:"center"}}><span style={{fontSize:10,color:"#64748b"}}>{label}</span><span style={{fontSize:13,fontWeight:600,color}}>{val}</span></div>; }
-function StatBadge({label,val,color}){ return <div style={{background:"#1e293b",border:`1px solid ${color}33`,borderRadius:8,padding:"6px 12px",textAlign:"center"}}><div style={{fontSize:9,color:"#64748b"}}>{label}</div><div style={{fontSize:13,fontWeight:700,color,marginTop:1}}>{val}</div></div>; }
+function SumPill({label,val,color}){ return <div style={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:7,padding:"6px 12px",display:"flex",flexDirection:"column",alignItems:"center"}}><span style={{fontSize:10,color:"#6b7280"}}>{label}</span><span style={{fontSize:13,fontWeight:600,color}}>{val}</span></div>; }
+function StatBadge({label,val,color}){ return <div style={{background:"#ffffff",border:`1px solid ${color}33`,borderRadius:8,padding:"6px 12px",textAlign:"center"}}><div style={{fontSize:9,color:"#6b7280"}}>{label}</div><div style={{fontSize:13,fontWeight:700,color,marginTop:1}}>{val}</div></div>; }
 
 /* ═══════════════════════════════════════════════════════
    알림 벨 컴포넌트
@@ -1679,9 +1723,9 @@ function NotifBell({ payments, groupOrders, onGoPage }) {
     <div ref={ref} style={{ position:"relative" }}>
       <button onClick={() => setOpen(p => !p)} style={{
         background: total > 0 ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.05)",
-        border: `1px solid ${total > 0 ? "#ef4444" : "#334155"}`,
+        border: `1px solid ${total > 0 ? "#ef4444" : "#d9dde3"}`,
         borderRadius: 8, padding:"5px 10px", cursor:"pointer", position:"relative",
-        color: total > 0 ? "#fca5a5" : "#64748b", fontSize:16, lineHeight:1
+        color: total > 0 ? "#b91c1c" : "#6b7280", fontSize:16, lineHeight:1
       }}>
         🔔
         {total > 0 && (
@@ -1694,14 +1738,14 @@ function NotifBell({ payments, groupOrders, onGoPage }) {
 
       {open && (
         <div style={{ position:"absolute", right:0, top:"calc(100% + 8px)", width:300,
-          background:"#111827", border:"1px solid #1e293b", borderRadius:12, zIndex:500,
-          boxShadow:"0 8px 32px rgba(0,0,0,0.5)", overflow:"hidden" }}>
-          <div style={{ padding:"12px 14px", borderBottom:"1px solid #1e293b", fontWeight:600, fontSize:13 }}>
+          background:"#ffffff", border:"1px solid #e5e7eb", borderRadius:12, zIndex:500,
+          boxShadow:"0 8px 32px rgba(15,23,42,0.10)", overflow:"hidden" }}>
+          <div style={{ padding:"12px 14px", borderBottom:"1px solid #e5e7eb", fontWeight:600, fontSize:13 }}>
             🔔 알림 {total > 0 ? `(${total})` : ""}
           </div>
           <div style={{ maxHeight:380, overflowY:"auto" }}>
             {total === 0 && (
-              <div style={{ padding:"24px", textAlign:"center", color:"#64748b", fontSize:13 }}>
+              <div style={{ padding:"24px", textAlign:"center", color:"#6b7280", fontSize:13 }}>
                 ✅ 알림이 없습니다
               </div>
             )}
@@ -1711,13 +1755,13 @@ function NotifBell({ payments, groupOrders, onGoPage }) {
                   background:"rgba(239,68,68,0.08)", textTransform:"uppercase" }}>🚨 납기 초과</div>
                 {overdue.map(o => (
                   <div key={o.id} onClick={() => { onGoPage("grouporders"); setOpen(false); }}
-                    style={{ padding:"10px 14px", borderBottom:"1px solid #1e293b", cursor:"pointer",
+                    style={{ padding:"10px 14px", borderBottom:"1px solid #e5e7eb", cursor:"pointer",
                       display:"flex", justifyContent:"space-between", alignItems:"center" }}
-                    onMouseEnter={e=>e.currentTarget.style.background="#1e293b"}
+                    onMouseEnter={e=>e.currentTarget.style.background="#ffffff"}
                     onMouseLeave={e=>e.currentTarget.style.background=""}>
                     <div>
                       <div style={{ fontSize:13, fontWeight:600 }}>{o.customer}</div>
-                      <div style={{ fontSize:11, color:"#94a3b8" }}>{o.uniformName} · 납기 {o.expectedAt}</div>
+                      <div style={{ fontSize:11, color:"#4b5563" }}>{o.uniformName} · 납기 {o.expectedAt}</div>
                     </div>
                     <span style={{ color:"#ef4444", fontWeight:700, fontSize:12 }}>
                       D+{Math.abs(diffDays(o.expectedAt))}
@@ -1728,19 +1772,19 @@ function NotifBell({ payments, groupOrders, onGoPage }) {
             )}
             {soon.length > 0 && (
               <div>
-                <div style={{ padding:"8px 14px", fontSize:10, fontWeight:700, color:"#f59e0b",
+                <div style={{ padding:"8px 14px", fontSize:10, fontWeight:700, color:"#d97706",
                   background:"rgba(245,158,11,0.08)", textTransform:"uppercase" }}>⚠️ 3일 이내 납기</div>
                 {soon.map(o => (
                   <div key={o.id} onClick={() => { onGoPage("grouporders"); setOpen(false); }}
-                    style={{ padding:"10px 14px", borderBottom:"1px solid #1e293b", cursor:"pointer",
+                    style={{ padding:"10px 14px", borderBottom:"1px solid #e5e7eb", cursor:"pointer",
                       display:"flex", justifyContent:"space-between", alignItems:"center" }}
-                    onMouseEnter={e=>e.currentTarget.style.background="#1e293b"}
+                    onMouseEnter={e=>e.currentTarget.style.background="#ffffff"}
                     onMouseLeave={e=>e.currentTarget.style.background=""}>
                     <div>
                       <div style={{ fontSize:13, fontWeight:600 }}>{o.customer}</div>
-                      <div style={{ fontSize:11, color:"#94a3b8" }}>{o.uniformName}</div>
+                      <div style={{ fontSize:11, color:"#4b5563" }}>{o.uniformName}</div>
                     </div>
-                    <span style={{ color:"#f59e0b", fontWeight:700, fontSize:12 }}>
+                    <span style={{ color:"#d97706", fontWeight:700, fontSize:12 }}>
                       D-{diffDays(o.expectedAt)}
                     </span>
                   </div>
@@ -1749,23 +1793,23 @@ function NotifBell({ payments, groupOrders, onGoPage }) {
             )}
             {unpaid.length > 0 && (
               <div>
-                <div style={{ padding:"8px 14px", fontSize:10, fontWeight:700, color:"#a78bfa",
+                <div style={{ padding:"8px 14px", fontSize:10, fontWeight:700, color:"#7c3aed",
                   background:"rgba(167,139,250,0.08)", textTransform:"uppercase" }}>💳 미수금</div>
                 {unpaid.slice(0, 5).map(p => (
                   <div key={p.id} onClick={() => { onGoPage("payments"); setOpen(false); }}
-                    style={{ padding:"10px 14px", borderBottom:"1px solid #1e293b", cursor:"pointer",
+                    style={{ padding:"10px 14px", borderBottom:"1px solid #e5e7eb", cursor:"pointer",
                       display:"flex", justifyContent:"space-between", alignItems:"center" }}
-                    onMouseEnter={e=>e.currentTarget.style.background="#1e293b"}
+                    onMouseEnter={e=>e.currentTarget.style.background="#ffffff"}
                     onMouseLeave={e=>e.currentTarget.style.background=""}>
                     <div>
                       <div style={{ fontSize:13, fontWeight:600 }}>{p.customerName}</div>
-                      <div style={{ fontSize:11, color:"#94a3b8" }}>{p.detail||"-"}</div>
+                      <div style={{ fontSize:11, color:"#4b5563" }}>{p.detail||"-"}</div>
                     </div>
                     <span style={{ color:"#ef4444", fontWeight:700, fontSize:12 }}>{won(p.amount)}</span>
                   </div>
                 ))}
                 {unpaid.length > 5 && (
-                  <div style={{ padding:"8px 14px", fontSize:11, color:"#64748b", textAlign:"center" }}>
+                  <div style={{ padding:"8px 14px", fontSize:11, color:"#6b7280", textAlign:"center" }}>
                     외 {unpaid.length - 5}건 더보기
                   </div>
                 )}
@@ -1821,36 +1865,36 @@ function CalendarPage({ db, isMobile }) {
     <div>
       {/* 헤더 */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
-        <button onClick={prevMonth} style={{ background:"#1e293b", border:"1px solid #334155", color:"#f1f5f9",
+        <button onClick={prevMonth} style={{ background:"#ffffff", border:"1px solid #d9dde3", color:"#111827",
           borderRadius:8, padding:"7px 14px", cursor:"pointer", fontSize:16 }}>‹</button>
         <div style={{ textAlign:"center" }}>
-          <div style={{ fontSize:18, fontWeight:700, color:"#f1f5f9" }}>{yr}년 {mo+1}월</div>
-          <div style={{ fontSize:11, color:"#64748b", marginTop:2 }}>
+          <div style={{ fontSize:18, fontWeight:700, color:"#111827" }}>{yr}년 {mo+1}월</div>
+          <div style={{ fontSize:11, color:"#6b7280", marginTop:2 }}>
             납기 {monthOrders.length}건 {overdueInMonth.length > 0 ? `· 초과 ${overdueInMonth.length}건` : ""}
           </div>
         </div>
-        <button onClick={nextMonth} style={{ background:"#1e293b", border:"1px solid #334155", color:"#f1f5f9",
+        <button onClick={nextMonth} style={{ background:"#ffffff", border:"1px solid #d9dde3", color:"#111827",
           borderRadius:8, padding:"7px 14px", cursor:"pointer", fontSize:16 }}>›</button>
       </div>
 
       {/* 범례 */}
-      <div style={{ display:"flex", gap:12, marginBottom:12, fontSize:11, color:"#94a3b8", flexWrap:"wrap" }}>
+      <div style={{ display:"flex", gap:12, marginBottom:12, fontSize:11, color:"#4b5563", flexWrap:"wrap" }}>
         <span>🔴 납기초과</span><span>🟡 3일이내</span><span>🔵 진행중</span><span>🟢 입고완료</span>
       </div>
 
       {/* 캘린더 그리드 */}
-      <div style={{ background:"#111827", borderRadius:14, border:"1px solid #1e293b", overflow:"hidden" }}>
+      <div style={{ background:"#ffffff", borderRadius:14, border:"1px solid #e5e7eb", overflow:"hidden" }}>
         {/* 요일 헤더 */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", background:"#0b0f1a" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", background:"#f3f4f6" }}>
           {DAYS.map((d,i) => (
             <div key={d} style={{ padding:"10px 0", textAlign:"center", fontSize:11, fontWeight:600,
-              color: i===0?"#ef4444":i===6?"#3b82f6":"#64748b" }}>{d}</div>
+              color: i===0?"#ef4444":i===6?"#3b82f6":"#6b7280" }}>{d}</div>
           ))}
         </div>
         {/* 날짜 셀 */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)" }}>
           {Array.from({ length: firstDay }).map((_, i) => (
-            <div key={`e${i}`} style={{ minHeight: isMobile?50:70, borderTop:"1px solid #1e293b" }}/>
+            <div key={`e${i}`} style={{ minHeight: isMobile?50:70, borderTop:"1px solid #e5e7eb" }}/>
           ))}
           {Array.from({ length: daysInMonth }).map((_, i) => {
             const day = i + 1;
@@ -1868,36 +1912,36 @@ function CalendarPage({ db, isMobile }) {
             return (
               <div key={day} onClick={() => setSel(sel === day ? null : day)}
                 style={{
-                  minHeight: isMobile?50:70, borderTop:"1px solid #1e293b",
-                  borderLeft: (firstDay + i) % 7 !== 0 ? "1px solid #1e293b" : "none",
+                  minHeight: isMobile?50:70, borderTop:"1px solid #e5e7eb",
+                  borderLeft: (firstDay + i) % 7 !== 0 ? "1px solid #e5e7eb" : "none",
                   padding: isMobile?"4px":"6px", cursor: dayOrders.length > 0 ? "pointer" : "default",
-                  background: isSelected ? "#1e293b" : isToday ? "rgba(59,130,246,0.08)" : "",
+                  background: isSelected ? "#ffffff" : isToday ? "rgba(59,130,246,0.08)" : "",
                   transition:"background 0.1s"
                 }}>
                 <div style={{
                   width:24, height:24, borderRadius:"50%", display:"flex", alignItems:"center",
                   justifyContent:"center", fontSize:12, fontWeight:isToday?700:400, marginBottom:2,
                   background: isToday ? "#3b82f6" : "transparent",
-                  color: isToday ? "white" : dayOfWeek===0 ? "#ef4444" : dayOfWeek===6 ? "#3b82f6" : "#94a3b8"
+                  color: isToday ? "white" : dayOfWeek===0 ? "#ef4444" : dayOfWeek===6 ? "#3b82f6" : "#4b5563"
                 }}>{day}</div>
                 {/* 주문 도트 */}
                 <div style={{ display:"flex", flexWrap:"wrap", gap:2, marginTop:2 }}>
                   {hasOverdue && <span style={{ width:7, height:7, borderRadius:"50%", background:"#ef4444", display:"block" }}/>}
-                  {hasSoon    && <span style={{ width:7, height:7, borderRadius:"50%", background:"#f59e0b", display:"block" }}/>}
+                  {hasSoon    && <span style={{ width:7, height:7, borderRadius:"50%", background:"#d97706", display:"block" }}/>}
                   {hasNormal  && <span style={{ width:7, height:7, borderRadius:"50%", background:"#3b82f6", display:"block" }}/>}
-                  {hasDone    && <span style={{ width:7, height:7, borderRadius:"50%", background:"#10b981", display:"block" }}/>}
+                  {hasDone    && <span style={{ width:7, height:7, borderRadius:"50%", background:"#059669", display:"block" }}/>}
                 </div>
                 {/* 모바일: 건수만 표시 */}
                 {dayOrders.length > 0 && isMobile && (
-                  <div style={{ fontSize:9, color:"#64748b", marginTop:1 }}>{dayOrders.length}건</div>
+                  <div style={{ fontSize:9, color:"#6b7280", marginTop:1 }}>{dayOrders.length}건</div>
                 )}
                 {/* PC: 주문명 표시 */}
                 {!isMobile && dayOrders.slice(0,2).map((o,idx) => {
                   const st = GO_STEPS.find(s=>s.key===o.status)||GO_STEPS[0];
                   const dl = diffDays(o.expectedAt);
-                  const dotColor = o.status==="arrived"?"#10b981":dl<0?"#ef4444":dl<=3?"#f59e0b":"#3b82f6";
+                  const dotColor = o.status==="arrived"?"#059669":dl<0?"#ef4444":dl<=3?"#d97706":"#3b82f6";
                   return (
-                    <div key={idx} style={{ fontSize:9, color:"#e2e8f0", background: dotColor+"22",
+                    <div key={idx} style={{ fontSize:9, color:"#1f2937", background: dotColor+"22",
                       borderLeft:`2px solid ${dotColor}`, borderRadius:"0 3px 3px 0",
                       padding:"1px 4px", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                       {o.customer}
@@ -1905,7 +1949,7 @@ function CalendarPage({ db, isMobile }) {
                   );
                 })}
                 {!isMobile && dayOrders.length > 2 && (
-                  <div style={{ fontSize:9, color:"#64748b", marginTop:1 }}>+{dayOrders.length-2}건</div>
+                  <div style={{ fontSize:9, color:"#6b7280", marginTop:1 }}>+{dayOrders.length-2}건</div>
                 )}
               </div>
             );
@@ -1916,7 +1960,7 @@ function CalendarPage({ db, isMobile }) {
       {/* 선택한 날 상세 */}
       {sel && selOrders.length > 0 && (
         <div style={{ marginTop:14 }}>
-          <div style={{ fontSize:13, fontWeight:600, marginBottom:10, color:"#f1f5f9" }}>
+          <div style={{ fontSize:13, fontWeight:600, marginBottom:10, color:"#111827" }}>
             {mo+1}월 {sel}일 납기 주문 ({selOrders.length}건)
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
@@ -1924,12 +1968,12 @@ function CalendarPage({ db, isMobile }) {
               const dl = diffDays(o.expectedAt);
               const st = GO_STEPS.find(s=>s.key===o.status)||GO_STEPS[0];
               return (
-                <div key={o.id} style={{ background:"#111827", borderRadius:10, padding:12,
-                  border:`1px solid ${dl<0&&o.status!=="arrived"?"#ef4444":"#1e293b"}`,
+                <div key={o.id} style={{ background:"#ffffff", borderRadius:10, padding:12,
+                  border:`1px solid ${dl<0&&o.status!=="arrived"?"#ef4444":"#ffffff"}`,
                   display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                   <div>
                     <div style={{ fontWeight:600, fontSize:14 }}>{o.customer}</div>
-                    <div style={{ fontSize:12, color:"#94a3b8", marginTop:2 }}>{o.uniformName} {o.qty?`· ${o.qty}벌`:""}</div>
+                    <div style={{ fontSize:12, color:"#4b5563", marginTop:2 }}>{o.uniformName} {o.qty?`· ${o.qty}벌`:""}</div>
                     <div style={{ marginTop:4 }}>
                       <span style={{ background:st.bg, border:`1px solid ${st.color}`, color:st.color,
                         borderRadius:5, padding:"2px 7px", fontSize:11, fontWeight:600 }}>{st.label}</span>
@@ -1937,9 +1981,9 @@ function CalendarPage({ db, isMobile }) {
                   </div>
                   <div style={{ textAlign:"right" }}>
                     {o.status === "arrived"
-                      ? <div style={{ color:"#10b981", fontWeight:700 }}>✅ 입고완료</div>
+                      ? <div style={{ color:"#059669", fontWeight:700 }}>✅ 입고완료</div>
                       : <div style={{ fontWeight:800, fontSize:18,
-                          color: dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#f59e0b":"#64748b" }}>
+                          color: dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#d97706":"#6b7280" }}>
                           {dl<0?`D+${Math.abs(dl)}`:dl===0?"D-Day":`D-${dl}`}
                         </div>
                     }
@@ -1951,7 +1995,7 @@ function CalendarPage({ db, isMobile }) {
         </div>
       )}
       {sel && selOrders.length === 0 && (
-        <div style={{ marginTop:14, textAlign:"center", color:"#4b5563", padding:20 }}>이 날은 납기 주문이 없습니다</div>
+        <div style={{ marginTop:14, textAlign:"center", color:"#9ca3af", padding:20 }}>이 날은 납기 주문이 없습니다</div>
       )}
     </div>
   );
@@ -2167,26 +2211,26 @@ function InventoryPage({db}){
     <div>
       <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap"}}>
         <StatBadge label="유니폼 총재고" val={totalU+"벌"} color="#3b82f6"/>
-        <StatBadge label="용품 총재고" val={totalE+"개"} color="#10b981"/>
-        <StatBadge label="재고부족 유니폼" val={lowU.length+"종"} color="#f59e0b"/>
+        <StatBadge label="용품 총재고" val={totalE+"개"} color="#059669"/>
+        <StatBadge label="재고부족 유니폼" val={lowU.length+"종"} color="#d97706"/>
         <StatBadge label="품절 용품" val={zeroE.length+"종"} color="#ef4444"/>
       </div>
 
       {/* ── 구글시트 연동 안내 박스 ── */}
-      <div style={{background:"#0d1117",border:"1px solid #1e3a5f",borderRadius:12,padding:"12px 16px",marginBottom:14}}>
+      <div style={{background:"#ffffff",border:"1px solid #dbeafe",borderRadius:12,padding:"12px 16px",marginBottom:14}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
           <span style={{fontSize:16}}>📊</span>
-          <span style={{fontWeight:600,fontSize:13,color:"#93c5fd"}}>구글시트 연동 가이드</span>
+          <span style={{fontWeight:600,fontSize:13,color:"#1d4ed8"}}>구글시트 연동 가이드</span>
         </div>
-        <div style={{fontSize:12,color:"#64748b",lineHeight:1.8,marginBottom:10}}>
-          1. 아래 <b style={{color:"#f1f5f9"}}>템플릿 다운로드</b> → 구글 드라이브에 업로드<br/>
+        <div style={{fontSize:12,color:"#6b7280",lineHeight:1.8,marginBottom:10}}>
+          1. 아래 <b style={{color:"#111827"}}>템플릿 다운로드</b> → 구글 드라이브에 업로드<br/>
           2. 구글 시트에서 데이터 입력<br/>
-          3. <b style={{color:"#f1f5f9"}}>파일 → 다운로드 → CSV</b> 로 저장<br/>
-          4. 아래 <b style={{color:"#f1f5f9"}}>드래그&드롭 영역</b>에 파일을 올리면 자동 등록!
+          3. <b style={{color:"#111827"}}>파일 → 다운로드 → CSV</b> 로 저장<br/>
+          4. 아래 <b style={{color:"#111827"}}>드래그&드롭 영역</b>에 파일을 올리면 자동 등록!
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
           <SBtn onClick={downloadUniTemplate} color="#1d4ed8">📥 유니폼 템플릿</SBtn>
-          <SBtn onClick={downloadEquipTemplate} color="#065f46">📥 용품 템플릿</SBtn>
+          <SBtn onClick={downloadEquipTemplate} color="#a7f3d0">📥 용품 템플릿</SBtn>
         </div>
       </div>
 
@@ -2196,7 +2240,7 @@ function InventoryPage({db}){
         onDragOver={e=>{e.preventDefault();setDragOver(true);}}
         onDragLeave={()=>setDragOver(false)}
         style={{
-          border:`2px dashed ${dragOver?"#3b82f6":"#334155"}`,
+          border:`2px dashed ${dragOver?"#3b82f6":"#d9dde3"}`,
           borderRadius:12, padding:"20px 16px", textAlign:"center",
           marginBottom:16, cursor:"pointer", transition:"all 0.2s",
           background: dragOver?"rgba(59,130,246,0.08)":"transparent"
@@ -2204,42 +2248,42 @@ function InventoryPage({db}){
         onClick={()=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv"; inp.onchange=e=>handleCSVFile(e.target.files[0]); inp.click(); }}
       >
         <div style={{fontSize:28,marginBottom:6}}>{dragOver?"⬇️":"📂"}</div>
-        <div style={{fontSize:13,fontWeight:600,color:dragOver?"#93c5fd":"#64748b"}}>
+        <div style={{fontSize:13,fontWeight:600,color:dragOver?"#1d4ed8":"#6b7280"}}>
           {dragOver?"파일을 놓으세요!":"CSV 파일을 여기에 드래그하거나 클릭해서 선택"}
         </div>
-        <div style={{fontSize:11,color:"#475569",marginTop:4}}>
+        <div style={{fontSize:11,color:"#9ca3af",marginTop:4}}>
           구글시트에서 내보낸 .csv 파일 지원
         </div>
       </div>
 
       <div style={{display:"flex",gap:6,marginBottom:16}}>
         {[["uniform","👕 유니폼"],["equip","🏓 용품"],["history","📋 입출고"],["agency","🏪 대리점"]].map(([k,l])=>(
-          <div key={k} style={{padding:"7px 14px",borderRadius:8,background:tab===k?"#1e293b":"transparent",border:tab===k?"1px solid #3b82f6":"1px solid #334155",color:tab===k?"#f1f5f9":"#64748b",cursor:"pointer",fontSize:12,fontWeight:500}} onClick={()=>setTabSaved(k)}>{l}</div>
+          <div key={k} style={{padding:"7px 14px",borderRadius:8,background:tab===k?"#ffffff":"transparent",border:tab===k?"1px solid #3b82f6":"1px solid #d9dde3",color:tab===k?"#111827":"#6b7280",cursor:"pointer",fontSize:12,fontWeight:500}} onClick={()=>setTabSaved(k)}>{l}</div>
         ))}
       </div>
       {tab==="uniform"&&<>
-        {lowU.length>0&&<div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #f59e0b",borderRadius:8,padding:"8px 14px",marginBottom:12,color:"#fcd34d",fontSize:12}}>⚠️ 재고 부족: {lowU.map(u=>u.name).join(", ")}</div>}
+        {lowU.length>0&&<div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #d97706",borderRadius:8,padding:"8px 14px",marginBottom:12,color:"#92400e",fontSize:12}}>⚠️ 재고 부족: {lowU.map(u=>u.name).join(", ")}</div>}
         <UniformListView uniforms={uniforms} onEdit={u=>setUM({mode:"edit",data:u})} onDel={delU} onIO={d=>d.mode==="out"?setOM(d.item):setIO(d)} onAdd={()=>setUM("add")}/>
       </>}
       {tab==="equip"&&<>
-        {zeroE.length>0&&<div style={{background:"rgba(239,68,68,0.1)",border:"1px solid #ef4444",borderRadius:8,padding:"8px 14px",marginBottom:12,color:"#fca5a5",fontSize:12}}>🚫 품절: {zeroE.map(e=>e.name).join(", ")}</div>}
-        <div style={GS.toolbar}><div style={{fontWeight:600}}>용품 목록</div><SBtn onClick={()=>setEM("add")} color="#10b981" style={{marginLeft:"auto"}}>+ 용품 등록</SBtn></div>
+        {zeroE.length>0&&<div style={{background:"rgba(239,68,68,0.1)",border:"1px solid #ef4444",borderRadius:8,padding:"8px 14px",marginBottom:12,color:"#b91c1c",fontSize:12}}>🚫 품절: {zeroE.map(e=>e.name).join(", ")}</div>}
+        <div style={GS.toolbar}><div style={{fontWeight:600}}>용품 목록</div><SBtn onClick={()=>setEM("add")} color="#059669" style={{marginLeft:"auto"}}>+ 용품 등록</SBtn></div>
         {equips.length===0?<EmptyState icon="🏓" msg="등록된 용품 없음"/>:
           <div style={GS.tbl}>
-            <div style={{...GS.tRow,gridTemplateColumns:"90px 1fr 100px 70px 70px 130px",background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}>
+            <div style={{...GS.tRow,gridTemplateColumns:"90px 1fr 100px 70px 70px 130px",background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}>
               <span>카테고리</span><span>제품명</span><span>세부정보</span><span style={{textAlign:"center"}}>재고</span><span></span><span style={{textAlign:"center"}}>관리</span>
             </div>
             {equips.map(e=>{ const s=Number(e.stock||0); return(
               <div key={e.id} style={{...GS.tRow,gridTemplateColumns:"90px 1fr 100px 70px 70px 130px"}}>
-                <span style={{background:"#1e293b",color:"#94a3b8",padding:"2px 6px",borderRadius:4,fontSize:10,textAlign:"center"}}>{e.category}</span>
+                <span style={{background:"#ffffff",color:"#4b5563",padding:"2px 6px",borderRadius:4,fontSize:10,textAlign:"center"}}>{e.category}</span>
                 <span style={{fontWeight:500}}>{e.name}</span>
-                <span style={{fontSize:11,color:"#64748b"}}>{[e.grip,e.color].filter(Boolean).join("·")}</span>
-                <span style={{textAlign:"center",fontWeight:700,color:s===0?"#ef4444":s<=3?"#f59e0b":"#10b981"}}>{s===0?"품절":s}</span>
+                <span style={{fontSize:11,color:"#6b7280"}}>{[e.grip,e.color].filter(Boolean).join("·")}</span>
+                <span style={{textAlign:"center",fontWeight:700,color:s===0?"#ef4444":s<=3?"#d97706":"#059669"}}>{s===0?"품절":s}</span>
                 <span></span>
                 <div style={{display:"flex",gap:4,justifyContent:"center"}}>
                   <SBtn onClick={()=>setIO({type:"equip",item:e,mode:"in"})} color="#1d4ed8">입고</SBtn>
-                  <SBtn onClick={()=>setIO({type:"equip",item:e,mode:"out"})} color="#374151">출고</SBtn>
-                  <SBtn onClick={()=>delE(e.id)} color="#7f1d1d">🗑</SBtn>
+                  <SBtn onClick={()=>setIO({type:"equip",item:e,mode:"out"})} color="#64748b">출고</SBtn>
+                  <SBtn onClick={()=>delE(e.id)} color="#fee2e2">🗑</SBtn>
                 </div>
               </div>
             );})}
@@ -2249,18 +2293,18 @@ function InventoryPage({db}){
       {tab==="history"&&<>
         {invHist.length===0?<EmptyState icon="📋" msg="내역 없음"/>:
           <div style={GS.tbl}>
-            <div style={{...GS.tRow,gridTemplateColumns:"90px 60px 1fr 80px 60px 90px 1fr",background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}>
+            <div style={{...GS.tRow,gridTemplateColumns:"90px 60px 1fr 80px 60px 90px 1fr",background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}>
               <span>날짜</span><span>구분</span><span>제품명</span><span>사이즈</span><span>수량</span><span>거래처</span><span>메모</span>
             </div>
             {invHist.slice(0,100).map(h=>(
               <div key={h.id} style={{...GS.tRow,gridTemplateColumns:"90px 60px 1fr 80px 60px 90px 1fr"}}>
-                <span style={{fontSize:11,color:"#94a3b8"}}>{h.date}</span>
-                <span style={{background:h.mode==="in"?"#1d4ed8":"#374151",color:"white",padding:"1px 6px",borderRadius:4,fontSize:10,textAlign:"center"}}>{h.mode==="in"?"입고":"출고"}</span>
+                <span style={{fontSize:11,color:"#4b5563"}}>{h.date}</span>
+                <span style={{background:h.mode==="in"?"#1d4ed8":"#64748b",color:"white",padding:"1px 6px",borderRadius:4,fontSize:10,textAlign:"center"}}>{h.mode==="in"?"입고":"출고"}</span>
                 <span style={{fontWeight:500}}>{h.itemName}</span>
-                <span style={{fontSize:11,color:"#64748b"}}>{h.sizeKey||"-"}</span>
-                <span style={{fontWeight:700,color:h.mode==="in"?"#3b82f6":"#f87171"}}>{h.mode==="in"?"+":"-"}{h.qty}</span>
-                <span style={{fontSize:11,color:"#64748b"}}>{h.agencyName||"-"}</span>
-                <span style={{fontSize:11,color:"#64748b"}}>{h.memo||"-"}</span>
+                <span style={{fontSize:11,color:"#6b7280"}}>{h.sizeKey||"-"}</span>
+                <span style={{fontWeight:700,color:h.mode==="in"?"#3b82f6":"#dc2626"}}>{h.mode==="in"?"+":"-"}{h.qty}</span>
+                <span style={{fontSize:11,color:"#6b7280"}}>{h.agencyName||"-"}</span>
+                <span style={{fontSize:11,color:"#6b7280"}}>{h.memo||"-"}</span>
               </div>
             ))}
           </div>
@@ -2271,12 +2315,12 @@ function InventoryPage({db}){
         {agencies.length===0?<EmptyState icon="🏪" msg="등록된 대리점 없음"/>:
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:12}}>
             {agencies.map(a=>(
-              <div key={a.id} style={{background:"#111827",border:"1px solid #1e293b",borderRadius:10,padding:14}}>
+              <div key={a.id} style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,padding:14}}>
                 <div style={{fontWeight:600,fontSize:14,marginBottom:6}}>{a.name}</div>
-                {a.phone&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:3}}>📞 {a.phone}</div>}
-                {a.address&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:3}}>📍 {a.address}</div>}
-                {a.manager&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:3}}>👤 {a.manager}</div>}
-                <div style={{marginTop:8}}><SBtn onClick={()=>delAg(a.id)} color="#7f1d1d">삭제</SBtn></div>
+                {a.phone&&<div style={{fontSize:12,color:"#4b5563",marginBottom:3}}>📞 {a.phone}</div>}
+                {a.address&&<div style={{fontSize:12,color:"#4b5563",marginBottom:3}}>📍 {a.address}</div>}
+                {a.manager&&<div style={{fontSize:12,color:"#4b5563",marginBottom:3}}>👤 {a.manager}</div>}
+                <div style={{marginTop:8}}><SBtn onClick={()=>delAg(a.id)} color="#fee2e2">삭제</SBtn></div>
               </div>
             ))}
           </div>
@@ -2397,26 +2441,26 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
       {/* 툴바 */}
       <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
         <input style={{...GS.sInp,flex:1,minWidth:120,maxWidth:200}} placeholder="유니폼 검색..." value={search} onChange={e=>setSearch(e.target.value)}/>
-        <SBtn onClick={downloadStockCSV} color="#065f46" style={{}}>⬇ 재고현황 다운로드</SBtn>
+        <SBtn onClick={downloadStockCSV} color="#a7f3d0" style={{}}>⬇ 재고현황 다운로드</SBtn>
         <SBtn onClick={onAdd} color="#3b82f6" style={{}}>+ 유니폼 등록</SBtn>
       </div>
 
       {/* 년도 필터 */}
       <div style={{display:"flex",gap:5,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
-        <span style={{fontSize:11,color:"#64748b",marginRight:2}}>년도</span>
+        <span style={{fontSize:11,color:"#6b7280",marginRight:2}}>년도</span>
         {years.map(y => (
           <div key={y} onClick={()=>setSelYear(y)} style={{
             padding:"4px 12px", borderRadius:20, cursor:"pointer", fontSize:11, fontWeight:500,
-            background: selYear===y ? "#78350f" : "#1e293b",
-            border: selYear===y ? "1px solid #f59e0b" : "1px solid #334155",
-            color: selYear===y ? "#fcd34d" : "#94a3b8",
+            background: selYear===y ? "#fef3c7" : "#ffffff",
+            border: selYear===y ? "1px solid #d97706" : "1px solid #d9dde3",
+            color: selYear===y ? "#92400e" : "#4b5563",
           }}>{y}{y!=="전체"?"년":""}</div>
         ))}
       </div>
 
       {/* 정렬 방식 */}
       <div style={{display:"flex",gap:5,marginBottom:14,flexWrap:"wrap",alignItems:"center"}}>
-        <span style={{fontSize:11,color:"#64748b",marginRight:2}}>정렬</span>
+        <span style={{fontSize:11,color:"#6b7280",marginRight:2}}>정렬</span>
         {[
           ["default","기본순"],
           ["nostock","재고 없는 순 📊"],
@@ -2424,15 +2468,15 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
         ].map(([k,l]) => (
           <div key={k} onClick={()=>setSortMode(k)} style={{
             padding:"4px 12px", borderRadius:20, cursor:"pointer", fontSize:11, fontWeight:500,
-            background: sortMode===k ? "#1e3a5f" : "#1e293b",
-            border: sortMode===k ? "1px solid #3b82f6" : "1px solid #334155",
-            color: sortMode===k ? "#93c5fd" : "#94a3b8",
+            background: sortMode===k ? "#dbeafe" : "#ffffff",
+            border: sortMode===k ? "1px solid #3b82f6" : "1px solid #d9dde3",
+            color: sortMode===k ? "#1d4ed8" : "#4b5563",
           }}>{l}</div>
         ))}
       </div>
 
-      <div style={{fontSize:12,color:"#64748b",marginBottom:10}}>
-        {filtered.length}종 {isBarMode && <span style={{color:"#f59e0b"}}>· 🔴 품절 사이즈</span>}
+      <div style={{fontSize:12,color:"#6b7280",marginBottom:10}}>
+        {filtered.length}종 {isBarMode && <span style={{color:"#d97706"}}>· 🔴 품절 사이즈</span>}
       </div>
 
       {filtered.length === 0 ? <EmptyState icon="👕" msg="해당 조건의 유니폼 없음"/> :
@@ -2449,22 +2493,22 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
               const low = tot > 0 && tot <= 5;
               return (
                 <div key={u.id} style={{
-                  background:"#111827", borderRadius:12,
-                  border:`1px solid ${tot===0?"#ef4444":zeroCnt>0?"#f59e0b":"#1e293b"}`,
+                  background:"#ffffff", borderRadius:12,
+                  border:`1px solid ${tot===0?"#ef4444":zeroCnt>0?"#d97706":"#ffffff"}`,
                   padding:"12px 14px"
                 }}>
                   {/* 헤더 */}
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
                     <div>
                       <span style={{fontWeight:700,fontSize:14}}>{u.name}</span>
-                      <span style={{fontSize:11,color:"#64748b",marginLeft:8}}>{u.year}년도</span>
+                      <span style={{fontSize:11,color:"#6b7280",marginLeft:8}}>{u.year}년도</span>
                     </div>
                     <div style={{display:"flex",alignItems:"center",gap:8}}>
                       <span style={{
                         fontWeight:800, fontSize:16,
-                        color: tot===0?"#ef4444":low?"#f59e0b":"#10b981"
+                        color: tot===0?"#ef4444":low?"#d97706":"#059669"
                       }}>총 {tot}벌</span>
-                      {zeroCnt>0 && <span style={{background:"rgba(239,68,68,0.15)",border:"1px solid #ef4444",color:"#fca5a5",borderRadius:5,padding:"1px 7px",fontSize:10}}>품절 {zeroCnt}사이즈</span>}
+                      {zeroCnt>0 && <span style={{background:"rgba(239,68,68,0.15)",border:"1px solid #ef4444",color:"#b91c1c",borderRadius:5,padding:"1px 7px",fontSize:10}}>품절 {zeroCnt}사이즈</span>}
                     </div>
                   </div>
 
@@ -2476,15 +2520,15 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
                         const pct = Math.round((q/maxQty)*100);
                         const isEmpty = q === 0;
                         const isLow = q > 0 && q <= 3;
-                        const barColor = isEmpty ? "#ef4444" : isLow ? "#f59e0b" : "#3b82f6";
+                        const barColor = isEmpty ? "#ef4444" : isLow ? "#d97706" : "#3b82f6";
                         return (
                           <div key={sz} style={{display:"flex",alignItems:"center",gap:8}}>
                             <div style={{
                               width:36, textAlign:"right", fontSize:11, fontWeight:600,
-                              color: isEmpty ? "#ef4444" : isLow ? "#f59e0b" : "#94a3b8",
+                              color: isEmpty ? "#ef4444" : isLow ? "#d97706" : "#4b5563",
                               flexShrink:0
                             }}>{sz}</div>
-                            <div style={{flex:1,height:18,background:"#1e293b",borderRadius:4,overflow:"hidden",position:"relative"}}>
+                            <div style={{flex:1,height:18,background:"#ffffff",borderRadius:4,overflow:"hidden",position:"relative"}}>
                               {isEmpty
                                 ? <div style={{height:"100%",width:"100%",background:"rgba(239,68,68,0.2)",
                                     display:"flex",alignItems:"center",justifyContent:"center"}}>
@@ -2496,7 +2540,7 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
                             </div>
                             <div style={{
                               width:28, textAlign:"right", fontSize:12, fontWeight:700,
-                              color: isEmpty ? "#ef4444" : isLow ? "#f59e0b" : "#f1f5f9",
+                              color: isEmpty ? "#ef4444" : isLow ? "#d97706" : "#111827",
                               flexShrink:0
                             }}>{isEmpty ? "0" : q}</div>
                           </div>
@@ -2504,15 +2548,15 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
                       })}
                     </div>
                   ) : (
-                    <div style={{fontSize:12,color:"#475569",textAlign:"center",padding:"8px 0"}}>사이즈 정보 없음</div>
+                    <div style={{fontSize:12,color:"#9ca3af",textAlign:"center",padding:"8px 0"}}>사이즈 정보 없음</div>
                   )}
 
                   {/* 액션 버튼 */}
                   <div style={{display:"flex",gap:5,marginTop:12,flexWrap:"wrap"}}>
-                    <SBtn onClick={()=>onEdit(u)} color="#374151">✏️ 수정</SBtn>
+                    <SBtn onClick={()=>onEdit(u)} color="#64748b">✏️ 수정</SBtn>
                     <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"in"})} color="#1d4ed8">입고</SBtn>
-                    <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"out"})} color="#374151">출고</SBtn>
-                    <SBtn onClick={()=>onDel(u.id)} color="#7f1d1d">🗑</SBtn>
+                    <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"out"})} color="#64748b">출고</SBtn>
+                    <SBtn onClick={()=>onDel(u.id)} color="#fee2e2">🗑</SBtn>
                   </div>
                 </div>
               );
@@ -2526,22 +2570,22 @@ function UniformListView({ uniforms, onEdit, onDel, onIO, onAdd }) {
             const tot = Object.values(u.sizes||{}).reduce((a,v)=>a+Number(v||0),0);
             const low = Object.values(u.sizes||{}).some(v=>Number(v||0)>0&&Number(v||0)<=3);
             return (
-              <div key={u.id} style={{background:"#111827",border:`1px solid ${tot===0?"#ef4444":low?"#f59e0b":"#1e293b"}`,borderRadius:10,overflow:"hidden"}}>
-                <div style={{height:140,background:"#0d1117",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
-                  {u.imgSrc ? <img src={u.imgSrc} style={{height:"100%",width:"100%",objectFit:"contain",padding:"8px"}} alt=""/> : <span style={{fontSize:36,color:"#1e293b"}}>👕</span>}
+              <div key={u.id} style={{background:"#ffffff",border:`1px solid ${tot===0?"#ef4444":low?"#d97706":"#ffffff"}`,borderRadius:10,overflow:"hidden"}}>
+                <div style={{height:140,background:"#ffffff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+                  {u.imgSrc ? <img src={u.imgSrc} style={{height:"100%",width:"100%",objectFit:"contain",padding:"8px"}} alt=""/> : <span style={{fontSize:36,color:"#ffffff"}}>👕</span>}
                 </div>
                 <div style={{padding:"10px 12px"}}>
                   <div style={{fontWeight:600,fontSize:13,marginBottom:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.name}</div>
-                  <div style={{fontSize:11,color:"#64748b",marginBottom:6}}>{u.year}년도</div>
-                  <div style={{display:"flex",justifyContent:"space-between",background:"#0b0f1a",borderRadius:5,padding:"5px 8px",marginBottom:8}}>
-                    <span style={{fontSize:11,color:"#64748b"}}>총 재고</span>
-                    <span style={{fontWeight:700,color:tot===0?"#ef4444":low?"#f59e0b":"#10b981"}}>{tot}벌</span>
+                  <div style={{fontSize:11,color:"#6b7280",marginBottom:6}}>{u.year}년도</div>
+                  <div style={{display:"flex",justifyContent:"space-between",background:"#f3f4f6",borderRadius:5,padding:"5px 8px",marginBottom:8}}>
+                    <span style={{fontSize:11,color:"#6b7280"}}>총 재고</span>
+                    <span style={{fontWeight:700,color:tot===0?"#ef4444":low?"#d97706":"#059669"}}>{tot}벌</span>
                   </div>
                   <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
-                    <SBtn onClick={()=>onEdit(u)} color="#374151">✏️ 수정</SBtn>
+                    <SBtn onClick={()=>onEdit(u)} color="#64748b">✏️ 수정</SBtn>
                     <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"in"})} color="#1d4ed8">입고</SBtn>
-                    <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"out"})} color="#374151">출고</SBtn>
-                    <SBtn onClick={()=>onDel(u.id)} color="#7f1d1d">🗑</SBtn>
+                    <SBtn onClick={()=>onIO({type:"uniform",item:u,mode:"out"})} color="#64748b">출고</SBtn>
+                    <SBtn onClick={()=>onDel(u.id)} color="#fee2e2">🗑</SBtn>
                   </div>
                 </div>
               </div>
@@ -2586,20 +2630,20 @@ function UniformModal({onClose,onSave,initial}){
       <MFR label="연도"><input style={GS.inp} value={year} onChange={e=>setYear(e.target.value)}/></MFR>
       <MFR label="이미지">
         <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <SBtn onClick={()=>imgRef.current.click()} color="#374151" disabled={uploading}>
+          <SBtn onClick={()=>imgRef.current.click()} color="#64748b" disabled={uploading}>
             {uploading?"⏳ 업로드 중...":"📂 선택"}
           </SBtn>
           {imgSrc&&<>
             <img src={imgSrc} style={{height:36,borderRadius:4}} alt=""/>
-            <SBtn onClick={()=>setImg(null)} color="#7f1d1d">✕</SBtn>
+            <SBtn onClick={()=>setImg(null)} color="#fee2e2">✕</SBtn>
           </>}
         </div>
-        {uploading&&<div style={{fontSize:11,color:"#f59e0b",marginTop:4}}>☁️ Firebase Storage에 업로드 중...</div>}
+        {uploading&&<div style={{fontSize:11,color:"#d97706",marginTop:4}}>☁️ Firebase Storage에 업로드 중...</div>}
       </MFR>
     </div>
     {/* ── 단가 정보 ── */}
     <div style={{marginBottom:8}}>
-      <div style={{fontSize:12,color:"#94a3b8",fontWeight:600,marginBottom:6}}>💰 판매단가</div>
+      <div style={{fontSize:12,color:"#4b5563",fontWeight:600,marginBottom:6}}>💰 판매단가</div>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
         <MFR label="대리점가 (원)">
           <input type="number" style={GS.inp} value={agencyPrice} onChange={e=>setAgencyPrice(e.target.value)} placeholder="예) 42000"/>
@@ -2614,41 +2658,41 @@ function UniformModal({onClose,onSave,initial}){
           <input type="number" style={GS.inp} value={friendPrice} onChange={e=>setFriendPrice(e.target.value)} placeholder="예) 35000"/>
         </MFR>
       </div>
-      <div style={{fontSize:10,color:"#64748b",marginTop:3}}>단품 매출 등록 시 단가 유형을 선택해서 자동계산</div>
+      <div style={{fontSize:10,color:"#6b7280",marginTop:3}}>단품 매출 등록 시 단가 유형을 선택해서 자동계산</div>
     </div>
     <div style={GS.fGrid}>
       <MFR label="원가 (원)">
         <input type="number" style={GS.inp} value={costPrice} onChange={e=>setCostPrice(e.target.value)} placeholder="예) 28000"/>
-        <div style={{fontSize:10,color:"#64748b",marginTop:3}}>원가 자동계산</div>
+        <div style={{fontSize:10,color:"#6b7280",marginTop:3}}>원가 자동계산</div>
       </MFR>
     </div>
     <MFR label="사이즈 선택">
       <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:6}}>{SIZES.map(sz=><div key={sz} style={{...SI.chip,...(sizes[sz]!==undefined?SI.chipA:{})}} onClick={()=>toggleSz(sz)}>{sz}</div>)}</div>
-      <div style={{display:"flex",gap:5}}><input style={{...GS.inp,flex:1}} placeholder="직접입력" value={cs} onChange={e=>setCS(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addCustom()}/><SBtn onClick={addCustom} color="#374151">추가</SBtn></div>
+      <div style={{display:"flex",gap:5}}><input style={{...GS.inp,flex:1}} placeholder="직접입력" value={cs} onChange={e=>setCS(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addCustom()}/><SBtn onClick={addCustom} color="#64748b">추가</SBtn></div>
     </MFR>
     {Object.keys(sizes).length>0&&(
       <MFR label={isEdit?"사이즈별 수량 수정":"초기 수량"}>
         <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
           {Object.entries(sizes).map(([sz,qty])=>(
-            <div key={sz} style={{display:"flex",alignItems:"center",gap:4,background:"#1e293b",padding:"5px 8px",borderRadius:7,border:"1px solid #334155"}}>
-              <span style={{fontSize:12,color:"#94a3b8",minWidth:32,fontWeight:600}}>{sz}</span>
-              <button style={{width:24,height:24,borderRadius:5,background:"#0b0f1a",border:"1px solid #334155",color:"white",cursor:"pointer",fontSize:14,lineHeight:1}} onClick={()=>setSizes(p=>({...p,[sz]:Math.max(0,Number(p[sz]||0)-1)}))}>−</button>
+            <div key={sz} style={{display:"flex",alignItems:"center",gap:4,background:"#ffffff",padding:"5px 8px",borderRadius:7,border:"1px solid #d9dde3"}}>
+              <span style={{fontSize:12,color:"#4b5563",minWidth:32,fontWeight:600}}>{sz}</span>
+              <button style={{width:24,height:24,borderRadius:5,background:"#f3f4f6",border:"1px solid #d9dde3",color:"#111827",cursor:"pointer",fontSize:14,lineHeight:1}} onClick={()=>setSizes(p=>({...p,[sz]:Math.max(0,Number(p[sz]||0)-1)}))}>−</button>
               <input type="number" min={0} style={{...GS.inp,width:52,padding:"2px 5px",fontSize:13,textAlign:"center"}} value={qty} onChange={e=>setSizes(p=>({...p,[sz]:Number(e.target.value)}))}/>
-              <button style={{width:24,height:24,borderRadius:5,background:"#0b0f1a",border:"1px solid #334155",color:"white",cursor:"pointer",fontSize:14,lineHeight:1}} onClick={()=>setSizes(p=>({...p,[sz]:Number(p[sz]||0)+1}))}>+</button>
-              <button style={{width:20,height:20,borderRadius:4,background:"#7f1d1d",border:"none",color:"white",cursor:"pointer",fontSize:10,marginLeft:2}} onClick={()=>setSizes(p=>{const n={...p};delete n[sz];return n;})}>✕</button>
+              <button style={{width:24,height:24,borderRadius:5,background:"#f3f4f6",border:"1px solid #d9dde3",color:"#111827",cursor:"pointer",fontSize:14,lineHeight:1}} onClick={()=>setSizes(p=>({...p,[sz]:Number(p[sz]||0)+1}))}>+</button>
+              <button style={{width:20,height:20,borderRadius:4,background:"#fee2e2",border:"none",color:"#111827",cursor:"pointer",fontSize:10,marginLeft:2}} onClick={()=>setSizes(p=>{const n={...p};delete n[sz];return n;})}>✕</button>
             </div>
           ))}
         </div>
-        <div style={{fontSize:11,color:"#64748b",marginTop:6}}>
-          총 재고: <span style={{color:"#f1f5f9",fontWeight:600}}>{Object.values(sizes).reduce((a,v)=>a+Number(v||0),0)}벌</span>
+        <div style={{fontSize:11,color:"#6b7280",marginTop:6}}>
+          총 재고: <span style={{color:"#111827",fontWeight:600}}>{Object.values(sizes).reduce((a,v)=>a+Number(v||0),0)}벌</span>
         </div>
       </MFR>
     )}
     <div style={GS.mBtns}>
-      <SBtn onClick={()=>{if(!name.trim()||uploading)return;onSave({name,year,imgSrc,sizes,agencyPrice:Number(agencyPrice)||0,shopPrice:Number(shopPrice)||0,netPrice:Number(netPrice)||0,friendPrice:Number(friendPrice)||0,costPrice:Number(costPrice)||0});}} color={isEdit?"#10b981":"#3b82f6"} full disabled={uploading}>
+      <SBtn onClick={()=>{if(!name.trim()||uploading)return;onSave({name,year,imgSrc,sizes,agencyPrice:Number(agencyPrice)||0,shopPrice:Number(shopPrice)||0,netPrice:Number(netPrice)||0,friendPrice:Number(friendPrice)||0,costPrice:Number(costPrice)||0});}} color={isEdit?"#059669":"#3b82f6"} full disabled={uploading}>
         {uploading?"⏳ 이미지 업로드 중...":(isEdit?"✅ 수정 완료":"등록")}
       </SBtn>
-      <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+      <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
     </div>
   </Modal>;
 }function EquipModal({onClose,onSave}){
@@ -2662,7 +2706,7 @@ function UniformModal({onClose,onSave,initial}){
       <MFR label="초기 재고"><input type="number" style={GS.inp} min={0} value={stock} onChange={e=>setStock(e.target.value)}/></MFR>
     </div>
     <MFR label="메모"><input style={GS.inp} value={memo} onChange={e=>setMemo(e.target.value)}/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>{if(!name.trim())return;onSave({name,category:cat,stock:Number(stock),grip,color,memo});}} color="#10b981" full>등록</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>{if(!name.trim())return;onSave({name,category:cat,stock:Number(stock),grip,color,memo});}} color="#059669" full>등록</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 function AgencyModal({onClose,onSave}){
@@ -2682,7 +2726,7 @@ function AgencyModal({onClose,onSave}){
     </div>
     <MFR label="주소"><input style={GS.inp} value={f.address} onChange={u("address")}/></MFR>
     <MFR label="메모"><input style={GS.inp} value={f.memo} onChange={u("memo")}/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.name.trim())return;onSave(f);}} color="#8b5cf6" full>등록</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.name.trim())return;onSave(f);}} color="#8b5cf6" full>등록</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 /* ═══════════════════════════════════════════════════════
@@ -2758,11 +2802,11 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
     });
   };
 
-  const rowSt = {display:"flex",gap:8,alignItems:"flex-start",background:"#1e293b",borderRadius:8,padding:"10px 12px",marginBottom:8,border:"1px solid #334155"};
+  const rowSt = {display:"flex",gap:8,alignItems:"flex-start",background:"#ffffff",borderRadius:8,padding:"10px 12px",marginBottom:8,border:"1px solid #d9dde3"};
   const selSt = {...GS.inp, fontSize:13, padding:"8px 10px"};
   const numSt = {...GS.inp, fontSize:13, padding:"8px 10px", width:64, textAlign:"center"};
   const tabSt = act => ({padding:"6px 14px",borderRadius:7,fontSize:12,fontWeight:600,cursor:"pointer",border:"none",
-    background:act?"#1d4ed8":"#1e293b",color:act?"#fff":"#94a3b8"});
+    background:act?"#1d4ed8":"#ffffff",color:act?"#fff":"#4b5563"});
 
   return (
     <Modal title="📤 출고 처리" onClose={onClose} wide>
@@ -2773,7 +2817,7 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
 
       {/* 거래처 섹션 */}
       <div style={{marginBottom:14}}>
-        <div style={{fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:8}}>거래처</div>
+        <div style={{fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:8}}>거래처</div>
         <div style={{display:"flex",gap:6,marginBottom:10}}>
           <button style={tabSt(agMode==="existing")} onClick={()=>setAgMode("existing")}>기존 거래처</button>
           <button style={tabSt(agMode==="new")} onClick={()=>setAgMode("new")}>+ 신규 등록</button>
@@ -2788,8 +2832,8 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
           </select>
         )}
         {agMode==="new" && (
-          <div style={{background:"#0d1117",borderRadius:8,padding:"12px",border:"1px solid #1e293b"}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>📋 신규 거래처 정보 — 저장 시 거래처 관리에 자동 등록</div>
+          <div style={{background:"#ffffff",borderRadius:8,padding:"12px",border:"1px solid #e5e7eb"}}>
+            <div style={{fontSize:11,color:"#6b7280",marginBottom:8}}>📋 신규 거래처 정보 — 저장 시 거래처 관리에 자동 등록</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
               <MFR label="거래처명 *">
                 <input style={GS.inp} value={newAg.name} onChange={e=>setNewAg(p=>({...p,name:e.target.value}))} placeholder="예) 서울스포츠"/>
@@ -2813,14 +2857,14 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
       {/* 직배 받는사람 (선택) */}
       <div style={{marginBottom:14}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-          <span style={{fontSize:12,color:"#94a3b8",fontWeight:500}}>직배 배송 정보</span>
-          <button onClick={()=>setShowRcpt(p=>!p)} style={{background:showRcpt?"rgba(59,130,246,0.2)":"#1e293b",border:"1px solid "+(showRcpt?"#3b82f6":"#334155"),color:showRcpt?"#93c5fd":"#64748b",borderRadius:6,padding:"2px 9px",fontSize:11,cursor:"pointer"}}>
+          <span style={{fontSize:12,color:"#4b5563",fontWeight:500}}>직배 배송 정보</span>
+          <button onClick={()=>setShowRcpt(p=>!p)} style={{background:showRcpt?"rgba(59,130,246,0.2)":"#ffffff",border:"1px solid "+(showRcpt?"#3b82f6":"#d9dde3"),color:showRcpt?"#1d4ed8":"#6b7280",borderRadius:6,padding:"2px 9px",fontSize:11,cursor:"pointer"}}>
             {showRcpt?"▲ 접기":"▼ 펼치기"}
           </button>
-          <span style={{fontSize:10,color:"#475569"}}>(거래처 저장 안 됨)</span>
+          <span style={{fontSize:10,color:"#9ca3af"}}>(거래처 저장 안 됨)</span>
         </div>
         {showRcpt && (
-          <div style={{background:"#0d1117",borderRadius:8,padding:"12px",border:"1px solid #1e293b"}}>
+          <div style={{background:"#ffffff",borderRadius:8,padding:"12px",border:"1px solid #e5e7eb"}}>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
               <MFR label="받는사람 이름">
                 <input style={GS.inp} value={rcpt.name} onChange={e=>setRcpt(p=>({...p,name:e.target.value}))} placeholder="홍길동"/>
@@ -2839,12 +2883,12 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
       {/* 출고 품목 목록 */}
       <div style={{marginBottom:14}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-          <span style={{fontSize:12,color:"#94a3b8",fontWeight:500}}>출고 품목</span>
-          <SBtn onClick={addItem} color="#065f46">+ 품목 추가</SBtn>
+          <span style={{fontSize:12,color:"#4b5563",fontWeight:500}}>출고 품목</span>
+          <SBtn onClick={addItem} color="#a7f3d0">+ 품목 추가</SBtn>
         </div>
 
         {items.length===0 && (
-          <div style={{textAlign:"center",color:"#4b5563",fontSize:12,padding:"20px 0",border:"1px dashed #334155",borderRadius:8}}>
+          <div style={{textAlign:"center",color:"#9ca3af",fontSize:12,padding:"20px 0",border:"1px dashed #d9dde3",borderRadius:8}}>
             [+ 품목 추가] 버튼을 눌러 출고할 유니폼을 추가하세요
           </div>
         )}
@@ -2854,11 +2898,11 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
           const stk   = getStock(it.itemId, it.sizeKey);
           const over  = Number(it.qty) > stk;
           return (
-            <div key={it.lid} style={{...rowSt, border:`1px solid ${over?"#ef4444":"#334155"}`}}>
-              <span style={{fontSize:11,color:"#64748b",paddingTop:8,minWidth:18}}>{idx+1}</span>
+            <div key={it.lid} style={{...rowSt, border:`1px solid ${over?"#ef4444":"#d9dde3"}`}}>
+              <span style={{fontSize:11,color:"#6b7280",paddingTop:8,minWidth:18}}>{idx+1}</span>
               {/* 유니폼 선택 */}
               <div style={{flex:2}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>유니폼</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>유니폼</div>
                 <select style={selSt} value={it.itemId}
                   onChange={e=>{
                     const szs = Object.keys(uniforms.find(u=>u.id===e.target.value)?.sizes||{});
@@ -2870,7 +2914,7 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
               </div>
               {/* 사이즈 선택 */}
               <div style={{flex:1}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>사이즈</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>사이즈</div>
                 <select style={selSt} value={it.sizeKey} onChange={e=>updateItem(it.lid,"sizeKey",e.target.value)}>
                   {sizes.map(sz=>{
                     const s=getStock(it.itemId,sz);
@@ -2880,19 +2924,19 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
               </div>
               {/* 수량 */}
               <div>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>수량</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>수량</div>
                 <div style={{display:"flex",alignItems:"center",gap:4}}>
-                  <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
-                  <input type="number" style={{...numSt,border:`1px solid ${over?"#ef4444":"#334155"}`}} value={it.qty} min={1}
+                  <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
+                  <input type="number" style={{...numSt,border:`1px solid ${over?"#ef4444":"#d9dde3"}`}} value={it.qty} min={1}
                     onChange={e=>updateItem(it.lid,"qty",Math.max(1,Number(e.target.value)||1))}/>
-                  <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateItem(it.lid,"qty",Number(it.qty)+1)}>+</button>
+                  <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateItem(it.lid,"qty",Number(it.qty)+1)}>+</button>
                 </div>
                 {over && <div style={{fontSize:9,color:"#ef4444",marginTop:2}}>재고 {stk}벌 초과</div>}
-                {!over && stk>0 && <div style={{fontSize:9,color:"#475569",marginTop:2}}>재고 {stk}벌</div>}
+                {!over && stk>0 && <div style={{fontSize:9,color:"#9ca3af",marginTop:2}}>재고 {stk}벌</div>}
               </div>
               {/* 단가 유형 */}
               <div style={{minWidth:80}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>단가</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>단가</div>
                 <select style={{...selSt,width:80}} value={it.priceType}
                   onChange={e=>updateItem(it.lid,"priceType",e.target.value)}>
                   <option value="">미입력</option>
@@ -2908,11 +2952,11 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
                   const uni=uniforms.find(u=>u.id===it.itemId);
                   const pk=PKEYS[it.priceType];
                   const v=pk&&uni?Number(uni[pk]||0)*Number(it.qty):0;
-                  return v>0?<div style={{fontSize:9,color:"#f59e0b",marginTop:2}}>{v.toLocaleString()}원</div>:null;
+                  return v>0?<div style={{fontSize:9,color:"#d97706",marginTop:2}}>{v.toLocaleString()}원</div>:null;
                 })()}
               </div>
               {/* 삭제 */}
-              <button onClick={()=>removeItem(it.lid)} style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end",marginBottom:0}}>✕</button>
+              <button onClick={()=>removeItem(it.lid)} style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end",marginBottom:0}}>✕</button>
             </div>
           );
         })}
@@ -2926,9 +2970,9 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
             return a+(pk&&uni?Number(uni[pk]||0)*Number(x.qty||0):0);
           },0);
           return (
-            <div style={{display:"flex",justifyContent:"flex-end",gap:12,fontSize:12,color:"#94a3b8",marginTop:4}}>
+            <div style={{display:"flex",justifyContent:"flex-end",gap:12,fontSize:12,color:"#4b5563",marginTop:4}}>
               <span>총 {items.length}종 {totalQty}벌</span>
-              {totalAmt>0&&<span style={{color:"#f59e0b",fontWeight:600}}>예상 매출 {totalAmt.toLocaleString()}원</span>}
+              {totalAmt>0&&<span style={{color:"#d97706",fontWeight:600}}>예상 매출 {totalAmt.toLocaleString()}원</span>}
             </div>
           );
         })()}
@@ -2945,11 +2989,11 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
           <div style={{display:"flex",alignItems:"center",gap:8,height:42}}>
             <button onClick={()=>setAutoSale(p=>!p)} style={{
               width:42,height:24,borderRadius:12,border:"none",cursor:"pointer",
-              background:autoSale?"#10b981":"#374151",position:"relative",transition:"background .2s"
+              background:autoSale?"#059669":"#64748b",position:"relative",transition:"background .2s"
             }}>
               <span style={{position:"absolute",top:2,left:autoSale?18:2,width:20,height:20,borderRadius:"50%",background:"white",transition:"left .2s"}}/>
             </button>
-            <span style={{fontSize:12,color:autoSale?"#6ee7b7":"#64748b"}}>{autoSale?"자동 등록":"수동 등록"}</span>
+            <span style={{fontSize:12,color:autoSale?"#047857":"#6b7280"}}>{autoSale?"자동 등록":"수동 등록"}</span>
           </div>
         </MFR>
       </div>
@@ -2959,11 +3003,11 @@ function MultiOutModal({initItem, uniforms, agencies, onClose, onSave}){
       </MFR>
 
       {/* 에러 */}
-      {err && <div style={{color:"#f87171",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
+      {err && <div style={{color:"#dc2626",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
 
       <div style={GS.mBtns}>
         <SBtn onClick={handleSave} color="#ef4444" full>📤 출고 처리</SBtn>
-        <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+        <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
       </div>
     </Modal>
   );
@@ -2988,18 +3032,18 @@ function IOModal({modal,agencies,onClose,onSave}){
   const totalP = unitP * Number(qty||0);
   const unitC  = Number(item.costPrice||0);
   const totalC = unitC * Number(qty||0);
-  const mc = mode==="in"?"#3b82f6":"#f87171";
+  const mc = mode==="in"?"#3b82f6":"#dc2626";
   const stock = type==="uniform" ? (item.sizes?.[sizeKey]||0) : (item.stock||0);
 
   return <Modal title={`${item.name} — ${mode==="in"?"📥 입고":"📤 출고"}`} onClose={onClose}>
-    <div style={{background:"#0d1117",border:"1px solid #1e293b",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12}}>
-      <span style={{color:"#64748b"}}>현재 재고: </span>
-      <b style={{color:stock<=5?"#ef4444":"#f1f5f9"}}>{stock}{type==="uniform"?"벌":"개"}</b>
-      {type==="uniform"&&sizeKey&&<span style={{color:"#64748b",marginLeft:6}}>({sizeKey})</span>}
+    <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12}}>
+      <span style={{color:"#6b7280"}}>현재 재고: </span>
+      <b style={{color:stock<=5?"#ef4444":"#111827"}}>{stock}{type==="uniform"?"벌":"개"}</b>
+      {type==="uniform"&&sizeKey&&<span style={{color:"#6b7280",marginLeft:6}}>({sizeKey})</span>}
     </div>
     <MFR label="날짜"><input type="date" style={GS.inp} value={date} onChange={e=>setDate(e.target.value)}/></MFR>
-    {type==="uniform"&&<MFR label="사이즈"><div style={GS.chips}>{Object.keys(item.sizes||{}).map(sz=><div key={sz} style={{...SI.chip,...(sizeKey===sz?SI.chipA:{})}} onClick={()=>setSK(sz)}>{sz} <span style={{color:"#64748b",fontSize:10}}>({item.sizes[sz]})</span></div>)}</div></MFR>}
-    <MFR label="수량"><div style={{display:"flex",alignItems:"center",gap:8}}><button style={{width:34,height:34,borderRadius:7,background:"#1e293b",border:"1px solid #334155",color:"white",cursor:"pointer",fontSize:16}} onClick={()=>setQty(p=>Math.max(1,Number(p)-1))}>−</button><input type="number" style={{...GS.inp,width:70,textAlign:"center",fontSize:18,fontWeight:700}} min={1} value={qty} onChange={e=>setQty(e.target.value)}/><button style={{width:34,height:34,borderRadius:7,background:"#1e293b",border:"1px solid #334155",color:"white",cursor:"pointer",fontSize:16}} onClick={()=>setQty(p=>Number(p)+1)}>+</button></div></MFR>
+    {type==="uniform"&&<MFR label="사이즈"><div style={GS.chips}>{Object.keys(item.sizes||{}).map(sz=><div key={sz} style={{...SI.chip,...(sizeKey===sz?SI.chipA:{})}} onClick={()=>setSK(sz)}>{sz} <span style={{color:"#6b7280",fontSize:10}}>({item.sizes[sz]})</span></div>)}</div></MFR>}
+    <MFR label="수량"><div style={{display:"flex",alignItems:"center",gap:8}}><button style={{width:34,height:34,borderRadius:7,background:"#ffffff",border:"1px solid #d9dde3",color:"#111827",cursor:"pointer",fontSize:16}} onClick={()=>setQty(p=>Math.max(1,Number(p)-1))}>−</button><input type="number" style={{...GS.inp,width:70,textAlign:"center",fontSize:18,fontWeight:700}} min={1} value={qty} onChange={e=>setQty(e.target.value)}/><button style={{width:34,height:34,borderRadius:7,background:"#ffffff",border:"1px solid #d9dde3",color:"#111827",cursor:"pointer",fontSize:16}} onClick={()=>setQty(p=>Number(p)+1)}>+</button></div></MFR>
     {mode==="out"&&<>
       <MFR label="거래처">
         <select style={GS.inp} value={agencyId} onChange={e=>setAg(e.target.value)}>
@@ -3010,16 +3054,16 @@ function IOModal({modal,agencies,onClose,onSave}){
       {type==="uniform"&&PRICE_KEYS.length>0&&<MFR label="단가 기준">
         <div style={GS.chips}>
           {PRICE_KEYS.map(p=><div key={p.k} style={{...SI.chip,...(priceType===p.l?SI.chipA:{})}} onClick={()=>setPT(p.l)}>
-            {p.l}{Number(item[p.k]||0)>0&&<span style={{color:priceType===p.l?"#bfdbfe":"#64748b",fontSize:10,marginLeft:3}}>({won(item[p.k])})</span>}
+            {p.l}{Number(item[p.k]||0)>0&&<span style={{color:priceType===p.l?"#bfdbfe":"#6b7280",fontSize:10,marginLeft:3}}>({won(item[p.k])})</span>}
           </div>)}
           <div style={{...SI.chip,...(priceType===""?SI.chipA:{})}} onClick={()=>setPT("")}>입력없음</div>
         </div>
-        {totalP>0&&<div style={{marginTop:6,fontSize:12,color:"#f59e0b",fontWeight:600}}>예상 매출: {won(totalP)} (원가: {won(totalC)} / 순이익: {won(totalP-totalC)})</div>}
+        {totalP>0&&<div style={{marginTop:6,fontSize:12,color:"#d97706",fontWeight:600}}>예상 매출: {won(totalP)} (원가: {won(totalC)} / 순이익: {won(totalP-totalC)})</div>}
       </MFR>}
       <MFR label="결제 수단"><div style={GS.chips}>{PAY_METHODS.map(m=><div key={m} style={{...SI.chip,...(payMethod===m?SI.chipA:{})}} onClick={()=>setPM(m)}>{m}</div>)}</div></MFR>
     </>}
     <MFR label="메모"><input style={GS.inp} value={memo} onChange={e=>setMemo(e.target.value)} placeholder="특이사항"/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>onSave({type,itemId:item.id,mode,qty:Number(qty),sizeKey,agencyId,priceType,payMethod,memo,date})} color={mc} full>{mode==="in"?"📥 입고":"📤 출고"} 처리</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>onSave({type,itemId:item.id,mode,qty:Number(qty),sizeKey,agencyId,priceType,payMethod,memo,date})} color={mc} full>{mode==="in"?"📥 입고":"📤 출고"} 처리</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 
@@ -3077,7 +3121,7 @@ function CSVImportModal({ modal, uniforms, equips, onClose, onSaveUniforms, onSa
   return (
     <Modal title="📊 구글시트 CSV 가져오기" onClose={onClose} wide>
       {/* 파일명 */}
-      <div style={{background:"#1e293b",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#94a3b8"}}>
+      <div style={{background:"#ffffff",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#4b5563"}}>
         📄 {filename} · {rows.length}행 감지
       </div>
 
@@ -3091,7 +3135,7 @@ function CSVImportModal({ modal, uniforms, equips, onClose, onSaveUniforms, onSa
 
       {/* 중복 경고 */}
       {dups.length > 0 && (
-        <div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #f59e0b",borderRadius:8,padding:"8px 12px",marginBottom:10,fontSize:12,color:"#fcd34d"}}>
+        <div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #d97706",borderRadius:8,padding:"8px 12px",marginBottom:10,fontSize:12,color:"#92400e"}}>
           ⚠️ 이미 등록된 항목 {dups.length}개: {dups.map(d=>d.name).join(", ")} — 중복 추가됩니다
         </div>
       )}
@@ -3103,39 +3147,39 @@ function CSVImportModal({ modal, uniforms, equips, onClose, onSaveUniforms, onSa
             <div style={{color:"#ef4444",fontSize:12,padding:8}}>⚠️ 파싱된 데이터가 없습니다. 템플릿 형식을 확인해주세요.</div>
           )}
           {type === "uniform" && parsedUniforms.map((u,i) => (
-            <div key={i} style={{background:"#1e293b",borderRadius:8,padding:"8px 12px"}}>
+            <div key={i} style={{background:"#ffffff",borderRadius:8,padding:"8px 12px"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
                 <div>
                   <div style={{fontWeight:600,fontSize:13}}>{u.name}</div>
-                  <div style={{fontSize:11,color:"#64748b",marginTop:2}}>{u.year}년도</div>
+                  <div style={{fontSize:11,color:"#6b7280",marginTop:2}}>{u.year}년도</div>
                 </div>
                 <div style={{display:"flex",flexWrap:"wrap",gap:4,justifyContent:"flex-end",maxWidth:"55%"}}>
                   {Object.entries(u.sizes).map(([sz,v])=>(
-                    <span key={sz} style={{background:"#0b0f1a",border:"1px solid #334155",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#94a3b8"}}>{sz}:{v}</span>
+                    <span key={sz} style={{background:"#f3f4f6",border:"1px solid #d9dde3",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#4b5563"}}>{sz}:{v}</span>
                   ))}
-                  {Object.keys(u.sizes).length === 0 && <span style={{fontSize:11,color:"#475569"}}>수량 없음</span>}
+                  {Object.keys(u.sizes).length === 0 && <span style={{fontSize:11,color:"#9ca3af"}}>수량 없음</span>}
                 </div>
               </div>
               {/* 단가 정보 표시 */}
               {(u.agencyPrice>0||u.shopPrice>0||u.netPrice>0||u.friendPrice>0||u.costPrice>0)&&(
-                <div style={{display:"flex",flexWrap:"wrap",gap:4,paddingTop:4,borderTop:"1px solid #334155"}}>
-                  {u.agencyPrice>0&&<span style={{fontSize:10,background:"rgba(59,130,246,0.15)",border:"1px solid #3b82f6",borderRadius:4,padding:"1px 6px",color:"#93c5fd"}}>대리점 {u.agencyPrice.toLocaleString()}원</span>}
-                  {u.shopPrice>0&&<span style={{fontSize:10,background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",borderRadius:4,padding:"1px 6px",color:"#fcd34d"}}>단체복 {u.shopPrice.toLocaleString()}원</span>}
-                  {u.netPrice>0&&<span style={{fontSize:10,background:"rgba(16,185,129,0.15)",border:"1px solid #10b981",borderRadius:4,padding:"1px 6px",color:"#6ee7b7"}}>인터넷 {u.netPrice.toLocaleString()}원</span>}
-                  {u.friendPrice>0&&<span style={{fontSize:10,background:"rgba(139,92,246,0.15)",border:"1px solid #8b5cf6",borderRadius:4,padding:"1px 6px",color:"#c4b5fd"}}>도매 {u.friendPrice.toLocaleString()}원</span>}
-                  {u.costPrice>0&&<span style={{fontSize:10,background:"rgba(100,116,139,0.15)",border:"1px solid #475569",borderRadius:4,padding:"1px 6px",color:"#94a3b8"}}>원가 {u.costPrice.toLocaleString()}원</span>}
+                <div style={{display:"flex",flexWrap:"wrap",gap:4,paddingTop:4,borderTop:"1px solid #d9dde3"}}>
+                  {u.agencyPrice>0&&<span style={{fontSize:10,background:"rgba(59,130,246,0.15)",border:"1px solid #3b82f6",borderRadius:4,padding:"1px 6px",color:"#1d4ed8"}}>대리점 {u.agencyPrice.toLocaleString()}원</span>}
+                  {u.shopPrice>0&&<span style={{fontSize:10,background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",borderRadius:4,padding:"1px 6px",color:"#92400e"}}>단체복 {u.shopPrice.toLocaleString()}원</span>}
+                  {u.netPrice>0&&<span style={{fontSize:10,background:"rgba(16,185,129,0.15)",border:"1px solid #059669",borderRadius:4,padding:"1px 6px",color:"#047857"}}>인터넷 {u.netPrice.toLocaleString()}원</span>}
+                  {u.friendPrice>0&&<span style={{fontSize:10,background:"rgba(139,92,246,0.15)",border:"1px solid #8b5cf6",borderRadius:4,padding:"1px 6px",color:"#6d28d9"}}>도매 {u.friendPrice.toLocaleString()}원</span>}
+                  {u.costPrice>0&&<span style={{fontSize:10,background:"rgba(100,116,139,0.15)",border:"1px solid #9ca3af",borderRadius:4,padding:"1px 6px",color:"#4b5563"}}>원가 {u.costPrice.toLocaleString()}원</span>}
                 </div>
               )}
             </div>
           ))}
           {type === "equip" && parsedEquips.map((e,i) => (
-            <div key={i} style={{background:"#1e293b",borderRadius:8,padding:"8px 12px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div key={i} style={{background:"#ffffff",borderRadius:8,padding:"8px 12px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
-                <span style={{background:"#374151",color:"#94a3b8",padding:"1px 6px",borderRadius:4,fontSize:10,marginRight:6}}>{e.category}</span>
+                <span style={{background:"#64748b",color:"#4b5563",padding:"1px 6px",borderRadius:4,fontSize:10,marginRight:6}}>{e.category}</span>
                 <span style={{fontWeight:600,fontSize:13}}>{e.name}</span>
-                {e.color && <span style={{fontSize:11,color:"#64748b",marginLeft:6}}>{e.color}</span>}
+                {e.color && <span style={{fontSize:11,color:"#6b7280",marginLeft:6}}>{e.color}</span>}
               </div>
-              <span style={{fontWeight:700,color:e.stock>0?"#10b981":"#ef4444",fontSize:13}}>{e.stock}개</span>
+              <span style={{fontWeight:700,color:e.stock>0?"#059669":"#ef4444",fontSize:13}}>{e.stock}개</span>
             </div>
           ))}
         </div>
@@ -3146,7 +3190,7 @@ function CSVImportModal({ modal, uniforms, equips, onClose, onSaveUniforms, onSa
           color="#3b82f6" full disabled={preview.length===0}>
           ✅ {preview.length}개 가져오기
         </SBtn>
-        <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+        <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
       </div>
     </Modal>
   );
@@ -3250,13 +3294,13 @@ function SalesPage({db}){
   return(
     <div>
       <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
-        <SBtn onClick={()=>setAdd("uniform")} color="#f59e0b">+ 유니폼 매출</SBtn>
-        <SBtn onClick={()=>setAdd("equip")} color="#10b981">+ 용품 매출</SBtn>
+        <SBtn onClick={()=>setAdd("uniform")} color="#d97706">+ 유니폼 매출</SBtn>
+        <SBtn onClick={()=>setAdd("equip")} color="#059669">+ 용품 매출</SBtn>
         <SBtn onClick={()=>setMsg(true)} color="#6366f1">💬 문자 발송</SBtn>
         <SBtn onClick={exportSales} color="#0f766e">📊 엑셀 내보내기</SBtn>
         {invHist.filter(h=>h.mode==="out").length>0&&uSales.filter(s=>s.id?.startsWith("mig_")).length<invHist.filter(h=>h.mode==="out").length&&<SBtn onClick={migrateOutHistory} color="#7c3aed">📥 출고이력 가져오기</SBtn>}
         <div style={{marginLeft:"auto",display:"flex",gap:8}}>
-          <StatBadge label="미수금" val={won(unpaidTotal)} color={unpaidTotal>0?"#ef4444":"#10b981"}/>
+          <StatBadge label="미수금" val={won(unpaidTotal)} color={unpaidTotal>0?"#ef4444":"#059669"}/>
         </div>
       </div>
       <div style={{display:"flex",gap:6,marginBottom:14}}>
@@ -3267,7 +3311,7 @@ function SalesPage({db}){
           const upCnt=[...uSales,...eSales].filter(s=>!s.paid).length;
           const counts={dashboard:"",uniform:uCnt>0?` (${uCnt})`:"",equip:eCnt>0?` (${eCnt})`:"",groupsale:gCnt>0?` (${gCnt})`:"",delivery:dCnt>0?` (${dCnt})`:"",unpaid:upCnt>0?` (${upCnt})`:""};
           return [["dashboard","📈 대시보드"],["uniform","👕 유니폼"],["equip","🏓 용품"],["groupsale","🏆 단체복"],["delivery","🚚 직배"],["unpaid","⚠️ 미수금"]].map(([k,l])=>(
-            <div key={k} style={{padding:"7px 14px",borderRadius:8,background:tab===k?"#1e293b":"transparent",border:tab===k?"1px solid #f59e0b":(k==="unpaid"&&upCnt>0?"1px solid #ef4444":"1px solid #334155"),color:tab===k?"#f1f5f9":(k==="unpaid"&&upCnt>0?"#fca5a5":"#64748b"),cursor:"pointer",fontSize:12,fontWeight:500,position:"relative"}} onClick={()=>setTabSaved(k)}>
+            <div key={k} style={{padding:"7px 14px",borderRadius:8,background:tab===k?"#ffffff":"transparent",border:tab===k?"1px solid #d97706":(k==="unpaid"&&upCnt>0?"1px solid #ef4444":"1px solid #d9dde3"),color:tab===k?"#111827":(k==="unpaid"&&upCnt>0?"#b91c1c":"#6b7280"),cursor:"pointer",fontSize:12,fontWeight:500,position:"relative"}} onClick={()=>setTabSaved(k)}>
               {l}{counts[k]&&<span style={{fontSize:10,opacity:0.8}}>{counts[k]}</span>}
             </div>
           ));
@@ -3336,31 +3380,31 @@ function SalesDashboard({uSales,eSales,groupOrders}){
   const ranking = calcRanking(rankTab==="year" ? yearFilter : monthFilter);
 
   // 메달 색상
-  const medalColors = ["#f59e0b","#94a3b8","#b45309","#3b82f6","#64748b"];
+  const medalColors = ["#d97706","#4b5563","#b45309","#3b82f6","#6b7280"];
   const medalEmoji  = ["🥇","🥈","🥉","4위","5위"];
 
   return(
     <div>
       <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap",alignItems:"center"}}>
-        {years.map(y=><div key={y} style={{padding:"5px 12px",borderRadius:20,background:String(yr)===y?"#78350f":"#1e293b",border:String(yr)===y?"1px solid #f59e0b":"1px solid #334155",color:String(yr)===y?"#fcd34d":"#94a3b8",cursor:"pointer",fontSize:12}} onClick={()=>setYr(Number(y))}>{y}년</div>)}
+        {years.map(y=><div key={y} style={{padding:"5px 12px",borderRadius:20,background:String(yr)===y?"#fef3c7":"#ffffff",border:String(yr)===y?"1px solid #d97706":"1px solid #d9dde3",color:String(yr)===y?"#92400e":"#4b5563",cursor:"pointer",fontSize:12}} onClick={()=>setYr(Number(y))}>{y}년</div>)}
         <div style={{marginLeft:"auto",display:"flex",gap:8}}>
-          <SumPill label="연 매출" val={won(totSales)} color="#f59e0b"/>
-          <SumPill label="연 순이익" val={won(totProfit)} color="#10b981"/>
+          <SumPill label="연 매출" val={won(totSales)} color="#d97706"/>
+          <SumPill label="연 순이익" val={won(totProfit)} color="#059669"/>
         </div>
       </div>
 
       {/* ── 🏆 인기 유니폼 랭킹 ── */}
-      <div style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:"16px 18px",marginBottom:14}}>
+      <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:"16px 18px",marginBottom:14}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,flexWrap:"wrap",gap:8}}>
-          <div style={{fontSize:13,fontWeight:600,color:"#f1f5f9"}}>🏆 인기 유니폼 랭킹</div>
+          <div style={{fontSize:13,fontWeight:600,color:"#111827"}}>🏆 인기 유니폼 랭킹</div>
           <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
-            <div style={{display:"flex",gap:0,border:"1px solid #334155",borderRadius:8,overflow:"hidden"}}>
+            <div style={{display:"flex",gap:0,border:"1px solid #d9dde3",borderRadius:8,overflow:"hidden"}}>
               <div onClick={()=>setRankTab("year")} style={{padding:"5px 14px",fontSize:11,cursor:"pointer",
-                background:rankTab==="year"?"#1e3a5f":"transparent",
-                color:rankTab==="year"?"#93c5fd":"#64748b",fontWeight:rankTab==="year"?600:400}}>연간</div>
+                background:rankTab==="year"?"#dbeafe":"transparent",
+                color:rankTab==="year"?"#1d4ed8":"#6b7280",fontWeight:rankTab==="year"?600:400}}>연간</div>
               <div onClick={()=>setRankTab("month")} style={{padding:"5px 14px",fontSize:11,cursor:"pointer",
-                background:rankTab==="month"?"#1e3a5f":"transparent",
-                color:rankTab==="month"?"#93c5fd":"#64748b",fontWeight:rankTab==="month"?600:400}}>월간</div>
+                background:rankTab==="month"?"#dbeafe":"transparent",
+                color:rankTab==="month"?"#1d4ed8":"#6b7280",fontWeight:rankTab==="month"?600:400}}>월간</div>
             </div>
             {rankTab==="month" && (
               <select value={rankMo} onChange={e=>setRankMo(Number(e.target.value))}
@@ -3372,7 +3416,7 @@ function SalesDashboard({uSales,eSales,groupOrders}){
         </div>
 
         {ranking.length === 0
-          ? <div style={{textAlign:"center",padding:"24px 0",color:"#4b5563",fontSize:13}}>
+          ? <div style={{textAlign:"center",padding:"24px 0",color:"#9ca3af",fontSize:13}}>
               📊 {rankTab==="year"?`${yr}년`:`${yr}년 ${rankMo}월`} 매출 데이터가 없습니다
             </div>
           : <div style={{display:"flex",flexDirection:"column",gap:8}}>
@@ -3380,26 +3424,26 @@ function SalesDashboard({uSales,eSales,groupOrders}){
                 const maxScore = (ranking[0]?.salesAmt||0) + (ranking[0]?.orderQty||0)*1000 || 1;
                 const score    = item.salesAmt + item.orderQty*1000;
                 const pct      = Math.round((score/maxScore)*100);
-                const color    = medalColors[i] || "#334155";
+                const color    = medalColors[i] || "#d9dde3";
                 return (
                   <div key={item.name} style={{display:"flex",alignItems:"center",gap:10}}>
                     {/* 순위 */}
                     <div style={{width:32,textAlign:"center",fontSize:i<3?18:12,fontWeight:700,
-                      color:medalColors[i]||"#64748b",flexShrink:0}}>
+                      color:medalColors[i]||"#6b7280",flexShrink:0}}>
                       {medalEmoji[i]||`${i+1}위`}
                     </div>
                     {/* 이름 + 바 */}
                     <div style={{flex:1,minWidth:0}}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-                        <span style={{fontSize:13,fontWeight:600,color:"#f1f5f9",
+                        <span style={{fontSize:13,fontWeight:600,color:"#111827",
                           overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:"60%"}}>{item.name}</span>
-                        <div style={{display:"flex",gap:8,fontSize:11,color:"#94a3b8",flexShrink:0}}>
-                          {item.salesAmt>0 && <span style={{color:"#f59e0b"}}>{won(item.salesAmt)}</span>}
+                        <div style={{display:"flex",gap:8,fontSize:11,color:"#4b5563",flexShrink:0}}>
+                          {item.salesAmt>0 && <span style={{color:"#d97706"}}>{won(item.salesAmt)}</span>}
                           {item.salesCnt>0 && <span>{item.salesCnt}건</span>}
                           {item.orderQty>0 && <span style={{color:"#3b82f6"}}>{item.orderQty}벌</span>}
                         </div>
                       </div>
-                      <div style={{height:6,background:"#1e293b",borderRadius:3,overflow:"hidden"}}>
+                      <div style={{height:6,background:"#ffffff",borderRadius:3,overflow:"hidden"}}>
                         <div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:3,
                           transition:"width 0.5s ease"}}/>
                       </div>
@@ -3411,8 +3455,8 @@ function SalesDashboard({uSales,eSales,groupOrders}){
         }
 
         {ranking.length > 0 && (
-          <div style={{marginTop:12,paddingTop:10,borderTop:"1px solid #1e293b",
-            fontSize:11,color:"#475569",display:"flex",gap:16,flexWrap:"wrap"}}>
+          <div style={{marginTop:12,paddingTop:10,borderTop:"1px solid #e5e7eb",
+            fontSize:11,color:"#9ca3af",display:"flex",gap:16,flexWrap:"wrap"}}>
             <span>📊 매출금액 기준</span>
             <span>🔵 벌 수 = 단체복 주문 입고 수량</span>
             <span>총 {ranking.length}종 집계</span>
@@ -3420,44 +3464,44 @@ function SalesDashboard({uSales,eSales,groupOrders}){
         )}
       </div>
 
-      <div style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:"16px 20px",marginBottom:14}}>
-        <div style={{fontSize:12,color:"#64748b",marginBottom:12}}>{yr}년 월별 매출 & 순이익</div>
+      <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:"16px 20px",marginBottom:14}}>
+        <div style={{fontSize:12,color:"#6b7280",marginBottom:12}}>{yr}년 월별 매출 & 순이익</div>
         <ResponsiveContainer width="100%" height={240}>
           <ComposedChart data={mData} margin={{top:5,right:10,left:0,bottom:0}}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b"/>
-            <XAxis dataKey="name" tick={{fill:"#64748b",fontSize:11}} axisLine={false} tickLine={false}/>
-            <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#64748b",fontSize:10}} axisLine={false} tickLine={false}/>
-            <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#1e293b",border:"1px solid #334155",borderRadius:8,color:"#f1f5f9",fontSize:11}}/>
-            <Legend wrapperStyle={{fontSize:11,color:"#94a3b8"}}/>
-            <Bar dataKey="매출" fill="#f59e0b" radius={[3,3,0,0]} maxBarSize={36}/>
-            <Bar dataKey="순이익" fill="#10b981" radius={[3,3,0,0]} maxBarSize={36}/>
+            <CartesianGrid strokeDasharray="3 3" stroke="#ffffff"/>
+            <XAxis dataKey="name" tick={{fill:"#6b7280",fontSize:11}} axisLine={false} tickLine={false}/>
+            <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#6b7280",fontSize:10}} axisLine={false} tickLine={false}/>
+            <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:8,color:"#111827",fontSize:11}}/>
+            <Legend wrapperStyle={{fontSize:11,color:"#4b5563"}}/>
+            <Bar dataKey="매출" fill="#d97706" radius={[3,3,0,0]} maxBarSize={36}/>
+            <Bar dataKey="순이익" fill="#059669" radius={[3,3,0,0]} maxBarSize={36}/>
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-        <div style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:"14px 18px"}}>
-          <div style={{fontSize:12,color:"#64748b",marginBottom:10}}>유니폼 vs 용품</div>
+        <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:"14px 18px"}}>
+          <div style={{fontSize:12,color:"#6b7280",marginBottom:10}}>유니폼 vs 용품</div>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={mData} margin={{top:0,right:5,left:0,bottom:0}}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b"/>
-              <XAxis dataKey="name" tick={{fill:"#64748b",fontSize:10}} axisLine={false} tickLine={false}/>
-              <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#64748b",fontSize:9}} axisLine={false} tickLine={false}/>
-              <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#1e293b",border:"1px solid #334155",borderRadius:8,color:"#f1f5f9",fontSize:10}}/>
-              <Legend wrapperStyle={{fontSize:10,color:"#94a3b8"}}/>
+              <CartesianGrid strokeDasharray="3 3" stroke="#ffffff"/>
+              <XAxis dataKey="name" tick={{fill:"#6b7280",fontSize:10}} axisLine={false} tickLine={false}/>
+              <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#6b7280",fontSize:9}} axisLine={false} tickLine={false}/>
+              <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:8,color:"#111827",fontSize:10}}/>
+              <Legend wrapperStyle={{fontSize:10,color:"#4b5563"}}/>
               <Bar dataKey="유니폼" fill="#3b82f6" radius={[2,2,0,0]} maxBarSize={22}/>
               <Bar dataKey="용품" fill="#8b5cf6" radius={[2,2,0,0]} maxBarSize={22}/>
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:"14px 18px"}}>
-          <div style={{fontSize:12,color:"#64748b",marginBottom:10}}>순이익 추이</div>
+        <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:"14px 18px"}}>
+          <div style={{fontSize:12,color:"#6b7280",marginBottom:10}}>순이익 추이</div>
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={mData} margin={{top:0,right:5,left:0,bottom:0}}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b"/>
-              <XAxis dataKey="name" tick={{fill:"#64748b",fontSize:10}} axisLine={false} tickLine={false}/>
-              <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#64748b",fontSize:9}} axisLine={false} tickLine={false}/>
-              <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#1e293b",border:"1px solid #334155",borderRadius:8,color:"#f1f5f9",fontSize:10}}/>
-              <Line type="monotone" dataKey="순이익" stroke="#10b981" strokeWidth={2} dot={{fill:"#10b981",r:2}} activeDot={{r:4}}/>
+              <CartesianGrid strokeDasharray="3 3" stroke="#ffffff"/>
+              <XAxis dataKey="name" tick={{fill:"#6b7280",fontSize:10}} axisLine={false} tickLine={false}/>
+              <YAxis tickFormatter={v=>v>=10000?Math.round(v/10000)+"만":v} tick={{fill:"#6b7280",fontSize:9}} axisLine={false} tickLine={false}/>
+              <Tooltip formatter={(v,n)=>[won(v),n]} contentStyle={{background:"#ffffff",border:"1px solid #d9dde3",borderRadius:8,color:"#111827",fontSize:10}}/>
+              <Line type="monotone" dataKey="순이익" stroke="#059669" strokeWidth={2} dot={{fill:"#059669",r:2}} activeDot={{r:4}}/>
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -3502,8 +3546,8 @@ function SalesTable({type,sales,onEdit,onDel,onToggle}){
           {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
         </select>
         <input style={{...GS.sInp,flex:1,maxWidth:200}} placeholder="거래처·상품명 검색..." value={q} onChange={e=>setQ(e.target.value)}/>
-        <SumPill label="매출" val={won(totS)} color="#f59e0b"/>
-        <SumPill label="순이익" val={won(totS-totC)} color="#10b981"/>
+        <SumPill label="매출" val={won(totS)} color="#d97706"/>
+        <SumPill label="순이익" val={won(totS-totC)} color="#059669"/>
         <SumPill label={`${fil.length}건`} val={`총 ${totQ}개`} color="#3b82f6"/>
       </div>
       {sales.length===0
@@ -3512,7 +3556,7 @@ function SalesTable({type,sales,onEdit,onDel,onToggle}){
           ? <EmptyState icon="🔍" msg={`${yr}년 매출 없음`} sub="다른 연도를 선택하거나 검색어를 변경해보세요"/>
           : <div style={GS.tbl}>
               {/* 헤더 */}
-              <div style={{...GS.tRow,...gc,background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}>
+              <div style={{...GS.tRow,...gc,background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}>
                 <span>날짜</span>
                 <span>거래처</span>
                 <span>유형</span>
@@ -3530,28 +3574,28 @@ function SalesTable({type,sales,onEdit,onDel,onToggle}){
               {fil.map(s=>{
                 const prof=Number(s.sales||0)-Number(s.cost||0);
                 return <div key={s.id} style={{...GS.tRow,...gc,...(!s.paid?{background:"rgba(239,68,68,0.03)"}:{})}}>
-                  <span style={{fontSize:11,color:"#94a3b8"}}>{s.date||"-"}</span>
+                  <span style={{fontSize:11,color:"#4b5563"}}>{s.date||"-"}</span>
                   <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12}}>{s.customer||"-"}</span>
                   <span style={{fontSize:10}}>
                     <span style={{background:"#1d4ed8",color:"white",padding:"1px 5px",borderRadius:3,whiteSpace:"nowrap"}}>
                       {s.orderType||"-"}
                     </span>
                   </span>
-                  <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-                    {s.source==="출고"&&<span style={{background:"rgba(16,185,129,0.15)",border:"1px solid #10b981",color:"#6ee7b7",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>출고</span>}
-                    {s.isDelivery&&<span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",color:"#fcd34d",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>}
+                  <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                    {s.source==="출고"&&<span style={{background:"rgba(16,185,129,0.15)",border:"1px solid #059669",color:"#047857",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>출고</span>}
+                    {s.isDelivery&&<span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",color:"#92400e",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>}
                     {s.detail||s.itemName||"-"}
                   </span>
-                  <span style={{textAlign:"center",fontSize:12,color:"#cbd5e1",fontWeight:600}}>
+                  <span style={{textAlign:"center",fontSize:12,color:"#374151",fontWeight:600}}>
                     {s.qty||"-"}
-                    {s.sizeKey&&<span style={{fontSize:9,color:"#64748b",display:"block"}}>{s.sizeKey}</span>}
+                    {s.sizeKey&&<span style={{fontSize:9,color:"#6b7280",display:"block"}}>{s.sizeKey}</span>}
                   </span>
-                  <span style={{textAlign:"right",fontWeight:600,color:"#f59e0b",fontSize:12}}>{fmt(s.sales)}</span>
-                  <span style={{textAlign:"right",color:"#64748b",fontSize:12}}>{fmt(s.cost)}</span>
-                  <span style={{textAlign:"right",fontWeight:600,color:prof>=0?"#10b981":"#ef4444",fontSize:12}}>{fmt(prof)}</span>
+                  <span style={{textAlign:"right",fontWeight:600,color:"#d97706",fontSize:12}}>{fmt(s.sales)}</span>
+                  <span style={{textAlign:"right",color:"#6b7280",fontSize:12}}>{fmt(s.cost)}</span>
+                  <span style={{textAlign:"right",fontWeight:600,color:prof>=0?"#059669":"#ef4444",fontSize:12}}>{fmt(prof)}</span>
                   <span style={{textAlign:"center"}}><PayTag method={s.payMethod}/></span>
                   <span style={{textAlign:"center"}}><PaidBtn paid={s.paid} onClick={()=>onToggle(s.id)}/></span>
-                  <span style={{fontSize:10,color:"#64748b",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.tracking||"-"}</span>
+                  <span style={{fontSize:10,color:"#6b7280",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.tracking||"-"}</span>
                   <div style={{display:"flex",gap:3,justifyContent:"center"}}>
                     <MBtn onClick={()=>onEdit(s)}>수정</MBtn>
                     <MBtn red onClick={()=>onDel(s.id)}>삭제</MBtn>
@@ -3596,13 +3640,13 @@ function GroupSaleTab({uSales, onToggle, onEdit, onDel}){
           {MONTHS.map((m,i)=><option key={i+1} value={String(i+1).padStart(2,"0")}>{m}</option>)}
         </select>
         <input style={{...GS.sInp,flex:1,maxWidth:200}} placeholder="거래처·내역 검색..." value={q} onChange={e=>setQ(e.target.value)}/>
-        <SumPill label="단체복 매출" val={won(totS)} color="#f59e0b"/>
-        <SumPill label="순이익" val={won(totS-totC)} color="#10b981"/>
+        <SumPill label="단체복 매출" val={won(totS)} color="#d97706"/>
+        <SumPill label="순이익" val={won(totS-totC)} color="#059669"/>
         <SumPill label="건수" val={fil.length+"건"} color="#3b82f6"/>
       </div>
       {fil.length===0?<EmptyState icon="🔍" msg="검색 결과 없음"/>:
         <div style={GS.tbl}>
-          <div style={{display:"grid",gridTemplateColumns:"88px 120px 1fr 90px 75px 85px 70px 90px 80px",gap:6,padding:"8px 14px",background:"#0b0f1a",fontSize:10,fontWeight:600,color:"#64748b"}}>
+          <div style={{display:"grid",gridTemplateColumns:"88px 120px 1fr 90px 75px 85px 70px 90px 80px",gap:6,padding:"8px 14px",background:"#f3f4f6",fontSize:10,fontWeight:600,color:"#6b7280"}}>
             <span>날짜</span><span>거래처</span><span>내역</span>
             <span style={{textAlign:"right"}}>매출</span><span style={{textAlign:"right"}}>원가</span>
             <span style={{textAlign:"right"}}>순이익</span>
@@ -3612,16 +3656,16 @@ function GroupSaleTab({uSales, onToggle, onEdit, onDel}){
           {fil.map(s=>{
             const prof=Number(s.sales||0)-Number(s.cost||0);
             return(
-              <div key={s.id} style={{display:"grid",gridTemplateColumns:"88px 120px 1fr 90px 75px 85px 70px 90px 80px",gap:6,padding:"9px 14px",borderTop:"1px solid #1e293b",alignItems:"center",fontSize:12}}>
-                <span style={{fontSize:11,color:"#94a3b8"}}>{s.date}</span>
+              <div key={s.id} style={{display:"grid",gridTemplateColumns:"88px 120px 1fr 90px 75px 85px 70px 90px 80px",gap:6,padding:"9px 14px",borderTop:"1px solid #e5e7eb",alignItems:"center",fontSize:12}}>
+                <span style={{fontSize:11,color:"#4b5563"}}>{s.date}</span>
                 <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.customer||"-"}</span>
-                <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-                  <span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",color:"#fcd34d",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>단체복</span>
+                <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                  <span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",color:"#92400e",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>단체복</span>
                   {s.detail||"-"}
                 </span>
-                <span style={{textAlign:"right",fontWeight:600,color:"#f59e0b",fontSize:12}}>{fmt(s.sales)}</span>
-                <span style={{textAlign:"right",color:"#64748b",fontSize:12}}>{fmt(s.cost)}</span>
-                <span style={{textAlign:"right",fontWeight:600,color:prof>=0?"#10b981":"#ef4444",fontSize:12}}>{fmt(prof)}</span>
+                <span style={{textAlign:"right",fontWeight:600,color:"#d97706",fontSize:12}}>{fmt(s.sales)}</span>
+                <span style={{textAlign:"right",color:"#6b7280",fontSize:12}}>{fmt(s.cost)}</span>
+                <span style={{textAlign:"right",fontWeight:600,color:prof>=0?"#059669":"#ef4444",fontSize:12}}>{fmt(prof)}</span>
                 <span style={{textAlign:"center"}}><PayTag method={s.payMethod}/></span>
                 <span style={{textAlign:"center"}}><PaidBtn paid={s.paid} onClick={()=>onToggle(s.id)}/></span>
                 <div style={{display:"flex",gap:3,justifyContent:"center"}}>
@@ -3671,14 +3715,14 @@ function DeliveryTab({uSales, onToggle, onEdit, onDel}){
         </select>
         <input style={{...GS.sInp,flex:1,maxWidth:200}} placeholder="거래처·받는사람 검색..."
           value={q} onChange={e=>setQ(e.target.value)}/>
-        <SumPill label="직배 매출" val={won(totS)} color="#f59e0b"/>
+        <SumPill label="직배 매출" val={won(totS)} color="#d97706"/>
         <SumPill label="건수"      val={fil.length+"건"} color="#3b82f6"/>
       </div>
 
       {fil.length===0?<EmptyState icon="🔍" msg="검색 결과 없음"/>:
         <div style={GS.tbl}>
           {/* 헤더 */}
-          <div style={{display:"grid",gridTemplateColumns:"88px 110px 1fr 90px 75px 70px 90px 80px",gap:6,padding:"8px 14px",background:"#0b0f1a",fontSize:10,fontWeight:600,color:"#64748b"}}>
+          <div style={{display:"grid",gridTemplateColumns:"88px 110px 1fr 90px 75px 70px 90px 80px",gap:6,padding:"8px 14px",background:"#f3f4f6",fontSize:10,fontWeight:600,color:"#6b7280"}}>
             <span>날짜</span><span>거래처</span><span>품목 내역</span>
             <span style={{textAlign:"right"}}>매출</span><span style={{textAlign:"right"}}>원가</span>
             <span style={{textAlign:"center"}}>결제</span><span style={{textAlign:"center"}}>입금</span>
@@ -3692,17 +3736,17 @@ function DeliveryTab({uSales, onToggle, onEdit, onDel}){
             return(
               <div key={s.id}>
                 {/* 메인 row */}
-                <div style={{display:"grid",gridTemplateColumns:"88px 110px 1fr 90px 75px 70px 90px 80px",gap:6,padding:"9px 14px",alignItems:"center",borderTop:"1px solid #1e293b",fontSize:12,cursor:"pointer",background:isOpen?"rgba(245,158,11,0.04)":"transparent"}}
+                <div style={{display:"grid",gridTemplateColumns:"88px 110px 1fr 90px 75px 70px 90px 80px",gap:6,padding:"9px 14px",alignItems:"center",borderTop:"1px solid #e5e7eb",fontSize:12,cursor:"pointer",background:isOpen?"rgba(245,158,11,0.04)":"transparent"}}
                   onClick={()=>setExpanded(p=>p===s.id?null:s.id)}>
-                  <span style={{fontSize:11,color:"#94a3b8"}}>{s.date}</span>
+                  <span style={{fontSize:11,color:"#4b5563"}}>{s.date}</span>
                   <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.customer||"-"}</span>
-                  <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-                    <span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",color:"#fcd34d",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>
+                  <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                    <span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",color:"#92400e",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>
                     {s.detail||"-"}
-                    <span style={{marginLeft:6,fontSize:9,color:"#475569"}}>{isOpen?"▲":"▼"}</span>
+                    <span style={{marginLeft:6,fontSize:9,color:"#9ca3af"}}>{isOpen?"▲":"▼"}</span>
                   </span>
-                  <span style={{textAlign:"right",fontWeight:600,color:"#f59e0b",fontSize:12}}>{fmt(s.sales)}</span>
-                  <span style={{textAlign:"right",color:"#64748b",fontSize:12}}>{fmt(s.cost)}</span>
+                  <span style={{textAlign:"right",fontWeight:600,color:"#d97706",fontSize:12}}>{fmt(s.sales)}</span>
+                  <span style={{textAlign:"right",color:"#6b7280",fontSize:12}}>{fmt(s.cost)}</span>
                   <span style={{textAlign:"center"}}><PayTag method={s.payMethod}/></span>
                   <span style={{textAlign:"center"}}><PaidBtn paid={s.paid} onClick={e=>{e.stopPropagation();onToggle(s.id);}}/></span>
                   <div style={{display:"flex",gap:3,justifyContent:"center"}} onClick={e=>e.stopPropagation()}>
@@ -3714,23 +3758,23 @@ function DeliveryTab({uSales, onToggle, onEdit, onDel}){
                 {/* 직배 배송 정보 펼침 */}
                 {isOpen && (
                   <div style={{background:"rgba(245,158,11,0.06)",borderTop:"1px solid rgba(245,158,11,0.15)",padding:"10px 16px 12px",marginLeft:0}}>
-                    <div style={{fontSize:10,color:"#f59e0b",fontWeight:600,marginBottom:8}}>🚚 직배 배송 정보</div>
+                    <div style={{fontSize:10,color:"#d97706",fontWeight:600,marginBottom:8}}>🚚 직배 배송 정보</div>
                     <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
                       <div>
-                        <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>받는사람</div>
-                        <div style={{fontSize:12,color:"#f1f5f9",fontWeight:500}}>{rcp.name||"—"}</div>
+                        <div style={{fontSize:9,color:"#6b7280",marginBottom:2}}>받는사람</div>
+                        <div style={{fontSize:12,color:"#111827",fontWeight:500}}>{rcp.name||"—"}</div>
                       </div>
                       <div>
-                        <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>연락처</div>
-                        <div style={{fontSize:12,color:"#f1f5f9"}}>{rcp.phone||"—"}</div>
+                        <div style={{fontSize:9,color:"#6b7280",marginBottom:2}}>연락처</div>
+                        <div style={{fontSize:12,color:"#111827"}}>{rcp.phone||"—"}</div>
                       </div>
                       <div>
-                        <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>주소</div>
-                        <div style={{fontSize:12,color:"#f1f5f9"}}>{rcp.address||"—"}</div>
+                        <div style={{fontSize:9,color:"#6b7280",marginBottom:2}}>주소</div>
+                        <div style={{fontSize:12,color:"#111827"}}>{rcp.address||"—"}</div>
                       </div>
                     </div>
-                    {s.memo&&<div style={{marginTop:8,fontSize:11,color:"#64748b"}}>메모: {s.memo}</div>}
-                    {s.tracking&&<div style={{marginTop:4,fontSize:11,color:"#64748b"}}>송장번호: {s.tracking}</div>}
+                    {s.memo&&<div style={{marginTop:8,fontSize:11,color:"#6b7280"}}>메모: {s.memo}</div>}
+                    {s.tracking&&<div style={{marginTop:4,fontSize:11,color:"#6b7280"}}>송장번호: {s.tracking}</div>}
                   </div>
                 )}
               </div>
@@ -3749,18 +3793,18 @@ function UnpaidTab({uSales,eSales,onToggle}){
   return <div>
     <div style={{display:"flex",gap:10,marginBottom:12,alignItems:"center"}}>
       <div style={{fontWeight:600}}>미수금 목록</div>
-      <div style={{background:"rgba(239,68,68,0.15)",border:"1px solid #ef4444",borderRadius:8,padding:"4px 12px",color:"#fca5a5",fontSize:12,fontWeight:600}}>총 {won(total)}</div>
+      <div style={{background:"rgba(239,68,68,0.15)",border:"1px solid #ef4444",borderRadius:8,padding:"4px 12px",color:"#b91c1c",fontSize:12,fontWeight:600}}>총 {won(total)}</div>
     </div>
     {rows.length===0?<EmptyState icon="✅" msg="미수금 없음" sub="모든 입금 확인됨"/>:
       <div style={GS.tbl}>
-        <div style={{...GS.tRow,...gc,background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}><span>날짜</span><span>구분</span><span>거래처</span><span>내역</span><span style={{textAlign:"right"}}>금액</span><span>결제</span><span style={{textAlign:"center"}}>처리</span></div>
+        <div style={{...GS.tRow,...gc,background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}><span>날짜</span><span>구분</span><span>거래처</span><span>내역</span><span style={{textAlign:"right"}}>금액</span><span>결제</span><span style={{textAlign:"center"}}>처리</span></div>
         {rows.map(s=><div key={s.id} style={{...GS.tRow,...gc}}>
-          <span style={{fontSize:11,color:"#94a3b8"}}>{s.date}</span>
-          <span style={{background:s._t==="uniform"?"#1d4ed8":"#064e3b",color:"white",padding:"1px 6px",borderRadius:3,fontSize:10}}>{s._t==="uniform"?"유니폼":"용품"}</span>
+          <span style={{fontSize:11,color:"#4b5563"}}>{s.date}</span>
+          <span style={{background:s._t==="uniform"?"#1d4ed8":"#d1fae5",color:"white",padding:"1px 6px",borderRadius:3,fontSize:10}}>{s._t==="uniform"?"유니폼":"용품"}</span>
           <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.customer||"-"}</span>
-          <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-  {s.source==="출고"&&<span style={{background:"rgba(16,185,129,0.15)",border:"1px solid #10b981",color:"#6ee7b7",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>출고</span>}
-  {s.isDelivery&&<span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",color:"#fcd34d",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>}
+          <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+  {s.source==="출고"&&<span style={{background:"rgba(16,185,129,0.15)",border:"1px solid #059669",color:"#047857",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>출고</span>}
+  {s.isDelivery&&<span style={{background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",color:"#92400e",fontSize:9,padding:"1px 5px",borderRadius:3,marginRight:4}}>직배</span>}
   {s.detail||"-"}</span>
           <span style={{textAlign:"right",fontWeight:700,color:"#ef4444"}}>{fmt(s.sales)}</span>
           <span><PayTag method={s.payMethod}/></span>
@@ -3883,15 +3927,15 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
     {/* ══ 단품판매 — 사이즈 + 수량 선택 ══ */}
     {iU && isSingle && selUni && (
       <MFR label="사이즈 & 수량 선택">
-        <div style={{background:"#0b0f1a",borderRadius:10,border:"1px solid #1e293b",padding:"12px 14px"}}>
+        <div style={{background:"#f3f4f6",borderRadius:10,border:"1px solid #e5e7eb",padding:"12px 14px"}}>
           {/* 유니폼 정보 */}
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,paddingBottom:10,borderBottom:"1px solid #1e293b"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,paddingBottom:10,borderBottom:"1px solid #e5e7eb"}}>
             {selUni.imgSrc
-              ?<img src={selUni.imgSrc} style={{width:40,height:40,objectFit:"cover",borderRadius:6,border:"1px solid #1e293b"}} alt=""/>
-              :<div style={{width:40,height:40,borderRadius:6,background:"#1e293b",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>👕</div>
+              ?<img src={selUni.imgSrc} style={{width:40,height:40,objectFit:"cover",borderRadius:6,border:"1px solid #e5e7eb"}} alt=""/>
+              :<div style={{width:40,height:40,borderRadius:6,background:"#ffffff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>👕</div>
             }
             <div style={{flex:1}}>
-              <div style={{fontWeight:600,fontSize:13,color:"#f1f5f9"}}>{selUni.name}</div>
+              <div style={{fontWeight:600,fontSize:13,color:"#111827"}}>{selUni.name}</div>
               {/* 단가 유형 선택 탭 */}
               <div style={{display:"flex",gap:4,marginTop:6,flexWrap:"wrap"}}>
                 {[["agencyPrice","대리점가"],["shopPrice","단체복가"],["netPrice","인터넷최저가"],["friendPrice","도매가"]].map(([key,label])=>{
@@ -3903,9 +3947,9 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
                     if(sp>0&&selSize){ s("sales",sp*selQty); if(cp>0)s("cost",cp*selQty); }
                   }} style={{
                     padding:"3px 8px",borderRadius:6,fontSize:10,cursor:"pointer",
-                    border:`1px solid ${isActive?"#f59e0b":price>0?"#334155":"#1e293b"}`,
-                    background:isActive?"rgba(245,158,11,0.15)":price>0?"#1e293b":"#0b0f1a",
-                    color:isActive?"#fcd34d":price>0?"#94a3b8":"#374151",fontWeight:isActive?700:400,
+                    border:`1px solid ${isActive?"#d97706":price>0?"#d9dde3":"#ffffff"}`,
+                    background:isActive?"rgba(245,158,11,0.15)":price>0?"#ffffff":"#f3f4f6",
+                    color:isActive?"#92400e":price>0?"#4b5563":"#64748b",fontWeight:isActive?700:400,
                   }}>
                     {label}{price>0?` ${won(price)}`:" —"}
                   </button>;
@@ -3918,7 +3962,7 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
 
           {/* 사이즈 선택 버튼 */}
           <div style={{marginBottom:10}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:6,fontWeight:600}}>사이즈 선택</div>
+            <div style={{fontSize:11,color:"#6b7280",marginBottom:6,fontWeight:600}}>사이즈 선택</div>
             <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
               {sortedSizes(selUni.sizes).map(sz=>{
                 const stk=Number(selUni.sizes[sz]||0);
@@ -3926,16 +3970,16 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
                 const isEmpty=stk===0;
                 return <button key={sz} disabled={isEmpty} onClick={()=>handleSingleChange(sz, selQty)}
                   style={{
-                    padding:"6px 12px",borderRadius:7,border:`1px solid ${isSel?"#f59e0b":isEmpty?"#1e293b":"#334155"}`,
-                    background:isSel?"rgba(245,158,11,0.15)":isEmpty?"#0b0f1a":"#1e293b",
-                    color:isSel?"#fcd34d":isEmpty?"#374151":"#94a3b8",
+                    padding:"6px 12px",borderRadius:7,border:`1px solid ${isSel?"#d97706":isEmpty?"#ffffff":"#d9dde3"}`,
+                    background:isSel?"rgba(245,158,11,0.15)":isEmpty?"#f3f4f6":"#ffffff",
+                    color:isSel?"#92400e":isEmpty?"#64748b":"#4b5563",
                     cursor:isEmpty?"default":"pointer",fontWeight:isSel?700:400,
                     fontSize:12,transition:"all 0.15s",position:"relative",
                   }}>
                   {sz}
                   <span style={{
                     display:"block",fontSize:9,marginTop:1,
-                    color:isEmpty?"#ef4444":stk<=3?"#f59e0b":"#10b981"
+                    color:isEmpty?"#ef4444":stk<=3?"#d97706":"#059669"
                   }}>{isEmpty?"품절":`${stk}개`}</span>
                 </button>;
               })}
@@ -3944,41 +3988,41 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
 
           {/* 수량 입력 (사이즈 선택 후) */}
           {selSize&&(
-            <div style={{display:"flex",alignItems:"center",gap:10,paddingTop:10,borderTop:"1px solid #1e293b"}}>
-              <div style={{fontSize:12,color:"#94a3b8"}}>
-                <span style={{color:"#f59e0b",fontWeight:700}}>{selSize}</span> 수량
-                <span style={{fontSize:10,color:"#64748b",marginLeft:4}}>(재고 {Number(selUni.sizes[selSize]||0)}개)</span>
+            <div style={{display:"flex",alignItems:"center",gap:10,paddingTop:10,borderTop:"1px solid #e5e7eb"}}>
+              <div style={{fontSize:12,color:"#4b5563"}}>
+                <span style={{color:"#d97706",fontWeight:700}}>{selSize}</span> 수량
+                <span style={{fontSize:10,color:"#6b7280",marginLeft:4}}>(재고 {Number(selUni.sizes[selSize]||0)}개)</span>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:6,marginLeft:"auto"}}>
                 <button onClick={()=>handleSingleChange(undefined, selQty-1)} disabled={selQty<=1}
-                  style={{width:28,height:28,borderRadius:7,background:selQty<=1?"#0b0f1a":"#1e293b",border:"1px solid #334155",color:selQty<=1?"#374151":"white",cursor:selQty<=1?"default":"pointer",fontSize:16,lineHeight:1,padding:0}}>−</button>
+                  style={{width:28,height:28,borderRadius:7,background:selQty<=1?"#f3f4f6":"#ffffff",border:"1px solid #d9dde3",color:selQty<=1?"#64748b":"#111827",cursor:selQty<=1?"default":"pointer",fontSize:16,lineHeight:1,padding:0}}>−</button>
                 <input type="number" min={1} max={Number(selUni.sizes[selSize]||0)}
                   value={selQty}
                   onChange={e=>handleSingleChange(undefined, e.target.value)}
-                  style={{...GS.inp,width:54,textAlign:"center",fontWeight:700,fontSize:14,color:"#fcd34d",padding:"4px 6px"}}/>
+                  style={{...GS.inp,width:54,textAlign:"center",fontWeight:700,fontSize:14,color:"#92400e",padding:"4px 6px"}}/>
                 <button onClick={()=>handleSingleChange(undefined, selQty+1)} disabled={selQty>=Number(selUni.sizes[selSize]||0)}
-                  style={{width:28,height:28,borderRadius:7,background:selQty>=Number(selUni.sizes[selSize]||0)?"#0b0f1a":"#1e293b",border:"1px solid #334155",color:selQty>=Number(selUni.sizes[selSize]||0)?"#374151":"white",cursor:selQty>=Number(selUni.sizes[selSize]||0)?"default":"pointer",fontSize:16,lineHeight:1,padding:0}}>+</button>
+                  style={{width:28,height:28,borderRadius:7,background:selQty>=Number(selUni.sizes[selSize]||0)?"#f3f4f6":"#ffffff",border:"1px solid #d9dde3",color:selQty>=Number(selUni.sizes[selSize]||0)?"#64748b":"#111827",cursor:selQty>=Number(selUni.sizes[selSize]||0)?"default":"pointer",fontSize:16,lineHeight:1,padding:0}}>+</button>
               </div>
             </div>
           )}
 
           {/* 자동계산 결과 미리보기 */}
           {selSize && Number(selUni[priceType]||0)>0 && (
-            <div style={{marginTop:10,background:"#0f172a",borderRadius:7,padding:"8px 12px",border:"1px solid #1e3a5f"}}>{(()=>{
+            <div style={{marginTop:10,background:"#f3f4f6",borderRadius:7,padding:"8px 12px",border:"1px solid #dbeafe"}}>{(()=>{
               const sp=Number(selUni[priceType]||0); const cp=Number(selUni.costPrice||0);
               const ptLabel={agencyPrice:"대리점가",shopPrice:"단체복가",netPrice:"인터넷최저가",friendPrice:"도매가"}[priceType];
               return <>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                  <span style={{fontSize:11,color:"#64748b"}}>매출액 ({ptLabel} {won(sp)} × {selQty}벌)</span>
-                  <span style={{fontWeight:700,color:"#f59e0b",fontSize:13}}>{won(sp*selQty)}</span>
+                  <span style={{fontSize:11,color:"#6b7280"}}>매출액 ({ptLabel} {won(sp)} × {selQty}벌)</span>
+                  <span style={{fontWeight:700,color:"#d97706",fontSize:13}}>{won(sp*selQty)}</span>
                 </div>
                 {cp>0&&<div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                  <span style={{fontSize:11,color:"#64748b"}}>수입원가 ({won(cp)} × {selQty}벌)</span>
-                  <span style={{fontWeight:700,color:"#94a3b8",fontSize:13}}>{won(cp*selQty)}</span>
+                  <span style={{fontSize:11,color:"#6b7280"}}>수입원가 ({won(cp)} × {selQty}벌)</span>
+                  <span style={{fontWeight:700,color:"#4b5563",fontSize:13}}>{won(cp*selQty)}</span>
                 </div>}
-                {cp>0&&<div style={{display:"flex",justifyContent:"space-between",paddingTop:5,borderTop:"1px solid #1e293b"}}>
-                  <span style={{fontSize:11,color:"#64748b"}}>예상 순이익</span>
-                  <span style={{fontWeight:700,color:"#10b981",fontSize:13}}>{won((sp-cp)*selQty)}</span>
+                {cp>0&&<div style={{display:"flex",justifyContent:"space-between",paddingTop:5,borderTop:"1px solid #e5e7eb"}}>
+                  <span style={{fontSize:11,color:"#6b7280"}}>예상 순이익</span>
+                  <span style={{fontWeight:700,color:"#059669",fontSize:13}}>{won((sp-cp)*selQty)}</span>
                 </div>}
               </>;
             })()}
@@ -3991,22 +4035,22 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
     {/* ══ 단체복/기타 — 사이즈별 멀티 수량 ══ */}
     {iU && !isSingle && selUni && (
       <MFR label="사이즈별 수량 (단체복)">
-        <div style={{background:"#0b0f1a",borderRadius:10,border:"1px solid #1e293b",padding:"10px 12px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10,paddingBottom:8,borderBottom:"1px solid #1e293b"}}>
+        <div style={{background:"#f3f4f6",borderRadius:10,border:"1px solid #e5e7eb",padding:"10px 12px"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10,paddingBottom:8,borderBottom:"1px solid #e5e7eb"}}>
             {selUni.imgSrc
               ?<img src={selUni.imgSrc} style={{width:36,height:36,objectFit:"cover",borderRadius:5}} alt=""/>
-              :<div style={{width:36,height:36,borderRadius:5,background:"#1e293b",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>👕</div>
+              :<div style={{width:36,height:36,borderRadius:5,background:"#ffffff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>👕</div>
             }
             <div style={{flex:1}}>
-              <div style={{fontWeight:600,fontSize:12,color:"#f1f5f9"}}>{selUni.name}</div>
-              <div style={{fontSize:10,color:"#64748b",marginTop:1}}>{selUni.year}년도</div>
+              <div style={{fontWeight:600,fontSize:12,color:"#111827"}}>{selUni.name}</div>
+              <div style={{fontSize:10,color:"#6b7280",marginTop:1}}>{selUni.year}년도</div>
             </div>
-            {bulkTotal>0&&<div style={{background:"rgba(245,158,11,0.15)",border:"1px solid #f59e0b",borderRadius:6,padding:"3px 9px",textAlign:"center"}}>
-              <div style={{fontSize:9,color:"#f59e0b"}}>선택</div>
-              <div style={{fontSize:14,fontWeight:800,color:"#fcd34d"}}>{bulkTotal}벌</div>
+            {bulkTotal>0&&<div style={{background:"rgba(245,158,11,0.15)",border:"1px solid #d97706",borderRadius:6,padding:"3px 9px",textAlign:"center"}}>
+              <div style={{fontSize:9,color:"#d97706"}}>선택</div>
+              <div style={{fontSize:14,fontWeight:800,color:"#92400e"}}>{bulkTotal}벌</div>
             </div>}
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"44px 1fr 44px 90px",gap:5,fontSize:10,color:"#64748b",fontWeight:600,marginBottom:6,paddingLeft:2}}>
+          <div style={{display:"grid",gridTemplateColumns:"44px 1fr 44px 90px",gap:5,fontSize:10,color:"#6b7280",fontWeight:600,marginBottom:6,paddingLeft:2}}>
             <span>사이즈</span><span>재고 현황</span><span style={{textAlign:"center"}}>재고</span><span style={{textAlign:"center"}}>판매수량</span>
           </div>
           {sortedSizes(selUni.sizes).map(sz=>{
@@ -4015,34 +4059,34 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
             const maxStk=Math.max(...Object.values(selUni.sizes).map(v=>Number(v||0)),1);
             const empty=stk===0;
             return <div key={sz} style={{display:"grid",gridTemplateColumns:"44px 1fr 44px 90px",gap:5,alignItems:"center",marginBottom:5,opacity:empty?0.45:1}}>
-              <span style={{fontSize:12,fontWeight:700,color:empty?"#4b5563":sel>0?"#f59e0b":"#94a3b8",textAlign:"center"}}>{sz}</span>
-              <div style={{position:"relative",height:14,background:"#1e293b",borderRadius:3,overflow:"hidden"}}>
+              <span style={{fontSize:12,fontWeight:700,color:empty?"#9ca3af":sel>0?"#d97706":"#4b5563",textAlign:"center"}}>{sz}</span>
+              <div style={{position:"relative",height:14,background:"#ffffff",borderRadius:3,overflow:"hidden"}}>
                 {empty
                   ?<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{fontSize:9,color:"#ef4444",fontWeight:700}}>품절</span></div>
                   :<>
-                    <div style={{position:"absolute",top:0,left:0,height:"100%",width:`${Math.round((stk/maxStk)*100)}%`,background:"#1e3a5f",borderRadius:3}}/>
-                    {sel>0&&<div style={{position:"absolute",top:0,left:0,height:"100%",width:`${Math.round((sel/stk)*100)}%`,background:"#f59e0b",borderRadius:3,transition:"width 0.2s"}}/>}
+                    <div style={{position:"absolute",top:0,left:0,height:"100%",width:`${Math.round((stk/maxStk)*100)}%`,background:"#dbeafe",borderRadius:3}}/>
+                    {sel>0&&<div style={{position:"absolute",top:0,left:0,height:"100%",width:`${Math.round((sel/stk)*100)}%`,background:"#d97706",borderRadius:3,transition:"width 0.2s"}}/>}
                   </>
                 }
               </div>
-              <span style={{fontSize:12,fontWeight:600,textAlign:"center",color:empty?"#ef4444":stk<=3?"#f59e0b":"#10b981"}}>{stk}</span>
+              <span style={{fontSize:12,fontWeight:600,textAlign:"center",color:empty?"#ef4444":stk<=3?"#d97706":"#059669"}}>{stk}</span>
               <div style={{display:"flex",alignItems:"center",gap:2,justifyContent:"center"}}>
                 <button disabled={empty||sel<=0} onClick={()=>setBulkSzQ(sz,sel-1)}
-                  style={{width:20,height:20,borderRadius:4,background:empty||sel<=0?"#0b0f1a":"#1e293b",border:"1px solid #334155",color:empty||sel<=0?"#374151":"white",cursor:empty||sel<=0?"default":"pointer",fontSize:13,padding:0}}>−</button>
+                  style={{width:20,height:20,borderRadius:4,background:empty||sel<=0?"#f3f4f6":"#ffffff",border:"1px solid #d9dde3",color:empty||sel<=0?"#64748b":"#111827",cursor:empty||sel<=0?"default":"pointer",fontSize:13,padding:0}}>−</button>
                 <input type="number" min={0} max={stk} disabled={empty}
                   value={bulkSizeQtys[sz]||""}
                   onChange={e=>setBulkSzQ(sz,e.target.value)}
                   placeholder="0"
-                  style={{...GS.inp,width:32,padding:"2px 3px",fontSize:12,textAlign:"center",color:sel>0?"#fcd34d":"#64748b",fontWeight:sel>0?700:400}}/>
+                  style={{...GS.inp,width:32,padding:"2px 3px",fontSize:12,textAlign:"center",color:sel>0?"#92400e":"#6b7280",fontWeight:sel>0?700:400}}/>
                 <button disabled={empty||sel>=stk} onClick={()=>setBulkSzQ(sz,sel+1)}
-                  style={{width:20,height:20,borderRadius:4,background:empty||sel>=stk?"#0b0f1a":"#1e293b",border:"1px solid #334155",color:empty||sel>=stk?"#374151":"white",cursor:empty||sel>=stk?"default":"pointer",fontSize:13,padding:0}}>+</button>
+                  style={{width:20,height:20,borderRadius:4,background:empty||sel>=stk?"#f3f4f6":"#ffffff",border:"1px solid #d9dde3",color:empty||sel>=stk?"#64748b":"#111827",cursor:empty||sel>=stk?"default":"pointer",fontSize:13,padding:0}}>+</button>
               </div>
             </div>;
           })}
-          <div style={{display:"flex",gap:5,marginTop:6,paddingTop:8,borderTop:"1px solid #1e293b"}}>
-            <SBtn onClick={()=>{const n={};sortedSizes(selUni.sizes).forEach(sz=>{if(Number(selUni.sizes[sz])>0)n[sz]=Number(selUni.sizes[sz]);});setBulkSizeQtys(n);}} color="#374151">전체 선택</SBtn>
-            <SBtn onClick={()=>setBulkSizeQtys({})} color="#7f1d1d">초기화</SBtn>
-            {bulkTotal>0&&<span style={{fontSize:11,color:"#f59e0b",alignSelf:"center",marginLeft:4}}>총 {bulkTotal}벌</span>}
+          <div style={{display:"flex",gap:5,marginTop:6,paddingTop:8,borderTop:"1px solid #e5e7eb"}}>
+            <SBtn onClick={()=>{const n={};sortedSizes(selUni.sizes).forEach(sz=>{if(Number(selUni.sizes[sz])>0)n[sz]=Number(selUni.sizes[sz]);});setBulkSizeQtys(n);}} color="#64748b">전체 선택</SBtn>
+            <SBtn onClick={()=>setBulkSizeQtys({})} color="#fee2e2">초기화</SBtn>
+            {bulkTotal>0&&<span style={{fontSize:11,color:"#d97706",alignSelf:"center",marginLeft:4}}>총 {bulkTotal}벌</span>}
           </div>
         </div>
       </MFR>
@@ -4053,13 +4097,13 @@ function SaleMod({type,initial,onClose,onSave,uniforms=[],agencies=[]}){
       <MFR label="매출액"><input type="number" style={GS.inp} value={f.sales} onChange={e=>s("sales",e.target.value)}/></MFR>
       <MFR label="수입원가"><input type="number" style={GS.inp} value={f.cost} onChange={e=>s("cost",e.target.value)}/></MFR>
     </div>
-    {(f.sales||f.cost)&&<div style={{display:"flex",justifyContent:"space-between",background:"#0b0f1a",borderRadius:6,padding:"7px 12px",marginBottom:10}}><span style={{fontSize:11,color:"#94a3b8"}}>순이익</span><span style={{fontWeight:700,color:profit>=0?"#10b981":"#ef4444"}}>{won(profit)}</span></div>}
+    {(f.sales||f.cost)&&<div style={{display:"flex",justifyContent:"space-between",background:"#f3f4f6",borderRadius:6,padding:"7px 12px",marginBottom:10}}><span style={{fontSize:11,color:"#4b5563"}}>순이익</span><span style={{fontWeight:700,color:profit>=0?"#059669":"#ef4444"}}>{won(profit)}</span></div>}
     <div style={GS.fGrid}>
       <MFR label="결제수단"><select style={GS.inp} value={f.payMethod} onChange={e=>s("payMethod",e.target.value)}>{PAY_METHODS.map(m=><option key={m}>{m}</option>)}</select></MFR>
       <MFR label="입금여부"><div style={GS.chips}><Chip active={f.paid} onClick={()=>s("paid",true)} green>✓ 입금완료</Chip><Chip active={!f.paid} onClick={()=>s("paid",false)} red>미수금</Chip></div></MFR>
     </div>
     <MFR label="송장번호"><input style={GS.inp} value={f.tracking} onChange={e=>s("tracking",e.target.value)} placeholder="택배 송장번호"/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={handleSave} color={iU?"#f59e0b":"#10b981"} full>{initial?"수정":"등록"}</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={handleSave} color={iU?"#d97706":"#059669"} full>{initial?"수정":"등록"}</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 /* ═══════════════════════════════════════════════════════
@@ -4100,15 +4144,15 @@ function OrdersPage({db}){
     <div>
       <div style={{display:"flex",gap:8,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
         <input style={{...GS.sInp,width:200}} placeholder="거래처·유니폼 검색..." value={search} onChange={e=>setSearch(e.target.value)}/>
-        <div style={{display:"flex",background:"#1e293b",borderRadius:8,overflow:"hidden",border:"1px solid #334155"}}>
-          <div style={{padding:"6px 12px",fontSize:12,color:tab==="list"?"#f1f5f9":"#64748b",cursor:"pointer",background:tab==="list"?"#334155":""}} onClick={()=>setTab("list")}>📃 목록</div>
-          <div style={{padding:"6px 12px",fontSize:12,color:tab==="kanban"?"#f1f5f9":"#64748b",cursor:"pointer",background:tab==="kanban"?"#334155":""}} onClick={()=>setTab("kanban")}>🗂 칸반</div>
+        <div style={{display:"flex",background:"#ffffff",borderRadius:8,overflow:"hidden",border:"1px solid #d9dde3"}}>
+          <div style={{padding:"6px 12px",fontSize:12,color:tab==="list"?"#111827":"#6b7280",cursor:"pointer",background:tab==="list"?"#d9dde3":""}} onClick={()=>setTab("list")}>📃 목록</div>
+          <div style={{padding:"6px 12px",fontSize:12,color:tab==="kanban"?"#111827":"#6b7280",cursor:"pointer",background:tab==="kanban"?"#d9dde3":""}} onClick={()=>setTab("kanban")}>🗂 칸반</div>
         </div>
-        <SBtn onClick={()=>setAdd(true)} color="#f59e0b" style={{marginLeft:"auto"}}>+ 주문 등록</SBtn>
+        <SBtn onClick={()=>setAdd(true)} color="#d97706" style={{marginLeft:"auto"}}>+ 주문 등록</SBtn>
       </div>
       <div style={{display:"flex",gap:5,marginBottom:14,flexWrap:"wrap"}}>
-        <div style={{...GS.sSel,padding:"5px 10px",borderRadius:20,cursor:"pointer",background:sf==="all"?"#1d4ed8":"#1e293b",border:sf==="all"?"1px solid #3b82f6":"1px solid #334155",color:sf==="all"?"white":"#94a3b8",fontSize:12,outline:"none"}} onClick={()=>setSF("all")}>전체 {orders.length}</div>
-        {STATUS_FLOW.map(s=><div key={s.key} style={{padding:"5px 10px",borderRadius:20,cursor:"pointer",background:sf===s.key?s.bg:"#1e293b",border:sf===s.key?`1px solid ${s.color}`:"1px solid #334155",color:sf===s.key?s.color:"#94a3b8",fontSize:12}} onClick={()=>setSF(s.key)}>{s.label} {orders.filter(o=>o.status===s.key).length}</div>)}
+        <div style={{...GS.sSel,padding:"5px 10px",borderRadius:20,cursor:"pointer",background:sf==="all"?"#1d4ed8":"#ffffff",border:sf==="all"?"1px solid #3b82f6":"1px solid #d9dde3",color:sf==="all"?"white":"#4b5563",fontSize:12,outline:"none"}} onClick={()=>setSF("all")}>전체 {orders.length}</div>
+        {STATUS_FLOW.map(s=><div key={s.key} style={{padding:"5px 10px",borderRadius:20,cursor:"pointer",background:sf===s.key?s.bg:"#ffffff",border:sf===s.key?`1px solid ${s.color}`:"1px solid #d9dde3",color:sf===s.key?s.color:"#4b5563",fontSize:12}} onClick={()=>setSF(s.key)}>{s.label} {orders.filter(o=>o.status===s.key).length}</div>)}
       </div>
       {tab==="list"&&(fil.length===0?<EmptyState icon="📋" msg="주문 없음"/>:
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:14}}>
@@ -4126,23 +4170,23 @@ function OrderCard({order,onDetail,onPrint,onStatus,onDelete}){
   const st=STATUS_FLOW.find(s=>s.key===order.status)||STATUS_FLOW[0];
   const tot=[...(order.topRoster||[]),...(order.botRoster||[])].reduce((a,r)=>a+Number(r.qty||1),0);
   const dl=order.dueDate?Math.ceil((new Date(order.dueDate)-new Date())/86400000):null;
-  return <div style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:14}}>
+  return <div style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:14}}>
     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
       <span style={{background:st.bg,color:st.color,border:`1px solid ${st.color}`,padding:"2px 8px",borderRadius:4,fontSize:10,fontWeight:600}}>{st.label}</span>
       <span style={{fontWeight:600,fontSize:13,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{order.customer||"-"}</span>
-      {dl!=null&&<span style={{fontSize:11,fontWeight:700,color:dl<0?"#ef4444":dl<=3?"#f59e0b":"#64748b"}}>{dl<0?`D+${Math.abs(dl)}`:dl===0?"D-Day":`D-${dl}`}</span>}
+      {dl!=null&&<span style={{fontSize:11,fontWeight:700,color:dl<0?"#ef4444":dl<=3?"#d97706":"#6b7280"}}>{dl<0?`D+${Math.abs(dl)}`:dl===0?"D-Day":`D-${dl}`}</span>}
     </div>
-    <div style={{fontSize:12,color:"#94a3b8",marginBottom:8}}>{order.uniformName||"-"}</div>
+    <div style={{fontSize:12,color:"#4b5563",marginBottom:8}}>{order.uniformName||"-"}</div>
     <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
-      {[["👕",`${tot}벌`],order.dueDate&&["📅",order.dueDate],order.amount&&["💰",won(order.amount)]].filter(Boolean).map((m,i)=><span key={i} style={{background:"#1e293b",borderRadius:5,padding:"2px 7px",fontSize:11,color:"#94a3b8"}}>{m[0]} {m[1]}</span>)}
+      {[["👕",`${tot}벌`],order.dueDate&&["📅",order.dueDate],order.amount&&["💰",won(order.amount)]].filter(Boolean).map((m,i)=><span key={i} style={{background:"#ffffff",borderRadius:5,padding:"2px 7px",fontSize:11,color:"#4b5563"}}>{m[0]} {m[1]}</span>)}
     </div>
     <div style={{display:"flex",alignItems:"center",marginBottom:4}}>
-      {STATUS_FLOW.map((s,i)=><><div key={s.key} style={{width:10,height:10,borderRadius:"50%",background:order.status===s.key?s.color:STATUS_FLOW.findIndex(x=>x.key===order.status)>i?s.color+"44":"#1e293b",border:`1.5px solid ${order.status===s.key?s.color:"#334155"}`,cursor:"pointer",flexShrink:0}} onClick={()=>onStatus(s.key)} title={s.label}/>{i<STATUS_FLOW.length-1&&<div key={`l${i}`} style={{flex:1,height:1.5,background:"#1e293b"}}/>}</>)}
+      {STATUS_FLOW.map((s,i)=><><div key={s.key} style={{width:10,height:10,borderRadius:"50%",background:order.status===s.key?s.color:STATUS_FLOW.findIndex(x=>x.key===order.status)>i?s.color+"44":"#ffffff",border:`1.5px solid ${order.status===s.key?s.color:"#d9dde3"}`,cursor:"pointer",flexShrink:0}} onClick={()=>onStatus(s.key)} title={s.label}/>{i<STATUS_FLOW.length-1&&<div key={`l${i}`} style={{flex:1,height:1.5,background:"#ffffff"}}/>}</>)}
     </div>
     <div style={{display:"flex",gap:5,marginTop:8,flexWrap:"wrap"}}>
-      <SBtn onClick={onDetail} color="#1e3a5f">📋 명단</SBtn>
-      <SBtn onClick={onPrint} color="#374151">🖨 출력</SBtn>
-      <SBtn onClick={onDelete} color="#7f1d1d">🗑</SBtn>
+      <SBtn onClick={onDetail} color="#dbeafe">📋 명단</SBtn>
+      <SBtn onClick={onPrint} color="#64748b">🖨 출력</SBtn>
+      <SBtn onClick={onDelete} color="#fee2e2">🗑</SBtn>
     </div>
   </div>;
 }
@@ -4150,19 +4194,19 @@ function KanbanView({orders,onDetail,onStatus,onPrint}){
   return <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:10,minWidth:900,overflowX:"auto"}}>
     {STATUS_FLOW.map(st=>{
       const cols=orders.filter(o=>o.status===st.key);
-      return <div key={st.key} style={{background:"#111827",borderRadius:10,border:"1px solid #1e293b",overflow:"hidden"}}>
+      return <div key={st.key} style={{background:"#ffffff",borderRadius:10,border:"1px solid #e5e7eb",overflow:"hidden"}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"9px 10px",borderBottom:`2px solid ${st.color}`}}>
           <span style={{color:st.color,fontWeight:600,fontSize:12}}>{st.label}</span>
           <span style={{background:st.bg,color:st.color,borderRadius:10,padding:"1px 7px",fontSize:11,fontWeight:600}}>{cols.length}</span>
         </div>
         <div style={{padding:"8px 8px",display:"flex",flexDirection:"column",gap:6,minHeight:200}}>
-          {cols.map(o=><div key={o.id} style={{background:"#1e293b",borderRadius:7,padding:8,border:"1px solid #334155"}}>
+          {cols.map(o=><div key={o.id} style={{background:"#ffffff",borderRadius:7,padding:8,border:"1px solid #d9dde3"}}>
             <div style={{fontWeight:600,fontSize:12,marginBottom:3}}>{o.customer||"-"}</div>
-            <div style={{fontSize:11,color:"#94a3b8",marginBottom:5}}>{o.uniformName||"-"}</div>
+            <div style={{fontSize:11,color:"#4b5563",marginBottom:5}}>{o.uniformName||"-"}</div>
             <div style={{display:"flex",gap:3,flexWrap:"wrap"}}>
-              <SBtn onClick={()=>onDetail(o.id)} color="#1e3a5f">명단</SBtn>
-              <SBtn onClick={()=>onPrint(o.id)} color="#374151">출력</SBtn>
-              <select style={{background:"#0b0f1a",border:"1px solid #334155",borderRadius:4,padding:"3px 4px",color:"#f1f5f9",fontSize:10,cursor:"pointer"}} value={o.status} onChange={e=>onStatus(o.id,e.target.value)}>
+              <SBtn onClick={()=>onDetail(o.id)} color="#dbeafe">명단</SBtn>
+              <SBtn onClick={()=>onPrint(o.id)} color="#64748b">출력</SBtn>
+              <select style={{background:"#f3f4f6",border:"1px solid #d9dde3",borderRadius:4,padding:"3px 4px",color:"#111827",fontSize:10,cursor:"pointer"}} value={o.status} onChange={e=>onStatus(o.id,e.target.value)}>
                 {STATUS_FLOW.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
             </div>
@@ -4237,14 +4281,14 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
   };
 
   const tabSt=act=>({padding:"6px 12px",borderRadius:7,fontSize:12,fontWeight:600,cursor:"pointer",border:"none",
-    background:act?"#1d4ed8":"#1e293b",color:act?"#fff":"#94a3b8"});
+    background:act?"#1d4ed8":"#ffffff",color:act?"#fff":"#4b5563"});
   const selSt={...GS.inp,fontSize:13,padding:"8px 10px"};
 
   return <Modal title="📦 주문 등록" onClose={onClose} wide>
 
     {/* ── 거래처 ── */}
     <div style={{marginBottom:14}}>
-      <div style={{fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:8}}>거래처</div>
+      <div style={{fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:8}}>거래처</div>
       <div style={{display:"flex",gap:6,marginBottom:10}}>
         <button style={tabSt(agMode==="existing")} onClick={()=>setAgMode("existing")}>기존 거래처</button>
         <button style={tabSt(agMode==="new")} onClick={()=>setAgMode("new")}>+ 신규 등록</button>
@@ -4261,8 +4305,8 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
         </div>
       )}
       {agMode==="new"&&(
-        <div style={{background:"#0d1117",borderRadius:8,padding:"12px",border:"1px solid #1e293b"}}>
-          <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>📋 신규 거래처 — 저장 시 거래처 관리에 자동 등록</div>
+        <div style={{background:"#ffffff",borderRadius:8,padding:"12px",border:"1px solid #e5e7eb"}}>
+          <div style={{fontSize:11,color:"#6b7280",marginBottom:8}}>📋 신규 거래처 — 저장 시 거래처 관리에 자동 등록</div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
             <MFR label="거래처명 *"><input style={GS.inp} value={newAg.name} onChange={e=>setNewAg(p=>({...p,name:e.target.value}))} placeholder="동호회명"/></MFR>
             <MFR label="유형">
@@ -4280,14 +4324,14 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
     {/* ── 유니폼 항목 (다중) ── */}
     <div style={{marginBottom:14}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-        <span style={{fontSize:12,color:"#94a3b8",fontWeight:500}}>유니폼 항목</span>
-        <SBtn onClick={addUItem} color="#065f46">+ 항목 추가</SBtn>
+        <span style={{fontSize:12,color:"#4b5563",fontWeight:500}}>유니폼 항목</span>
+        <SBtn onClick={addUItem} color="#a7f3d0">+ 항목 추가</SBtn>
       </div>
       {uItems.map(it=>(
-        <div key={it.lid} style={{background:"#1e293b",borderRadius:8,border:"1px solid #334155",padding:"10px 12px",marginBottom:8}}>
+        <div key={it.lid} style={{background:"#ffffff",borderRadius:8,border:"1px solid #d9dde3",padding:"10px 12px",marginBottom:8}}>
           <div style={{display:"flex",gap:8,alignItems:"flex-start",flexWrap:"wrap"}}>
             <div style={{flex:2,minWidth:140}}>
-              <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>유니폼</div>
+              <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>유니폼</div>
               <select style={selSt} value={it.uniformId} onChange={e=>updateUItem(it.lid,"uniformId",e.target.value)}>
                 <option value="">직접 입력</option>
                 {uniforms.map(u=><option key={u.id} value={u.id}>{u.name}{u.year?` (${u.year})`:""}</option>)}
@@ -4295,33 +4339,33 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
               {!it.uniformId&&(<input style={{...selSt,marginTop:4}} value={it.uniformName} onChange={e=>updateUItem(it.lid,"uniformName",e.target.value)} placeholder="유니폼명 직접 입력"/>)}
             </div>
             <div style={{flex:1,minWidth:80}}>
-              <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>색상</div>
+              <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>색상</div>
               <input style={selSt} value={it.color} onChange={e=>updateUItem(it.lid,"color",e.target.value)} placeholder="예) 레드"/>
             </div>
             <div style={{minWidth:80}}>
-              <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>수량</div>
+              <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>수량</div>
               <div style={{display:"flex",alignItems:"center",gap:4}}>
-                <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
+                <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
                 <input type="number" style={{...selSt,width:56,textAlign:"center"}} value={it.qty} min={1} onChange={e=>updateUItem(it.lid,"qty",Number(e.target.value)||"")}/>
-                <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Number(it.qty||0)+1)}>+</button>
+                <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Number(it.qty||0)+1)}>+</button>
               </div>
             </div>
             {it.shopPrice>0&&(
               <div style={{minWidth:80}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>단체복가</div>
-                <div style={{fontSize:12,color:"#f59e0b",fontWeight:600,paddingTop:8}}>{Number(it.shopPrice).toLocaleString()}원</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>단체복가</div>
+                <div style={{fontSize:12,color:"#d97706",fontWeight:600,paddingTop:8}}>{Number(it.shopPrice).toLocaleString()}원</div>
               </div>
             )}
-            {uItems.length>1&&(<button onClick={()=>removeUItem(it.lid)} style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end"}}>✕</button>)}
+            {uItems.length>1&&(<button onClick={()=>removeUItem(it.lid)} style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end"}}>✕</button>)}
           </div>
         </div>
       ))}
       {showAmount&&totalQty>0&&(
-        <div style={{background:"rgba(245,158,11,0.08)",border:"1px solid #f59e0b",borderRadius:8,padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-          <span style={{fontSize:12,color:"#94a3b8"}}>단체복가 기준 매출 합산</span>
+        <div style={{background:"rgba(245,158,11,0.08)",border:"1px solid #d97706",borderRadius:8,padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <span style={{fontSize:12,color:"#4b5563"}}>단체복가 기준 매출 합산</span>
           <div style={{textAlign:"right"}}>
-            <div style={{fontSize:14,fontWeight:700,color:"#fcd34d"}}>{totalAmount.toLocaleString()}원</div>
-            <div style={{fontSize:10,color:"#64748b"}}>총 {totalQty}벌</div>
+            <div style={{fontSize:14,fontWeight:700,color:"#92400e"}}>{totalAmount.toLocaleString()}원</div>
+            <div style={{fontSize:10,color:"#6b7280"}}>총 {totalQty}벌</div>
           </div>
         </div>
       )}
@@ -4329,23 +4373,23 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
 
     {/* ── 등판 시안 연결 ── */}
     <div style={{marginBottom:14}}>
-      <div style={{fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:8}}>
+      <div style={{fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:8}}>
         등판 시안 연결
-        <span style={{fontSize:10,color:"#475569",marginLeft:6}}>(등판 시안 제작 탭에서 저장된 시안 선택)</span>
+        <span style={{fontSize:10,color:"#9ca3af",marginLeft:6}}>(등판 시안 제작 탭에서 저장된 시안 선택)</span>
       </div>
       {saves.length===0
-        ?<div style={{fontSize:11,color:"#475569",padding:"8px 12px",background:"#1e293b",borderRadius:6}}>저장된 시안 없음 — 등판 시안 제작 탭에서 먼저 저장해주세요</div>
+        ?<div style={{fontSize:11,color:"#9ca3af",padding:"8px 12px",background:"#ffffff",borderRadius:6}}>저장된 시안 없음 — 등판 시안 제작 탭에서 먼저 저장해주세요</div>
         :(
           <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
             {saves.map(sv=>{
               const sel=selDesigns.some(d=>d.key===sv.key);
               return(
                 <div key={sv.key} onClick={()=>toggleDesign(sv)}
-                  style={{padding:"6px 10px",borderRadius:7,cursor:"pointer",border:`1px solid ${sel?"#8b5cf6":"#334155"}`,
-                    background:sel?"rgba(139,92,246,0.15)":"#1e293b",fontSize:11,
-                    color:sel?"#c4b5fd":"#94a3b8",userSelect:"none"}}>
+                  style={{padding:"6px 10px",borderRadius:7,cursor:"pointer",border:`1px solid ${sel?"#8b5cf6":"#d9dde3"}`,
+                    background:sel?"rgba(139,92,246,0.15)":"#ffffff",fontSize:11,
+                    color:sel?"#6d28d9":"#4b5563",userSelect:"none"}}>
                   {sel?"☑":"☐"} {sv.custName}
-                  {sv.savedAt&&<span style={{fontSize:9,color:"#475569",marginLeft:4}}>{sv.savedAt}</span>}
+                  {sv.savedAt&&<span style={{fontSize:9,color:"#9ca3af",marginLeft:4}}>{sv.savedAt}</span>}
                 </div>
               );
             })}
@@ -4353,7 +4397,7 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
         )
       }
       {selDesigns.length>0&&(
-        <div style={{marginTop:6,fontSize:11,color:"#c4b5fd"}}>✓ 선택된 시안: {selDesigns.map(d=>d.custName).join(", ")}</div>
+        <div style={{marginTop:6,fontSize:11,color:"#6d28d9"}}>✓ 선택된 시안: {selDesigns.map(d=>d.custName).join(", ")}</div>
       )}
     </div>
 
@@ -4362,8 +4406,8 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
       <div style={GS.chips}>
         {STATUS_FLOW.map(st=>(
           <div key={st.key} style={{padding:"4px 9px",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:500,userSelect:"none",
-            background:status===st.key?st.bg:"#1e293b",border:`1px solid ${status===st.key?st.color:"#334155"}`,
-            color:status===st.key?st.color:"#94a3b8"
+            background:status===st.key?st.bg:"#ffffff",border:`1px solid ${status===st.key?st.color:"#d9dde3"}`,
+            color:status===st.key?st.color:"#4b5563"
           }} onClick={()=>setStatus(st.key)}>{st.label}</div>
         ))}
       </div>
@@ -4377,11 +4421,11 @@ function OrderModal({uniforms=[],agencies=[],onClose,onSave}){
 
     <MFR label="메모"><textarea style={{...GS.inp,height:50,resize:"vertical"}} value={memo} onChange={e=>setMemo(e.target.value)} placeholder="색상 옵션, 특이사항 등"/></MFR>
 
-    {err&&<div style={{color:"#f87171",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
+    {err&&<div style={{color:"#dc2626",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
 
     <div style={GS.mBtns}>
-      <SBtn onClick={handleSave} color="#f59e0b" full>등록</SBtn>
-      <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+      <SBtn onClick={handleSave} color="#d97706" full>등록</SBtn>
+      <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
     </div>
   </Modal>;
 }
@@ -4395,35 +4439,35 @@ function DetailModal({order,onClose,onUpdate,onPrint}){
   const updR=(id,k,v)=>setR(p=>p.map(r=>r.id===id?{...r,[k]:v}:r));
   const delR=id=>setR(p=>p.filter(r=>r.id!==id));
   return <Modal title="📋 명단 관리" onClose={onClose} wide>
-    <div style={{fontSize:12,color:"#64748b",marginBottom:12}}>{order.customer} · {order.uniformName}</div>
-    <div style={{display:"flex",borderBottom:"1px solid #1e293b",marginBottom:12}}>
+    <div style={{fontSize:12,color:"#6b7280",marginBottom:12}}>{order.customer} · {order.uniformName}</div>
+    <div style={{display:"flex",borderBottom:"1px solid #e5e7eb",marginBottom:12}}>
       {[["top",`상의 (${topR.reduce((a,r)=>a+Number(r.qty||1),0)}벌)`],["bot",`하의 (${botR.reduce((a,r)=>a+Number(r.qty||1),0)}벌)`]].map(([k,l])=>(
-        <div key={k} style={{padding:"8px 16px",fontSize:12,fontWeight:500,color:aR===k?"#f59e0b":"#64748b",cursor:"pointer",borderBottom:aR===k?"2px solid #f59e0b":"2px solid transparent"}} onClick={()=>setAR(k)}>{l}</div>
+        <div key={k} style={{padding:"8px 16px",fontSize:12,fontWeight:500,color:aR===k?"#d97706":"#6b7280",cursor:"pointer",borderBottom:aR===k?"2px solid #d97706":"2px solid transparent"}} onClick={()=>setAR(k)}>{l}</div>
       ))}
-      <div style={{marginLeft:"auto",alignSelf:"center"}}><SBtn onClick={onPrint} color="#374151">🖨 출력</SBtn></div>
+      <div style={{marginLeft:"auto",alignSelf:"center"}}><SBtn onClick={onPrint} color="#64748b">🖨 출력</SBtn></div>
     </div>
-    <div style={{border:"1px solid #1e293b",borderRadius:8,overflow:"hidden",marginBottom:8}}>
-      <div style={{display:"grid",gridTemplateColumns:"32px 1fr 1.8fr 1fr 1fr 60px 26px",gap:4,padding:"5px 8px",background:"#0b0f1a",fontSize:10,fontWeight:600,color:"#64748b"}}>
+    <div style={{border:"1px solid #e5e7eb",borderRadius:8,overflow:"hidden",marginBottom:8}}>
+      <div style={{display:"grid",gridTemplateColumns:"32px 1fr 1.8fr 1fr 1fr 60px 26px",gap:4,padding:"5px 8px",background:"#f3f4f6",fontSize:10,fontWeight:600,color:"#6b7280"}}>
         <span style={{textAlign:"center"}}>번</span><span>성명</span><span>등이름</span><span>등번호</span><span>사이즈</span><span style={{textAlign:"center"}}>수량</span><span></span>
       </div>
       {R.map((r,i)=>(
-        <div key={r.id} style={{display:"grid",gridTemplateColumns:"32px 1fr 1.8fr 1fr 1fr 60px 26px",gap:4,padding:"4px 8px",borderTop:"1px solid #1e293b",alignItems:"center"}}>
-          <span style={{textAlign:"center",fontSize:11,color:"#64748b"}}>{i+1}</span>
+        <div key={r.id} style={{display:"grid",gridTemplateColumns:"32px 1fr 1.8fr 1fr 1fr 60px 26px",gap:4,padding:"4px 8px",borderTop:"1px solid #e5e7eb",alignItems:"center"}}>
+          <span style={{textAlign:"center",fontSize:11,color:"#6b7280"}}>{i+1}</span>
           <input style={{...GS.inp,padding:"4px 6px",fontSize:12}} placeholder="홍길동" value={r.name} onChange={e=>updR(r.id,"name",e.target.value)}/>
           <input style={{...GS.inp,padding:"4px 6px",fontSize:12}} placeholder="HONG.G.D" value={r.backName} onChange={e=>updR(r.id,"backName",e.target.value)}/>
           <input style={{...GS.inp,padding:"4px 6px",fontSize:12}} placeholder="10" value={r.backNum} onChange={e=>updR(r.id,"backNum",e.target.value)}/>
           <select style={{...GS.inp,padding:"4px 6px",fontSize:12,cursor:"pointer"}} value={r.size} onChange={e=>updR(r.id,"size",e.target.value)}>{SIZES.map(sz=><option key={sz}>{sz}</option>)}</select>
           <input type="number" min={1} style={{...GS.inp,padding:"4px 6px",fontSize:12,textAlign:"center"}} value={r.qty} onChange={e=>updR(r.id,"qty",e.target.value)}/>
-          <button onClick={()=>delR(r.id)} style={{background:"#7f1d1d",border:"none",borderRadius:3,color:"white",cursor:"pointer",fontSize:10,padding:"2px 4px"}}>✕</button>
+          <button onClick={()=>delR(r.id)} style={{background:"#fee2e2",border:"none",borderRadius:3,color:"#111827",cursor:"pointer",fontSize:10,padding:"2px 4px"}}>✕</button>
         </div>
       ))}
     </div>
     <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
-      <SBtn onClick={addRow} color="#1e3a5f">+ 행 추가</SBtn>
-      <span style={{fontSize:11,color:"#64748b"}}>{R.length}명 / {R.reduce((a,r)=>a+Number(r.qty||1),0)}벌</span>
+      <SBtn onClick={addRow} color="#dbeafe">+ 행 추가</SBtn>
+      <span style={{fontSize:11,color:"#6b7280"}}>{R.length}명 / {R.reduce((a,r)=>a+Number(r.qty||1),0)}벌</span>
     </div>
     <MFR label="비고"><textarea style={{...GS.inp,height:50,resize:"vertical"}} value={note} onChange={e=>setNote(e.target.value)} placeholder="등판 내용 보내드리겠습니다. 확인 후 작업 부탁드립니다."/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>{onUpdate({topRoster:topR,botRoster:botR,rosterNote:note});onClose();}} color="#f59e0b" full>💾 저장</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>{onUpdate({topRoster:topR,botRoster:botR,rosterNote:note});onClose();}} color="#d97706" full>💾 저장</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 function PrintModal({order,onClose}){
@@ -4438,7 +4482,7 @@ function PrintModal({order,onClose}){
   const dp=order.dueDate?order.dueDate.split("-"):[];
   const dsp=dp.length===3?`${parseInt(dp[1])}월 ${parseInt(dp[2])}일`:order.dueDate;
   return <Modal title="🖨 주문서 미리보기" onClose={onClose} wide>
-    <div style={{textAlign:"right",marginBottom:10}}><SBtn onClick={hp} color="#f59e0b">🖨 인쇄 / PDF 저장</SBtn></div>
+    <div style={{textAlign:"right",marginBottom:10}}><SBtn onClick={hp} color="#d97706">🖨 인쇄 / PDF 저장</SBtn></div>
     <div style={{overflowX:"auto",background:"#e5e7eb",padding:16,borderRadius:8}}>
       <div ref={ref} style={{background:"white",color:"black",padding:"14px 18px",fontFamily:"'Malgun Gothic','Apple SD Gothic Neo',sans-serif",minWidth:860}}>
         <table style={{width:"100%",borderCollapse:"collapse",border:"2px solid #000",marginBottom:0}}>
@@ -4497,10 +4541,10 @@ function PrintModal({order,onClose}){
           <tfoot>
             <tr>
               <td colSpan={5} style={{border:"1px solid #999",padding:"4px",background:"#f0f0f0",textAlign:"right",fontSize:10}}>상의 합계</td>
-              <td style={{border:"1px solid #999",padding:"4px",background:"#fef9c3",textAlign:"center",fontWeight:700}}>{top.reduce((a,r)=>a+Number(r.qty||1),0)}</td>
+              <td style={{border:"1px solid #999",padding:"4px",background:"#854d0e",textAlign:"center",fontWeight:700}}>{top.reduce((a,r)=>a+Number(r.qty||1),0)}</td>
               <td style={{width:8,background:"white",border:"none"}}></td>
               <td colSpan={3} style={{border:"1px solid #999",padding:"4px",background:"#f0f0f0",textAlign:"right",fontSize:10}}>하의 합계</td>
-              <td style={{border:"1px solid #999",padding:"4px",background:"#fef9c3",textAlign:"center",fontWeight:700}}>{bot.reduce((a,r)=>a+Number(r.qty||1),0)}</td>
+              <td style={{border:"1px solid #999",padding:"4px",background:"#854d0e",textAlign:"center",fontWeight:700}}>{bot.reduce((a,r)=>a+Number(r.qty||1),0)}</td>
               <td style={{border:"none"}}></td>
             </tr>
           </tfoot>
@@ -4635,15 +4679,15 @@ function CRMPage({db}){
 
   return <div>
     {/* 구글시트 연동 가이드 */}
-    <div style={{background:"#0d1117",border:"1px solid #1e3a5f",borderRadius:12,padding:"12px 16px",marginBottom:12}}>
+    <div style={{background:"#ffffff",border:"1px solid #dbeafe",borderRadius:12,padding:"12px 16px",marginBottom:12}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
         <span style={{fontSize:16}}>📊</span>
-        <span style={{fontWeight:600,fontSize:13,color:"#93c5fd"}}>구글시트 연동 가이드</span>
+        <span style={{fontWeight:600,fontSize:13,color:"#1d4ed8"}}>구글시트 연동 가이드</span>
       </div>
-      <div style={{fontSize:12,color:"#64748b",lineHeight:1.8,marginBottom:10}}>
-        1. <b style={{color:"#f1f5f9"}}>템플릿 다운로드</b> → 구글 드라이브 업로드 → 거래처 입력<br/>
-        2. <b style={{color:"#f1f5f9"}}>파일 → 다운로드 → CSV</b> 저장<br/>
-        3. 아래 <b style={{color:"#f1f5f9"}}>드래그&드롭 영역</b>에 파일을 올리면 자동 등록!
+      <div style={{fontSize:12,color:"#6b7280",lineHeight:1.8,marginBottom:10}}>
+        1. <b style={{color:"#111827"}}>템플릿 다운로드</b> → 구글 드라이브 업로드 → 거래처 입력<br/>
+        2. <b style={{color:"#111827"}}>파일 → 다운로드 → CSV</b> 저장<br/>
+        3. 아래 <b style={{color:"#111827"}}>드래그&드롭 영역</b>에 파일을 올리면 자동 등록!
       </div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         <SBtn onClick={downloadTemplate} color="#1d4ed8">📥 거래처 템플릿</SBtn>
@@ -4656,14 +4700,14 @@ function CRMPage({db}){
       onDrop={handleDrop}
       onDragOver={e=>{e.preventDefault();setDragOver(true);}}
       onDragLeave={()=>setDragOver(false)}
-      style={{border:`2px dashed ${dragOver?"#3b82f6":"#334155"}`,borderRadius:12,padding:"16px",textAlign:"center",marginBottom:14,cursor:"pointer",transition:"all 0.2s",background:dragOver?"rgba(59,130,246,0.08)":"transparent"}}
+      style={{border:`2px dashed ${dragOver?"#3b82f6":"#d9dde3"}`,borderRadius:12,padding:"16px",textAlign:"center",marginBottom:14,cursor:"pointer",transition:"all 0.2s",background:dragOver?"rgba(59,130,246,0.08)":"transparent"}}
       onClick={()=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv"; inp.onchange=e=>handleCSVFile(e.target.files[0]); inp.click(); }}
     >
       <div style={{fontSize:24,marginBottom:4}}>{dragOver?"⬇️":"📂"}</div>
-      <div style={{fontSize:13,fontWeight:600,color:dragOver?"#93c5fd":"#64748b"}}>
+      <div style={{fontSize:13,fontWeight:600,color:dragOver?"#1d4ed8":"#6b7280"}}>
         {dragOver?"파일을 놓으세요!":"CSV 파일을 드래그하거나 클릭해서 선택"}
       </div>
-      <div style={{fontSize:11,color:"#475569",marginTop:3}}>구글시트에서 내보낸 .csv 파일 지원</div>
+      <div style={{fontSize:11,color:"#9ca3af",marginTop:3}}>구글시트에서 내보낸 .csv 파일 지원</div>
     </div>
 
     <div style={GS.toolbar}>
@@ -4672,28 +4716,28 @@ function CRMPage({db}){
       <select style={GS.sSel} value={rf} onChange={e=>setRF(e.target.value)}><option value="전체">전체 지역</option>{REGIONS.map(r=><option key={r}>{r}</option>)}</select>
       <div style={{marginLeft:"auto",display:"flex",gap:6}}>
         {selIds.length>0&&<SBtn onClick={()=>setBulk(true)} color="#6366f1">📨 단체문자({selIds.length}명)</SBtn>}
-        <SBtn onClick={()=>setSel(selIds.length===fil.length?[]:fil.map(c=>c.id))} color="#374151">{selIds.length===fil.length?"전체해제":"전체선택"}</SBtn>
+        <SBtn onClick={()=>setSel(selIds.length===fil.length?[]:fil.map(c=>c.id))} color="#64748b">{selIds.length===fil.length?"전체해제":"전체선택"}</SBtn>
         <SBtn onClick={()=>setAdd(true)} color="#3b82f6">+ 거래처 등록</SBtn>
       </div>
     </div>
     {fil.length===0?<EmptyState icon="👥" msg="등록된 거래처 없음"/>:
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(270px,1fr))",gap:12}}>
-        {fil.map(c=><div key={c.id} style={{background:"#111827",border:`1px solid ${selIds.includes(c.id)?"#3b82f6":"#1e293b"}`,borderRadius:10,padding:12}}>
+        {fil.map(c=><div key={c.id} style={{background:"#ffffff",border:`1px solid ${selIds.includes(c.id)?"#3b82f6":"#ffffff"}`,borderRadius:10,padding:12}}>
           <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6}}>
             <input type="checkbox" checked={selIds.includes(c.id)} onChange={()=>tog(c.id)} style={{cursor:"pointer",accentColor:"#3b82f6"}}/>
             <TypeBadge type={c.agType||c.type||"기타"}/>
-            {c.region&&<span style={{background:"#1e293b",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#64748b"}}>{c.region}</span>}
+            {c.region&&<span style={{background:"#ffffff",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#6b7280"}}>{c.region}</span>}
           </div>
           <div style={{fontWeight:600,fontSize:14,marginBottom:4}}>{c.name||"-"}</div>
-          {(c.phone||c.contact)&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:2}}>📞 {c.phone||c.contact}</div>}
-          {c.email&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:2}}>✉️ {c.email}</div>}
-          {c.address&&<div style={{fontSize:12,color:"#94a3b8",marginBottom:2}}>📍 {c.address}</div>}
-          {(c.bizNo||c.bizNum)&&<div style={{fontSize:11,color:"#64748b",marginBottom:2}}>🏢 {c.bizNo||c.bizNum}</div>}
-          {c.memo&&<div style={{fontSize:11,color:"#64748b",borderTop:"1px solid #1e293b",paddingTop:5,marginTop:5}}>📝 {c.memo}</div>}
+          {(c.phone||c.contact)&&<div style={{fontSize:12,color:"#4b5563",marginBottom:2}}>📞 {c.phone||c.contact}</div>}
+          {c.email&&<div style={{fontSize:12,color:"#4b5563",marginBottom:2}}>✉️ {c.email}</div>}
+          {c.address&&<div style={{fontSize:12,color:"#4b5563",marginBottom:2}}>📍 {c.address}</div>}
+          {(c.bizNo||c.bizNum)&&<div style={{fontSize:11,color:"#6b7280",marginBottom:2}}>🏢 {c.bizNo||c.bizNum}</div>}
+          {c.memo&&<div style={{fontSize:11,color:"#6b7280",borderTop:"1px solid #e5e7eb",paddingTop:5,marginTop:5}}>📝 {c.memo}</div>}
           <div style={{display:"flex",gap:5,marginTop:8}}>
-            <SBtn onClick={()=>setEdit(c.id)} color="#1e3a5f">수정</SBtn>
-            <SBtn onClick={()=>setMsg(c.id)} color="#4c1d95">💬 문자</SBtn>
-            <SBtn onClick={()=>delC(c.id)} color="#7f1d1d">삭제</SBtn>
+            <SBtn onClick={()=>setEdit(c.id)} color="#dbeafe">수정</SBtn>
+            <SBtn onClick={()=>setMsg(c.id)} color="#ede9fe">💬 문자</SBtn>
+            <SBtn onClick={()=>delC(c.id)} color="#fee2e2">삭제</SBtn>
           </div>
         </div>)}
       </div>
@@ -4722,7 +4766,7 @@ function CustModal({initial,onClose,onSave}){
     </div>
     <MFR label="주소"><input style={GS.inp} value={f.address} onChange={e=>s("address",e.target.value)}/></MFR>
     <MFR label="메모"><textarea style={{...GS.inp,height:50,resize:"vertical"}} value={f.memo} onChange={e=>s("memo",e.target.value)}/></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.name.trim())return;onSave(f);}} color="#3b82f6" full>{initial?"수정":"등록"}</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.name.trim())return;onSave(f);}} color="#3b82f6" full>{initial?"수정":"등록"}</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 
@@ -4745,12 +4789,12 @@ function CRMImportModal({ modal, customers, onClose, onSave }) {
 
   return (
     <Modal title="📊 거래처 CSV 가져오기" onClose={onClose} wide>
-      <div style={{background:"#1e293b",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#94a3b8"}}>
+      <div style={{background:"#ffffff",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#4b5563"}}>
         📄 {filename} · {rows.length}행 감지 · {parsed.length}개 거래처 파싱됨
       </div>
 
       {dups.length > 0 && (
-        <div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #f59e0b",borderRadius:8,padding:"8px 12px",marginBottom:10,fontSize:12,color:"#fcd34d"}}>
+        <div style={{background:"rgba(245,158,11,0.1)",border:"1px solid #d97706",borderRadius:8,padding:"8px 12px",marginBottom:10,fontSize:12,color:"#92400e"}}>
           ⚠️ 이미 등록된 거래처 {dups.length}개: {dups.map(d=>d.name).join(", ")} — 중복 추가됩니다
         </div>
       )}
@@ -4761,21 +4805,21 @@ function CRMImportModal({ modal, customers, onClose, onSave }) {
             <div style={{color:"#ef4444",fontSize:12,padding:8}}>⚠️ 파싱된 데이터가 없습니다. 템플릿 형식을 확인해주세요.</div>
           )}
           {parsed.map((c,i) => (
-            <div key={i} style={{background:"#1e293b",borderRadius:8,padding:"9px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
+            <div key={i} style={{background:"#ffffff",borderRadius:8,padding:"9px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
                   <span style={{fontWeight:600,fontSize:13}}>{c.name}</span>
                   <TypeBadge type={c.agType||c.type||"기타"}/>
-                  {c.region && <span style={{background:"#0b0f1a",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#64748b"}}>{c.region}</span>}
+                  {c.region && <span style={{background:"#f3f4f6",borderRadius:4,padding:"1px 6px",fontSize:10,color:"#6b7280"}}>{c.region}</span>}
                 </div>
-                <div style={{fontSize:11,color:"#64748b",display:"flex",gap:10,flexWrap:"wrap"}}>
+                <div style={{fontSize:11,color:"#6b7280",display:"flex",gap:10,flexWrap:"wrap"}}>
                   {(c.phone||c.contact) && <span>📞 {c.phone||c.contact}</span>}
                   {c.email   && <span>✉️ {c.email}</span>}
                   {c.address && <span>📍 {c.address}</span>}
                 </div>
               </div>
               {dups.some(d=>d.name===c.name) && (
-                <span style={{background:"rgba(245,158,11,0.2)",border:"1px solid #f59e0b",color:"#fcd34d",borderRadius:5,padding:"1px 7px",fontSize:10,flexShrink:0}}>중복</span>
+                <span style={{background:"rgba(245,158,11,0.2)",border:"1px solid #d97706",color:"#92400e",borderRadius:5,padding:"1px 7px",fontSize:10,flexShrink:0}}>중복</span>
               )}
             </div>
           ))}
@@ -4786,7 +4830,7 @@ function CRMImportModal({ modal, customers, onClose, onSave }) {
         <SBtn onClick={()=>onSave(parsed)} color="#3b82f6" full disabled={parsed.length===0}>
           ✅ {parsed.length}개 거래처 가져오기
         </SBtn>
-        <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+        <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
       </div>
     </Modal>
   );
@@ -4815,15 +4859,15 @@ function PaymentsPage({db}){
   const gc={gridTemplateColumns:"95px 120px 1fr 100px 80px 75px 100px 100px"};
   return <div>
     {payments.filter(p=>!p.paid).length>0&&<div style={{display:"flex",gap:10,alignItems:"center",background:"rgba(239,68,68,0.1)",border:"1px solid #ef4444",borderRadius:10,padding:"10px 14px",marginBottom:14}}>
-      <span style={{fontSize:20}}>⚠️</span><div><div style={{fontWeight:600,color:"#fca5a5"}}>미수금 알림</div><div style={{fontSize:12,color:"#f87171"}}>{payments.filter(p=>!p.paid).length}건 · 총 {won(unAmt)}</div></div>
+      <span style={{fontSize:20}}>⚠️</span><div><div style={{fontWeight:600,color:"#b91c1c"}}>미수금 알림</div><div style={{fontSize:12,color:"#dc2626"}}>{payments.filter(p=>!p.paid).length}건 · 총 {won(unAmt)}</div></div>
     </div>}
     <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
       <SumPill label="미수금" val={won(unAmt)} color="#ef4444"/>
-      <SumPill label="입금완료" val={won(pAmt)} color="#10b981"/>
+      <SumPill label="입금완료" val={won(pAmt)} color="#059669"/>
       <SumPill label="전체" val={payments.length+"건"} color="#3b82f6"/>
     </div>
     <div style={GS.toolbar}>
-      <div style={GS.chips}>{["전체","미수금","입금완료"].map(f=><div key={f} style={{...SI.chip,...(filter===f?{...SI.chipA,...(f==="미수금"?{background:"#7f1d1d",borderColor:"#ef4444",color:"#fca5a5"}:{})}:{})}} onClick={()=>setFilter(f)}>{f}</div>)}</div>
+      <div style={GS.chips}>{["전체","미수금","입금완료"].map(f=><div key={f} style={{...SI.chip,...(filter===f?{...SI.chipA,...(f==="미수금"?{background:"#fee2e2",borderColor:"#ef4444",color:"#b91c1c"}:{})}:{})}} onClick={()=>setFilter(f)}>{f}</div>)}</div>
       <input style={{...GS.sInp,flex:1,maxWidth:isMob?undefined:200}} placeholder="거래처·내역 검색..." value={search} onChange={e=>setSearch(e.target.value)}/>
       <SBtn onClick={exportPayments} color="#0f766e">📊 엑셀</SBtn>
       <SBtn onClick={()=>setAdd(true)} color="#3b82f6">+ 등록</SBtn>
@@ -4831,36 +4875,36 @@ function PaymentsPage({db}){
     {fil.length===0?<EmptyState icon="💳" msg="내역 없음"/>:
       isMob
       ? <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          {fil.map(p=><div key={p.id} style={{background:"#111827",borderRadius:12,border:`1px solid ${p.paid?"#1e293b":"#ef4444"}`,padding:14,...(!p.paid?{background:"rgba(239,68,68,0.04)"}:{})}}>
+          {fil.map(p=><div key={p.id} style={{background:"#ffffff",borderRadius:12,border:`1px solid ${p.paid?"#ffffff":"#ef4444"}`,padding:14,...(!p.paid?{background:"rgba(239,68,68,0.04)"}:{})}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
               <div>
                 <div style={{fontWeight:700,fontSize:15}}>{p.customerName||"-"}</div>
-                <div style={{fontSize:12,color:"#94a3b8",marginTop:2}}>{p.detail||"-"}</div>
+                <div style={{fontSize:12,color:"#4b5563",marginTop:2}}>{p.detail||"-"}</div>
               </div>
-              <div style={{fontWeight:800,fontSize:17,color:p.paid?"#10b981":"#ef4444"}}>{won(p.amount)}</div>
+              <div style={{fontWeight:800,fontSize:17,color:p.paid?"#059669":"#ef4444"}}>{won(p.amount)}</div>
             </div>
             <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-              <span style={{fontSize:11,color:"#64748b"}}>{p.date}</span>
+              <span style={{fontSize:11,color:"#6b7280"}}>{p.date}</span>
               <PayTag method={p.payMethod}/>
-              {p.paid&&<span style={{fontSize:11,color:"#64748b"}}>입금 {p.paidAt}</span>}
+              {p.paid&&<span style={{fontSize:11,color:"#6b7280"}}>입금 {p.paidAt}</span>}
               <div style={{marginLeft:"auto",display:"flex",gap:6}}>
-                {!p.paid && <SBtn onClick={()=>setMsgTarget(p)} color="#4c1d95">💬 문자</SBtn>}
+                {!p.paid && <SBtn onClick={()=>setMsgTarget(p)} color="#ede9fe">💬 문자</SBtn>}
                 <PaidBtn paid={p.paid} onClick={()=>tog(p.id)}/>
-                <SBtn onClick={()=>del(p.id)} color="#7f1d1d">🗑</SBtn>
+                <SBtn onClick={()=>del(p.id)} color="#fee2e2">🗑</SBtn>
               </div>
             </div>
           </div>)}
         </div>
       : <div style={GS.tbl}>
-          <div style={{...GS.tRow,...gc,background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}><span>날짜</span><span>거래처</span><span>내역</span><span style={{textAlign:"right"}}>금액</span><span style={{textAlign:"center"}}>결제</span><span style={{textAlign:"center"}}>입금</span><span style={{textAlign:"center"}}>입금일</span><span style={{textAlign:"center"}}>관리</span></div>
+          <div style={{...GS.tRow,...gc,background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}><span>날짜</span><span>거래처</span><span>내역</span><span style={{textAlign:"right"}}>금액</span><span style={{textAlign:"center"}}>결제</span><span style={{textAlign:"center"}}>입금</span><span style={{textAlign:"center"}}>입금일</span><span style={{textAlign:"center"}}>관리</span></div>
           {fil.map(p=><div key={p.id} style={{...GS.tRow,...gc,...(!p.paid?{background:"rgba(239,68,68,0.04)"}:{})}}>
-            <span style={{fontSize:11,color:"#94a3b8"}}>{p.date}</span>
+            <span style={{fontSize:11,color:"#4b5563"}}>{p.date}</span>
             <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.customerName||"-"}</span>
-            <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.detail||"-"}</span>
-            <span style={{textAlign:"right",fontWeight:700,color:p.paid?"#10b981":"#ef4444"}}>{won(p.amount)}</span>
+            <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.detail||"-"}</span>
+            <span style={{textAlign:"right",fontWeight:700,color:p.paid?"#059669":"#ef4444"}}>{won(p.amount)}</span>
             <span style={{textAlign:"center"}}><PayTag method={p.payMethod}/></span>
             <span style={{textAlign:"center"}}><PaidBtn paid={p.paid} onClick={()=>tog(p.id)}/></span>
-            <span style={{textAlign:"center",fontSize:11,color:"#64748b"}}>{p.paidAt||"-"}</span>
+            <span style={{textAlign:"center",fontSize:11,color:"#6b7280"}}>{p.paidAt||"-"}</span>
             <div style={{textAlign:"center",display:"flex",gap:3,justifyContent:"center"}}>
               {!p.paid && <MBtn onClick={()=>setMsgTarget(p)}>💬문자</MBtn>}
               <MBtn red onClick={()=>del(p.id)}>삭제</MBtn>
@@ -4884,7 +4928,7 @@ function PayModal({customers,onClose,onSave}){
     </div>
     <MFR label="내역"><input style={GS.inp} value={f.detail} onChange={e=>s("detail",e.target.value)} placeholder="예) 단체복 38벌 등판 제작비"/></MFR>
     <MFR label="입금여부"><div style={GS.chips}><Chip active={f.paid} onClick={()=>s("paid",true)} green>✓ 입금완료</Chip><Chip active={!f.paid} onClick={()=>s("paid",false)} red>미수금</Chip></div></MFR>
-    <div style={GS.mBtns}><SBtn onClick={()=>onSave(f)} color="#3b82f6" full>등록</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>onSave(f)} color="#3b82f6" full>등록</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 
@@ -4899,16 +4943,16 @@ function UnpaidMsgModal({ payment, templates, onClose }) {
   };
   return <Modal title="💬 미수금 문자 발송" onClose={onClose}>
     <div style={{background:"rgba(239,68,68,0.08)",border:"1px solid #ef4444",borderRadius:8,padding:"10px 12px",marginBottom:14}}>
-      <div style={{fontSize:12,color:"#fca5a5",fontWeight:600}}>{payment.customerName} · {won(payment.amount)}</div>
-      <div style={{fontSize:11,color:"#f87171",marginTop:2}}>{payment.detail||"-"} · {payment.date}</div>
+      <div style={{fontSize:12,color:"#b91c1c",fontWeight:600}}>{payment.customerName} · {won(payment.amount)}</div>
+      <div style={{fontSize:11,color:"#dc2626",marginTop:2}}>{payment.detail||"-"} · {payment.date}</div>
     </div>
     <MFR label="수신 번호"><input style={GS.inp} placeholder="010-0000-0000" value={phone} onChange={e=>setPhone(e.target.value)}/></MFR>
     <MFR label="메시지 (수정 가능)">
       <textarea style={{...GS.inp,height:160,resize:"vertical",lineHeight:1.7}} value={body} onChange={e=>setBody(e.target.value)}/>
-      <div style={{fontSize:10,color:"#64748b",marginTop:2}}>{body.length}자</div>
+      <div style={{fontSize:10,color:"#6b7280",marginTop:2}}>{body.length}자</div>
     </MFR>
-    {sent&&<div style={{background:"rgba(16,185,129,0.1)",border:"1px solid #10b981",borderRadius:6,padding:"7px 10px",color:"#6ee7b7",fontSize:12,marginBottom:6}}>✓ SMS 앱으로 연결됩니다. 앱에서 최종 발송해주세요.</div>}
-    <div style={GS.mBtns}><SBtn onClick={send} color="#4c1d95" full>📱 문자 보내기</SBtn><SBtn onClick={onClose} color="#374151" full>닫기</SBtn></div>
+    {sent&&<div style={{background:"rgba(16,185,129,0.1)",border:"1px solid #059669",borderRadius:6,padding:"7px 10px",color:"#047857",fontSize:12,marginBottom:6}}>✓ SMS 앱으로 연결됩니다. 앱에서 최종 발송해주세요.</div>}
+    <div style={GS.mBtns}><SBtn onClick={send} color="#ede9fe" full>📱 문자 보내기</SBtn><SBtn onClick={onClose} color="#64748b" full>닫기</SBtn></div>
   </Modal>;
 }
 
@@ -4925,19 +4969,19 @@ function InvoicesPage({db}){
     <div style={GS.toolbar}>
       <select style={GS.sSel} value={yr} onChange={e=>setYr(Number(e.target.value))}>{[2024,2025,2026].map(y=><option key={y}>{y}년</option>)}</select>
       <input style={{...GS.sInp,flex:1,maxWidth:200}} placeholder="거래처명 검색..." value={search} onChange={e=>setSearch(e.target.value)}/>
-      <SumPill label="합계금액" val={won(totAmt)} color="#f59e0b"/>
-      <SBtn onClick={()=>setAdd(true)} color="#f59e0b" style={{marginLeft:"auto"}}>+ 세금계산서 발행</SBtn>
+      <SumPill label="합계금액" val={won(totAmt)} color="#d97706"/>
+      <SBtn onClick={()=>setAdd(true)} color="#d97706" style={{marginLeft:"auto"}}>+ 세금계산서 발행</SBtn>
     </div>
     {fil.length===0?<EmptyState icon="🧾" msg="발행된 세금계산서 없음"/>:
       <div style={GS.tbl}>
-        <div style={{...GS.tRow,...gc,background:"#0b0f1a",borderTop:"none",fontSize:10,fontWeight:600,color:"#64748b"}}><span>발행일</span><span>번호</span><span>거래처</span><span>품목</span><span style={{textAlign:"right"}}>공급가액</span><span style={{textAlign:"right"}}>세액</span><span style={{textAlign:"right"}}>합계</span><span style={{textAlign:"center"}}>관리</span></div>
+        <div style={{...GS.tRow,...gc,background:"#f3f4f6",borderTop:"none",fontSize:10,fontWeight:600,color:"#6b7280"}}><span>발행일</span><span>번호</span><span>거래처</span><span>품목</span><span style={{textAlign:"right"}}>공급가액</span><span style={{textAlign:"right"}}>세액</span><span style={{textAlign:"right"}}>합계</span><span style={{textAlign:"center"}}>관리</span></div>
         {fil.map(inv=><div key={inv.id} style={{...GS.tRow,...gc}}>
-          <span style={{fontSize:11,color:"#94a3b8"}}>{inv.issuedAt}</span>
+          <span style={{fontSize:11,color:"#4b5563"}}>{inv.issuedAt}</span>
           <span style={{fontSize:11,color:"#6366f1",fontWeight:600}}>{inv.invoiceNum||"-"}</span>
           <span style={{fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{inv.customerName||"-"}</span>
-          <span style={{fontSize:11,color:"#94a3b8",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{(inv.items||[]).map(i=>i.name).join(", ")||"-"}</span>
-          <span style={{textAlign:"right",fontWeight:600,color:"#f59e0b"}}>{won(inv.supplyAmount)}</span>
-          <span style={{textAlign:"right",color:"#64748b"}}>{won(inv.tax)}</span>
+          <span style={{fontSize:11,color:"#4b5563",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{(inv.items||[]).map(i=>i.name).join(", ")||"-"}</span>
+          <span style={{textAlign:"right",fontWeight:600,color:"#d97706"}}>{won(inv.supplyAmount)}</span>
+          <span style={{textAlign:"right",color:"#6b7280"}}>{won(inv.tax)}</span>
           <span style={{textAlign:"right",fontWeight:700}}>{won(inv.totalAmount)}</span>
           <div style={{display:"flex",gap:3,justifyContent:"center"}}><MBtn onClick={()=>setPrv(inv.id)}>미리보기</MBtn><MBtn red onClick={()=>del(inv.id)}>삭제</MBtn></div>
         </div>)}
@@ -4965,24 +5009,24 @@ function InvModal({customers,invoices,onClose,onSave}){
       <MFR label="주소"><input style={GS.inp} value={f.address} onChange={e=>s("address",e.target.value)}/></MFR>
     </div>
     <MFR label="품목">
-      <div style={{border:"1px solid #334155",borderRadius:7,overflow:"hidden",marginBottom:6}}>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 55px 95px 95px 26px",gap:4,padding:"5px 8px",background:"#0b0f1a",fontSize:10,fontWeight:600,color:"#64748b"}}><span>품목명</span><span>수량</span><span>단가</span><span>금액</span><span></span></div>
-        {f.items.map(it=><div key={it.id} style={{display:"grid",gridTemplateColumns:"1fr 55px 95px 95px 26px",gap:4,padding:"4px 8px",borderTop:"1px solid #1e293b",alignItems:"center"}}>
+      <div style={{border:"1px solid #d9dde3",borderRadius:7,overflow:"hidden",marginBottom:6}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 55px 95px 95px 26px",gap:4,padding:"5px 8px",background:"#f3f4f6",fontSize:10,fontWeight:600,color:"#6b7280"}}><span>품목명</span><span>수량</span><span>단가</span><span>금액</span><span></span></div>
+        {f.items.map(it=><div key={it.id} style={{display:"grid",gridTemplateColumns:"1fr 55px 95px 95px 26px",gap:4,padding:"4px 8px",borderTop:"1px solid #e5e7eb",alignItems:"center"}}>
           <input style={{...GS.inp,padding:"4px 7px",fontSize:12}} value={it.name} onChange={e=>updItem(it.id,"name",e.target.value)} list="pitems" placeholder="품목명"/>
           <datalist id="pitems">{["유니폼 단체복","용품 라켓","용품 러버","배송비","기타"].map(t=><option key={t} value={t}/>)}</datalist>
           <input type="number" style={{...GS.inp,padding:"4px 6px",fontSize:12,textAlign:"center"}} value={it.qty} onChange={e=>updItem(it.id,"qty",e.target.value)}/>
           <input type="number" style={{...GS.inp,padding:"4px 6px",fontSize:12,textAlign:"right"}} value={it.unitPrice} onChange={e=>updItem(it.id,"unitPrice",e.target.value)}/>
-          <span style={{textAlign:"right",fontSize:12,fontWeight:600,color:"#f59e0b"}}>{fmt(it.amount)}</span>
-          <button onClick={()=>delItem(it.id)} style={{width:22,height:22,background:"#7f1d1d",border:"none",borderRadius:3,color:"white",cursor:"pointer",fontSize:10}}>✕</button>
+          <span style={{textAlign:"right",fontSize:12,fontWeight:600,color:"#d97706"}}>{fmt(it.amount)}</span>
+          <button onClick={()=>delItem(it.id)} style={{width:22,height:22,background:"#fee2e2",border:"none",borderRadius:3,color:"#111827",cursor:"pointer",fontSize:10}}>✕</button>
         </div>)}
       </div>
-      <SBtn onClick={addItem} color="#374151">+ 품목 추가</SBtn>
+      <SBtn onClick={addItem} color="#64748b">+ 품목 추가</SBtn>
     </MFR>
-    <div style={{background:"#0b0f1a",borderRadius:7,padding:"10px 12px",marginBottom:10}}>
-      {[["공급가액",won(supAmt)],["세액(10%)",won(tax)]].map(([l,v])=><div key={l} style={{display:"flex",justifyContent:"space-between",marginBottom:4,fontSize:12}}><span style={{color:"#94a3b8"}}>{l}</span><span>{v}</span></div>)}
-      <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #334155",paddingTop:6,marginTop:2}}><span style={{fontWeight:700}}>합계금액</span><span style={{fontWeight:700,color:"#f59e0b",fontSize:14}}>{won(totAmt)}</span></div>
+    <div style={{background:"#f3f4f6",borderRadius:7,padding:"10px 12px",marginBottom:10}}>
+      {[["공급가액",won(supAmt)],["세액(10%)",won(tax)]].map(([l,v])=><div key={l} style={{display:"flex",justifyContent:"space-between",marginBottom:4,fontSize:12}}><span style={{color:"#4b5563"}}>{l}</span><span>{v}</span></div>)}
+      <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #d9dde3",paddingTop:6,marginTop:2}}><span style={{fontWeight:700}}>합계금액</span><span style={{fontWeight:700,color:"#d97706",fontSize:14}}>{won(totAmt)}</span></div>
     </div>
-    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.customerName.trim())return;onSave({...f,supplyAmount:supAmt,tax,totalAmount:totAmt});}} color="#f59e0b" full>발행</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.customerName.trim())return;onSave({...f,supplyAmount:supAmt,tax,totalAmount:totAmt});}} color="#d97706" full>발행</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 function InvPrintModal({invoice,onClose}){
@@ -4990,7 +5034,7 @@ function InvPrintModal({invoice,onClose}){
   const hp=()=>{ const s=document.createElement("style"); s.textContent=`@media print{body>*:not(#invp){display:none!important}#invp{display:block!important;position:fixed;top:0;left:0;width:100%;z-index:9999;background:white}@page{margin:15mm;}}`; document.head.appendChild(s); ref.current.id="invp"; window.print(); document.head.removeChild(s); };
   const i=invoice;
   return <Modal title="🧾 세금계산서 미리보기" onClose={onClose} wide>
-    <div style={{textAlign:"right",marginBottom:8}}><SBtn onClick={hp} color="#f59e0b">🖨 인쇄/PDF</SBtn></div>
+    <div style={{textAlign:"right",marginBottom:8}}><SBtn onClick={hp} color="#d97706">🖨 인쇄/PDF</SBtn></div>
     <div ref={ref} style={{background:"white",color:"black",padding:20,fontFamily:"'Malgun Gothic',sans-serif",border:"2px solid #000"}}>
       <div style={{textAlign:"center",fontSize:20,fontWeight:700,letterSpacing:4,marginBottom:14,borderBottom:"2px solid black",paddingBottom:7}}>세 금 계 산 서</div>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:10,fontSize:12}}>
@@ -5017,26 +5061,26 @@ function MessagesPage({db}){
   const addT=async d=>{ await st([{...d,id:gid()},...templates]); toast_("템플릿 저장!"); };
   const updT=async(id,d)=>{ await st(templates.map(t=>t.id===id?{...t,...d}:t)); toast_("수정!"); };
   const delT=async id=>{ await st(templates.filter(t=>t.id!==id)); toast_("삭제"); };
-  const catColors={배송:"#1e3a5f",재고:"#78350f",결제:"#064e3b",제작:"#3b0764",공지:"#1e293b",기타:"#374151"};
+  const catColors={배송:"#dbeafe",재고:"#fef3c7",결제:"#d1fae5",제작:"#f5f3ff",공지:"#ffffff",기타:"#64748b"};
   return <div>
     <div style={GS.toolbar}>
       <div style={GS.chips}>{cats.map(c=><div key={c} style={{...SI.chip,...(cf===c?SI.chipA:{})}} onClick={()=>setCF(c)}>{c}</div>)}</div>
       <SBtn onClick={()=>setAdd(true)} color="#6366f1" style={{marginLeft:"auto"}}>+ 템플릿 추가</SBtn>
     </div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(290px,1fr))",gap:12}}>
-      {fil.map(t=><div key={t.id} style={{background:"#111827",border:"1px solid #1e293b",borderRadius:12,padding:14}}>
+      {fil.map(t=><div key={t.id} style={{background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:12,padding:14}}>
         <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:8}}>
-          <span style={{background:catColors[t.category||"기타"]||"#374151",color:"white",padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:600}}>{t.category||"기타"}</span>
+          <span style={{background:catColors[t.category||"기타"]||"#64748b",color:"white",padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:600}}>{t.category||"기타"}</span>
           <span style={{fontWeight:600,fontSize:13}}>{t.title}</span>
         </div>
-        <div style={{fontSize:12,color:"#94a3b8",lineHeight:1.6,whiteSpace:"pre-line",background:"#0b0f1a",borderRadius:6,padding:"7px 9px",maxHeight:80,overflow:"hidden",marginBottom:8}}>{t.body}</div>
+        <div style={{fontSize:12,color:"#4b5563",lineHeight:1.6,whiteSpace:"pre-line",background:"#f3f4f6",borderRadius:6,padding:"7px 9px",maxHeight:80,overflow:"hidden",marginBottom:8}}>{t.body}</div>
         <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:8}}>
-          {(t.body.match(/\{[^}]+\}/g)||[]).map(v=><span key={v} style={{background:"#1e3a5f",border:"1px solid #3b82f6",color:"#93c5fd",padding:"1px 6px",borderRadius:3,fontSize:10}}>{v}</span>)}
+          {(t.body.match(/\{[^}]+\}/g)||[]).map(v=><span key={v} style={{background:"#dbeafe",border:"1px solid #3b82f6",color:"#1d4ed8",padding:"1px 6px",borderRadius:3,fontSize:10}}>{v}</span>)}
         </div>
         <div style={{display:"flex",gap:5}}>
-          <SBtn onClick={()=>setSend(t.id)} color="#4c1d95">📱 발송</SBtn>
-          <SBtn onClick={()=>setEdit(t.id)} color="#1e3a5f">수정</SBtn>
-          <SBtn onClick={()=>delT(t.id)} color="#7f1d1d">삭제</SBtn>
+          <SBtn onClick={()=>setSend(t.id)} color="#ede9fe">📱 발송</SBtn>
+          <SBtn onClick={()=>setEdit(t.id)} color="#dbeafe">수정</SBtn>
+          <SBtn onClick={()=>delT(t.id)} color="#fee2e2">삭제</SBtn>
         </div>
       </div>)}
     </div>
@@ -5055,10 +5099,10 @@ function TplModal({initial,onClose,onSave}){
     <MFR label="제목 *"><input style={GS.inp} value={f.title} onChange={e=>s("title",e.target.value)} placeholder="예) 배송 지연 안내"/></MFR>
     <MFR label="메시지 내용">
       <textarea style={{...GS.inp,height:130,resize:"vertical",lineHeight:1.7}} value={f.body} onChange={e=>s("body",e.target.value)} placeholder="{거래처}, {날짜}, {금액} 등 변수 사용 가능"/>
-      <div style={{fontSize:10,color:"#64748b",marginTop:3}}>💡 <span style={{color:"#93c5fd"}}>{"{거래처} {날짜} {금액} {송장번호} {내용}"}</span> — 발송 시 치환됩니다</div>
+      <div style={{fontSize:10,color:"#6b7280",marginTop:3}}>💡 <span style={{color:"#1d4ed8"}}>{"{거래처} {날짜} {금액} {송장번호} {내용}"}</span> — 발송 시 치환됩니다</div>
     </MFR>
-    {vars.length>0&&<div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{vars.map(v=><span key={v} style={{background:"#1e3a5f",border:"1px solid #3b82f6",color:"#93c5fd",padding:"2px 7px",borderRadius:3,fontSize:10}}>{v}</span>)}</div>}
-    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.title.trim())return;onSave(f);}} color="#6366f1" full>{initial?"수정":"저장"}</SBtn><SBtn onClick={onClose} color="#374151" full>취소</SBtn></div>
+    {vars.length>0&&<div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{vars.map(v=><span key={v} style={{background:"#dbeafe",border:"1px solid #3b82f6",color:"#1d4ed8",padding:"2px 7px",borderRadius:3,fontSize:10}}>{v}</span>)}</div>}
+    <div style={GS.mBtns}><SBtn onClick={()=>{if(!f.title.trim())return;onSave(f);}} color="#6366f1" full>{initial?"수정":"저장"}</SBtn><SBtn onClick={onClose} color="#64748b" full>취소</SBtn></div>
   </Modal>;
 }
 function SendMsgModal({targets,templates,initTpl,onClose,isBulk=false}){
@@ -5074,20 +5118,20 @@ function SendMsgModal({targets,templates,initTpl,onClose,isBulk=false}){
   const tplVars=(templates.find(t=>t.id===selTpl)?.body.match(/\{([^}]+)\}/g)||[]).map(v=>v.slice(1,-1));
   const send=()=>{ const nums=isBulk?targets.map(t=>t.contact).filter(Boolean).join(","):phone; window.open(`sms:${nums}?body=${encodeURIComponent(body)}`,"_blank"); setSent(true); };
   return <Modal title={isBulk?`📨 단체문자(${targets.length}명)`:"💬 문자 발송"} onClose={onClose}>
-    {isBulk&&<div style={{background:"#1e293b",borderRadius:7,padding:"7px 10px",marginBottom:10,fontSize:11,color:"#94a3b8"}}>수신: {targets.slice(0,5).map(t=>t.name).join(", ")}{targets.length>5&&` 외 ${targets.length-5}명`}</div>}
+    {isBulk&&<div style={{background:"#ffffff",borderRadius:7,padding:"7px 10px",marginBottom:10,fontSize:11,color:"#4b5563"}}>수신: {targets.slice(0,5).map(t=>t.name).join(", ")}{targets.length>5&&` 외 ${targets.length-5}명`}</div>}
     {!isBulk&&<MFR label="수신 번호"><input style={GS.inp} placeholder="010-0000-0000" value={phone} onChange={e=>setPhone(e.target.value)}/></MFR>}
     <MFR label="템플릿">
       <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
         {templates.map(t=><div key={t.id} style={{...SI.chip,...(selTpl===t.id?{background:"#312e81",border:"1px solid #6366f1",color:"#c7d2fe"}:{})}} onClick={()=>setSelTpl(t.id)}>{t.title}</div>)}
       </div>
     </MFR>
-    {tplVars.length>0&&<MFR label="변수 치환"><div style={{display:"flex",flexDirection:"column",gap:5}}>{tplVars.map(v=><div key={v} style={{display:"flex",alignItems:"center",gap:7}}><span style={{background:"#1e3a5f",border:"1px solid #3b82f6",color:"#93c5fd",padding:"2px 6px",borderRadius:3,fontSize:10,minWidth:65}}>{`{${v}}`}</span><input style={{...GS.inp,flex:1}} placeholder={`${v} 입력`} value={vars[v]||""} onChange={e=>setVars(p=>({...p,[v]:e.target.value}))}/></div>)}</div></MFR>}
+    {tplVars.length>0&&<MFR label="변수 치환"><div style={{display:"flex",flexDirection:"column",gap:5}}>{tplVars.map(v=><div key={v} style={{display:"flex",alignItems:"center",gap:7}}><span style={{background:"#dbeafe",border:"1px solid #3b82f6",color:"#1d4ed8",padding:"2px 6px",borderRadius:3,fontSize:10,minWidth:65}}>{`{${v}}`}</span><input style={{...GS.inp,flex:1}} placeholder={`${v} 입력`} value={vars[v]||""} onChange={e=>setVars(p=>({...p,[v]:e.target.value}))}/></div>)}</div></MFR>}
     <MFR label="메시지 (수정 가능)">
       <textarea style={{...GS.inp,height:140,resize:"vertical",lineHeight:1.7}} value={body} onChange={e=>setBody(e.target.value)}/>
-      <div style={{fontSize:10,color:"#64748b",marginTop:2}}>{body.length}자</div>
+      <div style={{fontSize:10,color:"#6b7280",marginTop:2}}>{body.length}자</div>
     </MFR>
-    {sent&&<div style={{background:"rgba(16,185,129,0.1)",border:"1px solid #10b981",borderRadius:6,padding:"7px 10px",color:"#6ee7b7",fontSize:12,marginBottom:6}}>✓ SMS 앱으로 연결됩니다. 앱에서 최종 발송해주세요.</div>}
-    <div style={GS.mBtns}><SBtn onClick={send} color="#6366f1" full>📱 {isBulk?"단체 ":""}문자 보내기</SBtn><SBtn onClick={onClose} color="#374151" full>닫기</SBtn></div>
+    {sent&&<div style={{background:"rgba(16,185,129,0.1)",border:"1px solid #059669",borderRadius:6,padding:"7px 10px",color:"#047857",fontSize:12,marginBottom:6}}>✓ SMS 앱으로 연결됩니다. 앱에서 최종 발송해주세요.</div>}
+    <div style={GS.mBtns}><SBtn onClick={send} color="#6366f1" full>📱 {isBulk?"단체 ":""}문자 보내기</SBtn><SBtn onClick={onClose} color="#64748b" full>닫기</SBtn></div>
   </Modal>;
 }
 
@@ -5096,12 +5140,12 @@ function SendMsgModal({targets,templates,initTpl,onClose,isBulk=false}){
 ═══════════════════════════════════════════════════════ */
 
 const GO_STEPS = [
-  { key:"consulting",  label:"상담중",    color:"#64748b", bg:"#1e293b" },
-  { key:"design_sent", label:"시안확정",  color:"#a78bfa", bg:"#2e1065" },
-  { key:"confirmed",   label:"명단접수",  color:"#f59e0b", bg:"#78350f" },
-  { key:"producing",   label:"제작중",    color:"#8b5cf6", bg:"#3b0764" },
-  { key:"ordered",     label:"배송중",    color:"#3b82f6", bg:"#1e3a5f" },
-  { key:"arrived",     label:"완료",      color:"#10b981", bg:"#064e3b" },
+  { key:"consulting",  label:"상담중",    color:"#6b7280", bg:"#ffffff" },
+  { key:"design_sent", label:"시안확정",  color:"#7c3aed", bg:"#2e1065" },
+  { key:"confirmed",   label:"명단접수",  color:"#d97706", bg:"#fef3c7" },
+  { key:"producing",   label:"제작중",    color:"#8b5cf6", bg:"#f5f3ff" },
+  { key:"ordered",     label:"배송중",    color:"#3b82f6", bg:"#dbeafe" },
+  { key:"arrived",     label:"완료",      color:"#059669", bg:"#d1fae5" },
 ];
 
 const addDaysStr = (dateStr, n) => {
@@ -5224,8 +5268,8 @@ function GroupOrdersPage({ db }) {
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:8, marginBottom:14 }}>
         <StatBadge label="전체 미입고" val={groupOrders.filter(o=>o.status!=="arrived").length + "건"} color="#3b82f6"/>
         <StatBadge label="납기 초과" val={overdueCount + "건"} color="#ef4444"/>
-        <StatBadge label="3일 이내" val={soonCount + "건"} color="#f59e0b"/>
-        <StatBadge label="입고완료" val={groupOrders.filter(o=>o.status==="arrived").length + "건"} color="#10b981"/>
+        <StatBadge label="3일 이내" val={soonCount + "건"} color="#d97706"/>
+        <StatBadge label="입고완료" val={groupOrders.filter(o=>o.status==="arrived").length + "건"} color="#059669"/>
       </div>
 
       {/* OVERDUE ALERT */}
@@ -5233,8 +5277,8 @@ function GroupOrdersPage({ db }) {
         <div style={{ background:"rgba(239,68,68,0.1)", border:"1px solid #ef4444", borderRadius:10, padding:"10px 14px", marginBottom:12, display:"flex", gap:10, alignItems:"flex-start" }}>
           <span style={{ fontSize:18, flexShrink:0 }}>🚨</span>
           <div>
-            <div style={{ fontWeight:600, color:"#fca5a5", fontSize:13 }}>납기 초과 주문!</div>
-            <div style={{ fontSize:11, color:"#f87171", marginTop:2, lineHeight:1.6 }}>
+            <div style={{ fontWeight:600, color:"#b91c1c", fontSize:13 }}>납기 초과 주문!</div>
+            <div style={{ fontSize:11, color:"#dc2626", marginTop:2, lineHeight:1.6 }}>
               {pending.filter(o=>o.expectedAt&&diffDays(o.expectedAt)<0).map(o=>`${o.customer} (D+${Math.abs(diffDays(o.expectedAt))})`).join(" · ")}
             </div>
           </div>
@@ -5245,18 +5289,18 @@ function GroupOrdersPage({ db }) {
       <div style={{ display:"flex", gap:8, marginBottom:12, alignItems:"center" }}>
         <input style={{ ...GS.sInp, flex:1, minWidth:0 }} placeholder="거래처명·유니폼명 검색..." value={search} onChange={e=>setSearch(e.target.value)}/>
         <SBtn onClick={exportOrders} color="#0f766e">📊 엑셀</SBtn>
-        <SBtn onClick={()=>setAdd(true)} color="#f59e0b">+ 등록</SBtn>
+        <SBtn onClick={()=>setAdd(true)} color="#d97706">+ 등록</SBtn>
       </div>
 
       {/* VIEW TABS */}
-      <div style={{ display:"flex", gap:0, marginBottom:0, borderBottom:"1px solid #1e293b" }}>
-        {[["pending","📋 미입고",pending.length,"#f59e0b","#ef4444"],["arrived","✅ 입고완료",arrived.length,"#10b981","#10b981"]].map(([id,label,cnt,active,badge])=>(
+      <div style={{ display:"flex", gap:0, marginBottom:0, borderBottom:"1px solid #e5e7eb" }}>
+        {[["pending","📋 미입고",pending.length,"#d97706","#ef4444"],["arrived","✅ 입고완료",arrived.length,"#059669","#059669"]].map(([id,label,cnt,active,badge])=>(
           <div key={id} style={{ flex:1, padding:"10px 8px", fontSize:13, fontWeight:500, cursor:"pointer", textAlign:"center",
-            color:viewTab===id?"#f1f5f9":"#64748b",
+            color:viewTab===id?"#111827":"#6b7280",
             borderBottom:viewTab===id?`2px solid ${active}`:"2px solid transparent",
-            background:viewTab===id?"#1e293b":"transparent"
+            background:viewTab===id?"#ffffff":"transparent"
           }} onClick={()=>setViewTab(id)}>
-            {label} <span style={{ background:badge, color:"white", borderRadius:10, padding:"1px 6px", fontSize:11, marginLeft:4, fontWeight:700 }}>{cnt}</span>
+            {label} <span style={{ background:badge, color:"#111827", borderRadius:10, padding:"1px 6px", fontSize:11, marginLeft:4, fontWeight:700 }}>{cnt}</span>
           </div>
         ))}
       </div>
@@ -5284,37 +5328,37 @@ function GroupOrdersPage({ db }) {
                     const overdue = dl !== null && dl < 0;
                     const soon    = dl !== null && dl >= 0 && dl <= 3;
                     return (
-                      <div key={o.id} style={{ background:"#111827", borderRadius:12, border:`1px solid ${overdue?"#ef4444":soon?"#f59e0b":"#1e293b"}`,
+                      <div key={o.id} style={{ background:"#ffffff", borderRadius:12, border:`1px solid ${overdue?"#ef4444":soon?"#d97706":"#ffffff"}`,
                         padding:14, display:"flex", flexDirection:"column", gap:10 }}>
                         {/* row 1: 거래처 + D-day */}
                         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                           <div>
-                            <div style={{ fontWeight:700, fontSize:15, color:"#f1f5f9" }}>{o.customer||"-"}</div>
-                            <div style={{ fontSize:12, color:"#94a3b8", marginTop:2 }}>{o.uniformName||"-"} {o.qty?`· ${o.qty}벌`:""}</div>
+                            <div style={{ fontWeight:700, fontSize:15, color:"#111827" }}>{o.customer||"-"}</div>
+                            <div style={{ fontSize:12, color:"#4b5563", marginTop:2 }}>{o.uniformName||"-"} {o.qty?`· ${o.qty}벌`:""}</div>
                           </div>
                           <div style={{ textAlign:"right" }}>
                             <div style={{ fontWeight:800, fontSize:20,
-                              color:dl===null?"#334155":dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#f59e0b":"#64748b" }}>
+                              color:dl===null?"#d9dde3":dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#d97706":"#6b7280" }}>
                               {dl===null?"-":dl<0?`D+${Math.abs(dl)}`:dl===0?"D-Day":`D-${dl}`}
                             </div>
-                            <div style={{ fontSize:10, color:"#64748b" }}>{o.expectedAt||"납기 미정"}</div>
+                            <div style={{ fontSize:10, color:"#6b7280" }}>{o.expectedAt||"납기 미정"}</div>
                           </div>
                         </div>
                         {/* row 2: 발주일 + 상태 */}
                         <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                          <span style={{ fontSize:11, color:"#64748b" }}>발주 {o.orderedAt||"미정"}</span>
+                          <span style={{ fontSize:11, color:"#6b7280" }}>발주 {o.orderedAt||"미정"}</span>
                           <select value={o.status} onChange={e=>markStep(o.id,e.target.value)}
                             style={{ background:st.bg, border:`1px solid ${st.color}`, color:st.color, borderRadius:6,
                               padding:"4px 8px", fontSize:12, fontWeight:600, cursor:"pointer", outline:"none", marginLeft:"auto" }}>
                             {GO_STEPS.filter(s=>s.key!=="arrived").map(s=><option key={s.key} value={s.key}>{s.label}</option>)}
                           </select>
                         </div>
-                        {o.memo && <div style={{ fontSize:11, color:"#64748b", background:"#1e293b", borderRadius:6, padding:"5px 8px" }}>{o.memo}</div>}
+                        {o.memo && <div style={{ fontSize:11, color:"#6b7280", background:"#ffffff", borderRadius:6, padding:"5px 8px" }}>{o.memo}</div>}
                         {/* row 3: 버튼 */}
                         <div style={{ display:"flex", gap:8 }}>
-                          <SBtn onClick={()=>setEditId(o.id)} color="#1e3a5f" full>수정</SBtn>
-                          <SBtn onClick={()=>markArrived(o.id)} color="#064e3b" full>✅ 입고완료</SBtn>
-                          <SBtn onClick={()=>delGO(o.id)} color="#7f1d1d">🗑</SBtn>
+                          <SBtn onClick={()=>setEditId(o.id)} color="#dbeafe" full>수정</SBtn>
+                          <SBtn onClick={()=>markArrived(o.id)} color="#d1fae5" full>✅ 입고완료</SBtn>
+                          <SBtn onClick={()=>delGO(o.id)} color="#fee2e2">🗑</SBtn>
                         </div>
                       </div>
                     );
@@ -5322,7 +5366,7 @@ function GroupOrdersPage({ db }) {
                 </div>
               /* ── PC 테이블 뷰 ── */
               : <div style={GS.tbl}>
-                  <div style={{ display:"grid", gridTemplateColumns:"120px 130px 1fr 80px 100px 100px 100px 90px 180px", gap:6, padding:"9px 14px", background:"#0b0f1a", fontSize:10, fontWeight:600, color:"#64748b", textTransform:"uppercase", letterSpacing:"0.4px" }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"120px 130px 1fr 80px 100px 100px 100px 90px 180px", gap:6, padding:"9px 14px", background:"#f3f4f6", fontSize:10, fontWeight:600, color:"#6b7280", textTransform:"uppercase", letterSpacing:"0.4px" }}>
                     <span>거래처명</span><span>유니폼명</span><span>메모</span>
                     <span style={{textAlign:"center"}}>수량</span><span style={{textAlign:"center"}}>발주일</span>
                     <span style={{textAlign:"center"}}>예상납기</span><span style={{textAlign:"center"}}>D-day</span>
@@ -5333,16 +5377,16 @@ function GroupOrdersPage({ db }) {
                     const st = GO_STEPS.find(s=>s.key===o.status)||GO_STEPS[0];
                     return (
                       <div key={o.id} style={{ display:"grid", gridTemplateColumns:"120px 130px 1fr 80px 100px 100px 100px 90px 180px",
-                        gap:6, padding:"10px 14px", borderTop:"1px solid #1e293b", alignItems:"center", fontSize:12,
+                        gap:6, padding:"10px 14px", borderTop:"1px solid #e5e7eb", alignItems:"center", fontSize:12,
                         background: dl !== null && dl < 0 ? "rgba(239,68,68,0.06)" : dl !== null && dl <= 3 ? "rgba(245,158,11,0.04)" : "" }}>
                         <span style={{ fontWeight:600, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.customer||"-"}</span>
-                        <span style={{ color:"#94a3b8", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.uniformName||"-"}</span>
-                        <span style={{ fontSize:11, color:"#64748b", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.memo||"-"}</span>
+                        <span style={{ color:"#4b5563", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.uniformName||"-"}</span>
+                        <span style={{ fontSize:11, color:"#6b7280", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{o.memo||"-"}</span>
                         <span style={{ textAlign:"center", fontWeight:600 }}>{o.qty||"-"}벌</span>
-                        <span style={{ textAlign:"center", fontSize:11, color:"#94a3b8" }}>{o.orderedAt||"미발주"}</span>
-                        <span style={{ textAlign:"center", fontSize:11, color:dl!==null&&dl<0?"#ef4444":dl!==null&&dl<=3?"#f59e0b":"#94a3b8" }}>{o.expectedAt||"-"}</span>
+                        <span style={{ textAlign:"center", fontSize:11, color:"#4b5563" }}>{o.orderedAt||"미발주"}</span>
+                        <span style={{ textAlign:"center", fontSize:11, color:dl!==null&&dl<0?"#ef4444":dl!==null&&dl<=3?"#d97706":"#4b5563" }}>{o.expectedAt||"-"}</span>
                         <span style={{ textAlign:"center", fontWeight:700, fontSize:13,
-                          color:dl===null?"#334155":dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#f59e0b":"#64748b" }}>
+                          color:dl===null?"#d9dde3":dl<0?"#ef4444":dl===0?"#f97316":dl<=3?"#d97706":"#6b7280" }}>
                           {dl===null?"-":dl<0?`D+${Math.abs(dl)}`:dl===0?"D-Day":`D-${dl}`}
                         </span>
                         <span style={{ textAlign:"center" }}>
@@ -5352,9 +5396,9 @@ function GroupOrdersPage({ db }) {
                           </select>
                         </span>
                         <div style={{ display:"flex", gap:4, justifyContent:"center", flexWrap:"wrap" }}>
-                          <SBtn onClick={()=>setEditId(o.id)} color="#1e3a5f">수정</SBtn>
-                          <SBtn onClick={()=>markArrived(o.id)} color="#064e3b">✅ 입고</SBtn>
-                          <SBtn onClick={()=>delGO(o.id)} color="#7f1d1d">🗑</SBtn>
+                          <SBtn onClick={()=>setEditId(o.id)} color="#dbeafe">수정</SBtn>
+                          <SBtn onClick={()=>markArrived(o.id)} color="#d1fae5">✅ 입고</SBtn>
+                          <SBtn onClick={()=>delGO(o.id)} color="#fee2e2">🗑</SBtn>
                         </div>
                       </div>
                     );
@@ -5375,23 +5419,23 @@ function GroupOrdersPage({ db }) {
                   {arrived.map(o => {
                     const onTime = o.expectedAt && o.arrivedAt ? o.arrivedAt <= o.expectedAt : null;
                     return (
-                      <div key={o.id} style={{ background:"rgba(16,185,129,0.04)", borderRadius:12, border:"1px solid #1e293b", padding:14 }}>
+                      <div key={o.id} style={{ background:"rgba(16,185,129,0.04)", borderRadius:12, border:"1px solid #e5e7eb", padding:14 }}>
                         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                           <div>
                             <div style={{ fontWeight:700, fontSize:15 }}>{o.customer||"-"}</div>
-                            <div style={{ fontSize:12, color:"#94a3b8" }}>{o.uniformName||"-"} {o.qty?`· ${o.qty}벌`:""}</div>
+                            <div style={{ fontSize:12, color:"#4b5563" }}>{o.uniformName||"-"} {o.qty?`· ${o.qty}벌`:""}</div>
                           </div>
                           <div style={{ textAlign:"right" }}>
-                            <div style={{ fontWeight:700, color:"#10b981", fontSize:14 }}>{o.arrivedAt||"-"}</div>
-                            {onTime !== null && <div style={{ fontSize:10, color:onTime?"#6ee7b7":"#fca5a5" }}>{onTime?"✓ 정시입고":"⚠ 지연입고"}</div>}
+                            <div style={{ fontWeight:700, color:"#059669", fontSize:14 }}>{o.arrivedAt||"-"}</div>
+                            {onTime !== null && <div style={{ fontSize:10, color:onTime?"#047857":"#b91c1c" }}>{onTime?"✓ 정시입고":"⚠ 지연입고"}</div>}
                           </div>
                         </div>
-                        <div style={{ fontSize:11, color:"#64748b", display:"flex", gap:12 }}>
+                        <div style={{ fontSize:11, color:"#6b7280", display:"flex", gap:12 }}>
                           <span>발주 {o.orderedAt||"-"}</span>
                           <span>납기예정 {o.expectedAt||"-"}</span>
                         </div>
                         <div style={{ marginTop:8, display:"flex", justifyContent:"flex-end" }}>
-                          <SBtn onClick={()=>delGO(o.id)} color="#7f1d1d">🗑 삭제</SBtn>
+                          <SBtn onClick={()=>delGO(o.id)} color="#fee2e2">🗑 삭제</SBtn>
                         </div>
                       </div>
                     );
@@ -5399,25 +5443,25 @@ function GroupOrdersPage({ db }) {
                 </div>
               /* PC 테이블 */
               : <div style={GS.tbl}>
-                  <div style={{ display:"grid", gridTemplateColumns:"130px 150px 1fr 80px 110px 110px 110px 90px", gap:6, padding:"9px 14px", background:"#0b0f1a", fontSize:10, fontWeight:600, color:"#64748b", textTransform:"uppercase", letterSpacing:"0.4px" }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"130px 150px 1fr 80px 110px 110px 110px 90px", gap:6, padding:"9px 14px", background:"#f3f4f6", fontSize:10, fontWeight:600, color:"#6b7280", textTransform:"uppercase", letterSpacing:"0.4px" }}>
                     <span>거래처명</span><span>유니폼명</span><span>메모</span><span style={{textAlign:"center"}}>수량</span>
                     <span style={{textAlign:"center"}}>발주일</span><span style={{textAlign:"center"}}>예상납기</span><span style={{textAlign:"center"}}>실제입고일</span><span style={{textAlign:"center"}}>관리</span>
                   </div>
                   {arrived.map(o => {
                     const onTime = o.expectedAt && o.arrivedAt ? o.arrivedAt <= o.expectedAt : null;
                     return (
-                      <div key={o.id} style={{ display:"grid", gridTemplateColumns:"130px 150px 1fr 80px 110px 110px 110px 90px", gap:6, padding:"9px 14px", borderTop:"1px solid #1e293b", alignItems:"center", fontSize:12, background:"rgba(16,185,129,0.02)" }}>
+                      <div key={o.id} style={{ display:"grid", gridTemplateColumns:"130px 150px 1fr 80px 110px 110px 110px 90px", gap:6, padding:"9px 14px", borderTop:"1px solid #e5e7eb", alignItems:"center", fontSize:12, background:"rgba(16,185,129,0.02)" }}>
                         <span style={{ fontWeight:600 }}>{o.customer||"-"}</span>
-                        <span style={{ color:"#94a3b8" }}>{o.uniformName||"-"}</span>
-                        <span style={{ fontSize:11, color:"#64748b" }}>{o.memo||"-"}</span>
+                        <span style={{ color:"#4b5563" }}>{o.uniformName||"-"}</span>
+                        <span style={{ fontSize:11, color:"#6b7280" }}>{o.memo||"-"}</span>
                         <span style={{ textAlign:"center", fontWeight:600 }}>{o.qty||"-"}벌</span>
-                        <span style={{ textAlign:"center", fontSize:11, color:"#64748b" }}>{o.orderedAt||"-"}</span>
-                        <span style={{ textAlign:"center", fontSize:11, color:"#64748b" }}>{o.expectedAt||"-"}</span>
+                        <span style={{ textAlign:"center", fontSize:11, color:"#6b7280" }}>{o.orderedAt||"-"}</span>
+                        <span style={{ textAlign:"center", fontSize:11, color:"#6b7280" }}>{o.expectedAt||"-"}</span>
                         <span style={{ textAlign:"center" }}>
-                          <span style={{ fontWeight:600, color:"#10b981" }}>{o.arrivedAt||"-"}</span>
-                          {onTime !== null && <span style={{ marginLeft:5, fontSize:10, color:onTime?"#6ee7b7":"#fca5a5" }}>{onTime?"✓ 정시":"⚠ 지연"}</span>}
+                          <span style={{ fontWeight:600, color:"#059669" }}>{o.arrivedAt||"-"}</span>
+                          {onTime !== null && <span style={{ marginLeft:5, fontSize:10, color:onTime?"#047857":"#b91c1c" }}>{onTime?"✓ 정시":"⚠ 지연"}</span>}
                         </span>
-                        <div style={{ textAlign:"center" }}><SBtn onClick={()=>delGO(o.id)} color="#7f1d1d">🗑</SBtn></div>
+                        <div style={{ textAlign:"center" }}><SBtn onClick={()=>delGO(o.id)} color="#fee2e2">🗑</SBtn></div>
                       </div>
                     );
                   })}
@@ -5543,7 +5587,7 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
   };
 
   const tabSt = act => ({padding:"6px 12px",borderRadius:7,fontSize:12,fontWeight:600,cursor:"pointer",border:"none",
-    background:act?"#1d4ed8":"#1e293b",color:act?"#fff":"#94a3b8"});
+    background:act?"#1d4ed8":"#ffffff",color:act?"#fff":"#4b5563"});
   const selSt = {...GS.inp,fontSize:13,padding:"8px 10px"};
 
   return (
@@ -5551,7 +5595,7 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
 
       {/* ── 거래처 섹션 ── */}
       <div style={{marginBottom:14}}>
-        <div style={{fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:8}}>거래처</div>
+        <div style={{fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:8}}>거래처</div>
         <div style={{display:"flex",gap:6,marginBottom:10}}>
           <button style={tabSt(agMode==="existing")} onClick={()=>setAgMode("existing")}>기존 거래처</button>
           <button style={tabSt(agMode==="new")} onClick={()=>setAgMode("new")}>+ 신규 등록</button>
@@ -5570,8 +5614,8 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
           </div>
         )}
         {agMode==="new" && (
-          <div style={{background:"#0d1117",borderRadius:8,padding:"12px",border:"1px solid #1e293b",marginBottom:8}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>📋 신규 거래처 — 등록 시 거래처 관리에 자동 저장</div>
+          <div style={{background:"#ffffff",borderRadius:8,padding:"12px",border:"1px solid #e5e7eb",marginBottom:8}}>
+            <div style={{fontSize:11,color:"#6b7280",marginBottom:8}}>📋 신규 거래처 — 등록 시 거래처 관리에 자동 저장</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
               <MFR label="거래처명 *">
                 <input style={GS.inp} value={newAg.name} onChange={e=>setNewAg(p=>({...p,name:e.target.value}))} placeholder="동호회명"/>
@@ -5595,14 +5639,14 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
       {/* ── 유니폼 항목 (다중) ── */}
       <div style={{marginBottom:14}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-          <span style={{fontSize:12,color:"#94a3b8",fontWeight:500}}>유니폼 항목</span>
-          <SBtn onClick={addUItem} color="#065f46">+ 항목 추가</SBtn>
+          <span style={{fontSize:12,color:"#4b5563",fontWeight:500}}>유니폼 항목</span>
+          <SBtn onClick={addUItem} color="#a7f3d0">+ 항목 추가</SBtn>
         </div>
         {uItems.map((it,idx)=>(
-          <div key={it.lid} style={{background:"#1e293b",borderRadius:8,border:"1px solid #334155",padding:"10px 12px",marginBottom:8}}>
+          <div key={it.lid} style={{background:"#ffffff",borderRadius:8,border:"1px solid #d9dde3",padding:"10px 12px",marginBottom:8}}>
             <div style={{display:"flex",gap:8,alignItems:"flex-start",flexWrap:"wrap"}}>
               <div style={{flex:2,minWidth:140}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>유니폼</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>유니폼</div>
                 <select style={selSt} value={it.uniformId}
                   onChange={e=>updateUItem(it.lid,"uniformId",e.target.value)}>
                   <option value="">직접 입력</option>
@@ -5615,37 +5659,37 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
                 )}
               </div>
               <div style={{flex:1,minWidth:80}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>색상</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>색상</div>
                 <input style={selSt} value={it.color} onChange={e=>updateUItem(it.lid,"color",e.target.value)} placeholder="예) 레드"/>
               </div>
               <div style={{minWidth:80}}>
-                <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>수량</div>
+                <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>수량</div>
                 <div style={{display:"flex",alignItems:"center",gap:4}}>
-                  <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
+                  <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Math.max(1,Number(it.qty)-1))}>−</button>
                   <input type="number" style={{...selSt,width:56,textAlign:"center"}} value={it.qty} min={1}
                     onChange={e=>updateUItem(it.lid,"qty",Number(e.target.value)||"")}/>
-                  <button style={{width:28,height:32,background:"#374151",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Number(it.qty||0)+1)}>+</button>
+                  <button style={{width:28,height:32,background:"#64748b",border:"none",color:"white",borderRadius:5,cursor:"pointer",fontSize:16}} onClick={()=>updateUItem(it.lid,"qty",Number(it.qty||0)+1)}>+</button>
                 </div>
               </div>
               {it.shopPrice>0 && (
                 <div style={{minWidth:80}}>
-                  <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>단체복가</div>
-                  <div style={{fontSize:12,color:"#f59e0b",fontWeight:600,paddingTop:8}}>{Number(it.shopPrice).toLocaleString()}원</div>
+                  <div style={{fontSize:10,color:"#6b7280",marginBottom:3}}>단체복가</div>
+                  <div style={{fontSize:12,color:"#d97706",fontWeight:600,paddingTop:8}}>{Number(it.shopPrice).toLocaleString()}원</div>
                 </div>
               )}
               {uItems.length>1 && (
-                <button onClick={()=>removeUItem(it.lid)} style={{background:"#7f1d1d",border:"none",color:"white",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end"}}>✕</button>
+                <button onClick={()=>removeUItem(it.lid)} style={{background:"#fee2e2",border:"none",color:"#111827",borderRadius:6,padding:"0 8px",height:32,cursor:"pointer",fontSize:14,alignSelf:"flex-end"}}>✕</button>
               )}
             </div>
           </div>
         ))}
         {/* 명단접수 이상: 매출 합산 */}
         {showAmount && totalQty>0 && (
-          <div style={{background:"rgba(245,158,11,0.08)",border:"1px solid #f59e0b",borderRadius:8,padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <span style={{fontSize:12,color:"#94a3b8"}}>단체복가 기준 매출 합산</span>
+          <div style={{background:"rgba(245,158,11,0.08)",border:"1px solid #d97706",borderRadius:8,padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{fontSize:12,color:"#4b5563"}}>단체복가 기준 매출 합산</span>
             <div style={{textAlign:"right"}}>
-              <div style={{fontSize:14,fontWeight:700,color:"#fcd34d"}}>{totalAmount.toLocaleString()}원</div>
-              <div style={{fontSize:10,color:"#64748b"}}>총 {totalQty}벌</div>
+              <div style={{fontSize:14,fontWeight:700,color:"#92400e"}}>{totalAmount.toLocaleString()}원</div>
+              <div style={{fontSize:10,color:"#6b7280"}}>총 {totalQty}벌</div>
             </div>
           </div>
         )}
@@ -5653,23 +5697,23 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
 
       {/* ── 시안 불러오기 ── */}
       <div style={{marginBottom:14}}>
-        <div style={{fontSize:12,color:"#94a3b8",fontWeight:500,marginBottom:8}}>
+        <div style={{fontSize:12,color:"#4b5563",fontWeight:500,marginBottom:8}}>
           등판 시안 연결
-          <span style={{fontSize:10,color:"#475569",marginLeft:6}}>(등판 시안 제작에서 저장된 시안 선택)</span>
+          <span style={{fontSize:10,color:"#9ca3af",marginLeft:6}}>(등판 시안 제작에서 저장된 시안 선택)</span>
         </div>
         {saves.length===0
-          ? <div style={{fontSize:11,color:"#475569",padding:"8px 12px",background:"#1e293b",borderRadius:6}}>저장된 시안 없음 — 등판 시안 제작 탭에서 먼저 저장해주세요</div>
+          ? <div style={{fontSize:11,color:"#9ca3af",padding:"8px 12px",background:"#ffffff",borderRadius:6}}>저장된 시안 없음 — 등판 시안 제작 탭에서 먼저 저장해주세요</div>
           : (
             <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
               {saves.map(sv=>{
                 const sel = selDesigns.some(d=>d.key===sv.key);
                 return (
                   <div key={sv.key} onClick={()=>toggleDesign(sv)}
-                    style={{padding:"6px 10px",borderRadius:7,cursor:"pointer",border:`1px solid ${sel?"#8b5cf6":"#334155"}`,
-                      background:sel?"rgba(139,92,246,0.15)":"#1e293b",fontSize:11,
-                      color:sel?"#c4b5fd":"#94a3b8",userSelect:"none"}}>
+                    style={{padding:"6px 10px",borderRadius:7,cursor:"pointer",border:`1px solid ${sel?"#8b5cf6":"#d9dde3"}`,
+                      background:sel?"rgba(139,92,246,0.15)":"#ffffff",fontSize:11,
+                      color:sel?"#6d28d9":"#4b5563",userSelect:"none"}}>
                     {sel?"☑":"☐"} {sv.custName}
-                    {sv.savedAt && <span style={{fontSize:9,color:"#475569",marginLeft:4}}>{sv.savedAt}</span>}
+                    {sv.savedAt && <span style={{fontSize:9,color:"#9ca3af",marginLeft:4}}>{sv.savedAt}</span>}
                   </div>
                 );
               })}
@@ -5677,7 +5721,7 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
           )
         }
         {selDesigns.length>0 && (
-          <div style={{marginTop:6,fontSize:11,color:"#c4b5fd"}}>
+          <div style={{marginTop:6,fontSize:11,color:"#6d28d9"}}>
             ✓ 선택된 시안: {selDesigns.map(d=>d.custName).join(", ")}
           </div>
         )}
@@ -5688,9 +5732,9 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
         <div style={GS.chips}>
           {GO_STEPS.map(st=>(
             <div key={st.key} style={{padding:"4px 9px",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:500,userSelect:"none",
-              background:status===st.key?st.bg:"#1e293b",
-              border:`1px solid ${status===st.key?st.color:"#334155"}`,
-              color:status===st.key?st.color:"#94a3b8"
+              background:status===st.key?st.bg:"#ffffff",
+              border:`1px solid ${status===st.key?st.color:"#d9dde3"}`,
+              color:status===st.key?st.color:"#4b5563"
             }} onClick={()=>setStatus(st.key)}>{st.label}</div>
           ))}
         </div>
@@ -5717,11 +5761,11 @@ function GOModal({ initial, uniforms=[], agencies=[], onClose, onSave }) {
           onChange={e=>setMemo(e.target.value)} placeholder="색상 옵션, 특이사항, 등판 내용 등"/>
       </MFR>
 
-      {err && <div style={{color:"#f87171",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
+      {err && <div style={{color:"#dc2626",fontSize:12,marginBottom:8,padding:"6px 10px",background:"rgba(239,68,68,0.1)",borderRadius:6}}>⚠️ {err}</div>}
 
       <div style={GS.mBtns}>
-        <SBtn onClick={handleSave} color="#f59e0b" full>{initial?"수정 저장":"등록"}</SBtn>
-        <SBtn onClick={onClose} color="#374151" full>취소</SBtn>
+        <SBtn onClick={handleSave} color="#d97706" full>{initial?"수정 저장":"등록"}</SBtn>
+        <SBtn onClick={onClose} color="#64748b" full>취소</SBtn>
       </div>
     </Modal>
   );
@@ -5757,22 +5801,22 @@ function AutoSaleModal({ order, onClose, onSave, onSkip }) {
   return (
     <Modal title="🎉 입고 완료 — 매출 자동 등록" onClose={onSkip} wide>
       {/* 주문 요약 */}
-      <div style={{background:"rgba(16,185,129,0.08)",border:"1px solid #10b981",borderRadius:10,padding:"12px 14px",marginBottom:16}}>
+      <div style={{background:"rgba(16,185,129,0.08)",border:"1px solid #059669",borderRadius:10,padding:"12px 14px",marginBottom:16}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
           <span style={{fontSize:20}}>✅</span>
-          <span style={{fontWeight:700,fontSize:14,color:"#6ee7b7"}}>입고 완료!</span>
+          <span style={{fontWeight:700,fontSize:14,color:"#047857"}}>입고 완료!</span>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,fontSize:12,color:"#94a3b8"}}>
-          <span>거래처: <b style={{color:"#f1f5f9"}}>{order.customer}</b></span>
-          <span>유니폼: <b style={{color:"#f1f5f9"}}>{order.uniformName||"-"}</b></span>
-          <span>수량: <b style={{color:"#f1f5f9"}}>{order.qty||"-"}벌</b></span>
-          <span>입고일: <b style={{color:"#f1f5f9"}}>{td()}</b></span>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,fontSize:12,color:"#4b5563"}}>
+          <span>거래처: <b style={{color:"#111827"}}>{order.customer}</b></span>
+          <span>유니폼: <b style={{color:"#111827"}}>{order.uniformName||"-"}</b></span>
+          <span>수량: <b style={{color:"#111827"}}>{order.qty||"-"}벌</b></span>
+          <span>입고일: <b style={{color:"#111827"}}>{td()}</b></span>
         </div>
       </div>
 
-      <div style={{fontSize:12,color:"#94a3b8",marginBottom:12,display:"flex",alignItems:"center",gap:6}}>
+      <div style={{fontSize:12,color:"#4b5563",marginBottom:12,display:"flex",alignItems:"center",gap:6}}>
         <span style={{fontSize:16}}>💡</span>
-        매출 정보를 입력하고 <b style={{color:"#f1f5f9"}}>매출 등록</b>을 누르면 매출 관리에 자동 반영됩니다.
+        매출 정보를 입력하고 <b style={{color:"#111827"}}>매출 등록</b>을 누르면 매출 관리에 자동 반영됩니다.
       </div>
 
       <div style={GS.fGrid}>
@@ -5791,9 +5835,9 @@ function AutoSaleModal({ order, onClose, onSave, onSkip }) {
         </MFR>
       </div>
       {(f.sales||f.cost) && (
-        <div style={{display:"flex",justifyContent:"space-between",background:"#0b0f1a",borderRadius:8,padding:"8px 14px",marginBottom:10}}>
-          <span style={{fontSize:12,color:"#64748b"}}>순이익</span>
-          <span style={{fontWeight:700,fontSize:14,color:profit>=0?"#10b981":"#ef4444"}}>{won(profit)}</span>
+        <div style={{display:"flex",justifyContent:"space-between",background:"#f3f4f6",borderRadius:8,padding:"8px 14px",marginBottom:10}}>
+          <span style={{fontSize:12,color:"#6b7280"}}>순이익</span>
+          <span style={{fontWeight:700,fontSize:14,color:profit>=0?"#059669":"#ef4444"}}>{won(profit)}</span>
         </div>
       )}
       <div style={GS.fGrid}>
@@ -5811,8 +5855,8 @@ function AutoSaleModal({ order, onClose, onSave, onSkip }) {
       </div>
 
       <div style={GS.mBtns}>
-        <SBtn onClick={()=>onSave(f)} color="#10b981" full>✅ 매출 등록</SBtn>
-        <SBtn onClick={onSkip} color="#374151" full>나중에 등록</SBtn>
+        <SBtn onClick={()=>onSave(f)} color="#059669" full>✅ 매출 등록</SBtn>
+        <SBtn onClick={onSkip} color="#64748b" full>나중에 등록</SBtn>
       </div>
     </Modal>
   );
@@ -5878,12 +5922,12 @@ function TiBotFloat({ open, onToggle, isMobile }) {
           right: isMobile ? 0 : 24,
           width: isMobile ? "100vw" : 380,
           height: isMobile ? `calc(100vh - ${winBottom}px)` : 560,
-          background:"#111827",
-          border: isMobile ? "none" : "1px solid #1e293b",
+          background:"#ffffff",
+          border: isMobile ? "none" : "1px solid #e5e7eb",
           borderRadius: isMobile ? "20px 20px 0 0" : 18,
           display:"flex", flexDirection:"column",
           overflow:"hidden", zIndex:1000,
-          boxShadow:"0 24px 64px rgba(0,0,0,0.8), 0 0 0 1px rgba(59,130,246,0.1)",
+          boxShadow:"0 24px 64px rgba(15,23,42,0.10), 0 0 0 1px rgba(15,23,42,0.10)",
         }}>
           <TiBotWindow onClose={onToggle}/>
         </div>
@@ -5891,7 +5935,7 @@ function TiBotFloat({ open, onToggle, isMobile }) {
       <button className="tibot-fab" onClick={onToggle} style={{
         position:"fixed", bottom: botBottom, right: 24,
         width:52, height:52, borderRadius:"50%",
-        background: open ? "linear-gradient(135deg,#374151,#1e293b)" : "linear-gradient(135deg,#2563eb,#1d4ed8)",
+        background: open ? "#64748b" : "#2563eb",
         border:"none", cursor:"pointer",
         fontSize: open ? 20 : 26,
         display:"flex", alignItems:"center", justifyContent:"center",
@@ -5913,17 +5957,17 @@ function TiBotTooltip() {
   return (
     <div style={{
       position:"fixed", bottom:88, right:82,
-      background:"#1e293b", border:"1px solid #3b82f6",
+      background:"#ffffff", border:"1px solid #3b82f6",
       borderRadius:10, padding:"8px 12px",
-      fontSize:12, color:"#93c5fd", fontWeight:500,
+      fontSize:12, color:"#1d4ed8", fontWeight:500,
       zIndex:1001, whiteSpace:"nowrap",
-      boxShadow:"0 4px 16px rgba(0,0,0,0.4)", pointerEvents:"none",
+      boxShadow:"0 4px 16px rgba(15,23,42,0.10)", pointerEvents:"none",
       animation:"tibot-fadein 0.3s ease",
     }}>
       🏓 사용법이 궁금하면 물어보세요!
       <div style={{
         position:"absolute", bottom:-6, right:16,
-        width:10, height:10, background:"#1e293b",
+        width:10, height:10, background:"#ffffff",
         border:"1px solid #3b82f6", borderTop:"none", borderLeft:"none",
         transform:"rotate(45deg)",
       }}/>
@@ -5983,48 +6027,48 @@ function TiBotWindow({ onClose }) {
     <>
       <div style={{
         display:"flex", alignItems:"center", justifyContent:"space-between",
-        padding:"13px 16px", borderBottom:"1px solid #1e293b",
-        background:"linear-gradient(135deg,#0d1117,#111827)", flexShrink:0,
+        padding:"13px 16px", borderBottom:"1px solid #e5e7eb",
+        background:"#ffffff", flexShrink:0,
       }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ width:34, height:34, borderRadius:10, background:"linear-gradient(135deg,#1d4ed8,#2563eb)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, boxShadow:"0 3px 10px rgba(37,99,235,0.45)" }}>🏓</div>
+          <div style={{ width:34, height:34, borderRadius:10, background:"#1d4ed8", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, boxShadow:"0 3px 10px rgba(15,23,42,0.10)" }}>🏓</div>
           <div>
-            <div style={{ fontSize:13, fontWeight:700, color:"#f1f5f9", letterSpacing:"-0.3px" }}>티봇 TiBot</div>
+            <div style={{ fontSize:13, fontWeight:700, color:"#111827", letterSpacing:"-0.3px" }}>티봇 TiBot</div>
             <div style={{ display:"flex", alignItems:"center", gap:4, marginTop:1 }}>
-              <span style={{ width:6, height:6, borderRadius:"50%", background:"#10b981", boxShadow:"0 0 5px #10b981", animation:"tibot-pulse 2s infinite", display:"block" }}/>
-              <span style={{ fontSize:10, color:"#64748b" }}>사용가이드 AI</span>
+              <span style={{ width:6, height:6, borderRadius:"50%", background:"#059669", boxShadow:"0 0 5px #059669", animation:"tibot-pulse 2s infinite", display:"block" }}/>
+              <span style={{ fontSize:10, color:"#6b7280" }}>사용가이드 AI</span>
             </div>
           </div>
         </div>
         <div style={{ display:"flex", gap:5 }}>
-          <button onClick={reset} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid #334155", color:"#64748b", borderRadius:7, padding:"4px 9px", cursor:"pointer", fontSize:11 }}>↺</button>
-          <button onClick={onClose} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid #334155", color:"#64748b", borderRadius:7, padding:"4px 9px", cursor:"pointer", fontSize:16, lineHeight:1 }}>✕</button>
+          <button onClick={reset} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid #d9dde3", color:"#6b7280", borderRadius:7, padding:"4px 9px", cursor:"pointer", fontSize:11 }}>↺</button>
+          <button onClick={onClose} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid #d9dde3", color:"#6b7280", borderRadius:7, padding:"4px 9px", cursor:"pointer", fontSize:16, lineHeight:1 }}>✕</button>
         </div>
       </div>
 
-      <div style={{ flex:1, overflowY:"auto", padding:"14px 14px 8px", display:"flex", flexDirection:"column", gap:10, scrollbarWidth:"thin", scrollbarColor:"#1e293b transparent" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"14px 14px 8px", display:"flex", flexDirection:"column", gap:10, scrollbarWidth:"thin", scrollbarColor:"#ffffff transparent" }}>
         {messages.map((m, i) => <TiBotBubble key={i} msg={m} />)}
         {loading && (
           <div style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
             <TiBotAvatar />
-            <div style={{ background:"#1e293b", borderRadius:"4px 12px 12px 12px", border:"1px solid #334155", padding:"11px 14px", display:"flex", gap:4, alignItems:"center" }}>
+            <div style={{ background:"#ffffff", borderRadius:"4px 12px 12px 12px", border:"1px solid #d9dde3", padding:"11px 14px", display:"flex", gap:4, alignItems:"center" }}>
               {[0,1,2].map(j => <span key={j} style={{ width:6, height:6, borderRadius:"50%", background:"#3b82f6", display:"block", animation:`tibot-bounce 1.2s ${j*0.2}s infinite` }}/>)}
             </div>
           </div>
         )}
         {showQuick && !loading && (
           <div style={{ marginTop:4 }}>
-            <div style={{ fontSize:10, color:"#4b5563", textAlign:"center", marginBottom:7 }}>자주 묻는 질문</div>
+            <div style={{ fontSize:10, color:"#9ca3af", textAlign:"center", marginBottom:7 }}>자주 묻는 질문</div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:5 }}>
               {TIBOT_QUICK.map((q,i) => (
                 <button key={i} onClick={()=>send(q.text)} style={{
-                  background:"rgba(30,41,59,0.8)", border:"1px solid #334155", borderRadius:9,
-                  padding:"8px 9px", color:"#94a3b8", fontSize:10, cursor:"pointer",
+                  background:"rgba(30,41,59,0.8)", border:"1px solid #d9dde3", borderRadius:9,
+                  padding:"8px 9px", color:"#4b5563", fontSize:10, cursor:"pointer",
                   textAlign:"left", lineHeight:1.4, transition:"all 0.15s",
                   display:"flex", alignItems:"flex-start", gap:5,
                 }}
-                  onMouseEnter={e=>{e.currentTarget.style.background="rgba(59,130,246,0.12)";e.currentTarget.style.borderColor="#3b82f6";e.currentTarget.style.color="#93c5fd";}}
-                  onMouseLeave={e=>{e.currentTarget.style.background="rgba(30,41,59,0.8)";e.currentTarget.style.borderColor="#334155";e.currentTarget.style.color="#94a3b8";}}
+                  onMouseEnter={e=>{e.currentTarget.style.background="rgba(59,130,246,0.12)";e.currentTarget.style.borderColor="#3b82f6";e.currentTarget.style.color="#1d4ed8";}}
+                  onMouseLeave={e=>{e.currentTarget.style.background="rgba(30,41,59,0.8)";e.currentTarget.style.borderColor="#d9dde3";e.currentTarget.style.color="#4b5563";}}
                 >
                   <span style={{ fontSize:12, flexShrink:0 }}>{q.icon}</span>
                   <span>{q.text}</span>
@@ -6036,23 +6080,23 @@ function TiBotWindow({ onClose }) {
         <div ref={bottomRef}/>
       </div>
 
-      <div style={{ padding:"10px 12px 14px", borderTop:"1px solid #1e293b", background:"#0d1117", flexShrink:0 }}>
-        <div style={{ display:"flex", gap:7, alignItems:"flex-end", background:"#1e293b", border:"1px solid #334155", borderRadius:12, padding:"7px 7px 7px 12px" }}>
+      <div style={{ padding:"10px 12px 14px", borderTop:"1px solid #e5e7eb", background:"#ffffff", flexShrink:0 }}>
+        <div style={{ display:"flex", gap:7, alignItems:"flex-end", background:"#ffffff", border:"1px solid #d9dde3", borderRadius:12, padding:"7px 7px 7px 12px" }}>
           <textarea ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={handleKey}
             placeholder="사용법을 물어보세요... (Enter 전송)" disabled={loading} rows={1}
-            style={{ flex:1, background:"transparent", border:"none", color:"#f1f5f9", fontSize:13, outline:"none", resize:"none", lineHeight:1.5, maxHeight:80, overflowY:"auto", fontFamily:"inherit" }}
+            style={{ flex:1, background:"transparent", border:"none", color:"#111827", fontSize:13, outline:"none", resize:"none", lineHeight:1.5, maxHeight:80, overflowY:"auto", fontFamily:"inherit" }}
             onInput={e=>{ e.target.style.height="auto"; e.target.style.height=Math.min(e.target.scrollHeight,80)+"px"; }}
           />
           <button onClick={()=>send()} disabled={loading || !input.trim()} style={{
             width:32, height:32, borderRadius:9, border:"none",
-            background: input.trim()&&!loading ? "linear-gradient(135deg,#2563eb,#1d4ed8)" : "#374151",
+            background: input.trim()&&!loading ? "#2563eb" : "#64748b",
             color:"white", cursor:input.trim()&&!loading?"pointer":"default",
             fontSize:14, display:"flex", alignItems:"center", justifyContent:"center",
             flexShrink:0, transition:"all 0.15s",
             boxShadow: input.trim()&&!loading ? "0 3px 10px rgba(37,99,235,0.45)" : "none",
           }}>{loading?"⏳":"↑"}</button>
         </div>
-        <div style={{ fontSize:10, color:"#374151", textAlign:"center", marginTop:6 }}>티밸런스 AI 가이드 · 답변은 참고용입니다</div>
+        <div style={{ fontSize:10, color:"#64748b", textAlign:"center", marginTop:6 }}>티밸런스 AI 가이드 · 답변은 참고용입니다</div>
       </div>
     </>
   );
@@ -6060,7 +6104,7 @@ function TiBotWindow({ onClose }) {
 
 function TiBotAvatar() {
   return (
-    <div style={{ width:28, height:28, borderRadius:8, flexShrink:0, background:"linear-gradient(135deg,#1d4ed8,#2563eb)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, boxShadow:"0 2px 8px rgba(37,99,235,0.35)" }}>🏓</div>
+    <div style={{ width:28, height:28, borderRadius:8, flexShrink:0, background:"#1d4ed8", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, boxShadow:"0 2px 8px rgba(15,23,42,0.10)" }}>🏓</div>
   );
 }
 
@@ -6072,9 +6116,9 @@ function TiBotBubble({ msg }) {
       if (li > 0) parts.push(<br key={`br${li}`}/>);
       line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).forEach((seg, si) => {
         if (seg.startsWith("**") && seg.endsWith("**"))
-          parts.push(<strong key={`${li}${si}`} style={{ color:"#f1f5f9", fontWeight:700 }}>{seg.slice(2,-2)}</strong>);
+          parts.push(<strong key={`${li}${si}`} style={{ color:"#111827", fontWeight:700 }}>{seg.slice(2,-2)}</strong>);
         else if (seg.startsWith("`") && seg.endsWith("`"))
-          parts.push(<code key={`${li}${si}`} style={{ background:"#0b0f1a", borderRadius:4, padding:"1px 4px", fontSize:11, color:"#93c5fd", fontFamily:"monospace" }}>{seg.slice(1,-1)}</code>);
+          parts.push(<code key={`${li}${si}`} style={{ background:"#f3f4f6", borderRadius:4, padding:"1px 4px", fontSize:11, color:"#1d4ed8", fontFamily:"monospace" }}>{seg.slice(1,-1)}</code>);
         else parts.push(seg);
       });
     });
@@ -6085,17 +6129,17 @@ function TiBotBubble({ msg }) {
       {isBot && <TiBotAvatar />}
       <div style={{
         maxWidth:"80%",
-        background: isBot ? "#1e293b" : "linear-gradient(135deg,#2563eb,#1d4ed8)",
+        background: isBot ? "#ffffff" : "#2563eb",
         borderRadius: isBot ? "4px 12px 12px 12px" : "12px 4px 12px 12px",
-        border: isBot ? "1px solid #334155" : "none",
-        padding:"10px 13px", fontSize:12, color:isBot?"#cbd5e1":"white",
+        border: isBot ? "1px solid #d9dde3" : "none",
+        padding:"10px 13px", fontSize:12, color:isBot?"#374151":"white",
         lineHeight:1.65,
         boxShadow: isBot ? "none" : "0 3px 14px rgba(37,99,235,0.3)",
       }}>
         {parseText(msg.content)}
       </div>
       {!isBot && (
-        <div style={{ width:28, height:28, borderRadius:8, flexShrink:0, background:"#374151", border:"1px solid #4b5563", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>👤</div>
+        <div style={{ width:28, height:28, borderRadius:8, flexShrink:0, background:"#64748b", border:"1px solid #9ca3af", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>👤</div>
       )}
     </div>
   );
