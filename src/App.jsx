@@ -163,6 +163,37 @@ const fileDel = (key, n) => Promise.all(Array.from({ length: n||0 }, (_, i) =>
 
 // 일러스트에서 옮긴 시안(레이어 id가 A로 시작)은 포토샵 원본보다 아래에 들어가 있어서, 열 때 한 번 올려 줌. up 표시가 있으면 이미 올린 것
 const loadDesign = async k => {
+  const d=await loadShifted(k);
+  return d?.layers?.length ? {...d,layers:(await Promise.all(d.layers.map(splitRows))).flat()} : d;
+};
+// 로고·이름·큰 로고가 한 장으로 붙은 그림을 빈 가로줄 기준으로 줄별 그림으로 나눔. 한 줄짜리는 그대로라서 여러 번 돌려도 같음
+// ponytail: 빈 줄만 보고 나눔. 줄 사이가 붙어 있거나 옆으로 나란한 그림은 못 나눔 → 그때는 원본에서 따로 내보내야 함
+const splitRows = async l => {
+  if(l.type!=="logo" || !(l.height>=60) || !/^data:image\/(png|webp)/.test(l.src||"")) return l;
+  const img=new Image(); img.src=l.src; await img.decode().catch(()=>{});
+  const W=img.naturalWidth, H=img.naturalHeight; if(!W||!H) return l;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const ctx=cv.getContext("2d",{willReadFrequently:true}); ctx.drawImage(img,0,0);
+  const px=ctx.getImageData(0,0,W,H).data, ink=y=>{ for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>24) return true; return false; };
+  const ext=([y0,y1])=>{ let x0=W,x1=0; for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; } return x1-x0+1; };
+  let bands=[], s=-1;
+  for(let y=0;y<=H;y++){ const on=y<H&&ink(y); if(on&&s<0) s=y; if(!on&&s>=0){ bands.push([s,y]); s=-1; } }
+  // 글자 안의 좁은 틈(ㅎ·i 같은)은 줄 사이가 아니라서 다시 붙임: 틈이 화면 4px 또는 위아래 줄 높이의 30%보다 좁으면 한 줄
+  const k=l.height/H;
+  for(let i=1;i<bands.length;){ const [a,b]=[bands[i-1],bands[i]], gap=b[0]-a[1];
+    const h=Math.min(a[1]-a[0],b[1]-b[0]), wa=ext(a), wb=ext(b);
+    // 로고 위에 뜬 점처럼 폭이 훨씬 좁은 조각이 가까이 있으면 같은 그림의 일부
+    if(gap*k<Math.max(4,.3*h*k) || (gap<h && Math.min(wa,wb)<.4*Math.max(wa,wb))){ bands.splice(i-1,2,[a[0],b[1]]); i=Math.max(1,i-1); } else i++; }
+  if(bands.length<2) return l;
+  return bands.map(([y0,y1],i)=>{
+    let x0=W, x1=0;
+    for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>24){ if(x<x0) x0=x; if(x>x1) x1=x; }
+    const c=document.createElement("canvas"); c.width=x1-x0+1; c.height=y1-y0;
+    c.getContext("2d").drawImage(cv,x0,y0,c.width,c.height,0,0,c.width,c.height);
+    return {...l,id:`${l.id}_${i}`,src:c.toDataURL("image/webp",.95),x:l.x+x0*l.width/W,y:l.y+y0*k,width:c.width*l.width/W,height:c.height*k};
+  });
+};
+const loadShifted = async k => {
   const d=await ld(`ds:cust:${k}`,null), ls=d?.layers;
   if(!ls?.length || String(ls[0].id)[0]!=="A" || ls[0].up) return d;
   // 3줄은 16, 나머지는 29 올리고, 그래도 낮으면 포토샵 시안 범위(윗줄 110)까지 올림. 로고 파일·발매트는 등판이 아니라서 그대로
@@ -1576,7 +1607,7 @@ const selectFromLib = (name) => {
                   <div style={{fontSize:13,color:"#6b7280",marginTop:4}}>명단을 붙여넣으면 늘 쓰던 유니폼주문서 엑셀 양식에 채워서 내려받아요.</div>
                 </div>
                 <div style={{position:"relative"}}>
-                  <button title="설정 (API 키)" aria-label="설정" style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>⚙</button>
+                  <button title="설정 (API 키)" aria-label="설정" style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>⚙ API 키 설정</button>
                   {fo.keyEdit && <form style={{position:"absolute",right:0,top:"calc(100% + 8px)",zIndex:5,width:340,background:"#ffffff",border:"1px solid #d9dde3",borderRadius:12,padding:14,boxShadow:"0 8px 24px rgba(0,0,0,.12)",display:"flex",flexDirection:"column",gap:8}}
                     onSubmit={e=>{e.preventDefault(); setKey(e.target.k.value); setFo(f=>({...f,keyEdit:false,err:""}));}}>
                     <div style={{fontSize:13,fontWeight:700,color:"#111827"}}>Claude API 키</div>
