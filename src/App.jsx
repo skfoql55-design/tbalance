@@ -850,6 +850,9 @@ function DesignTool({db}) {
   const [selIds, setSelIds]   = useState(new Set()); // 멀티셀렉트용 Set
   const selIdsRef             = useRef(new Set());   // 동기 ref (onMM 콜백용)
   const [guides, setGuides]   = useState({v:null,h:null});
+  const [marq, setMarqS]      = useState(null);
+  const marqRef = useRef(null), skipClick = useRef(false);
+  const setMarq = m => { marqRef.current=m; setMarqS(m); };
   const [moving, setMoving]   = useState(false);
   const [editTxt, setEditTxt] = useState(null);
   const [zoom, setZoom]       = useState(1);
@@ -1132,19 +1135,21 @@ function DesignTool({db}) {
     toast("등판 2줄 레이아웃 추가!");
   };
 
-  // 스폰 등판: 스폰서 로고 위치용 텍스트 플레이스홀더 (추후 로고 레이어로 확장 예정)
-  const addSponBack = () => {
-    const id = nid();
-    const {family, weight} = getActiveFont();
-    setLayers(p=>[...p,{
-      id, type:"text", text:"SPONSOR",
-      x:BACK_X, y:BACK_Y+30,
-      fontSize:14, fontFamily:family, fontWeight:weight,
-      color:"#ffffff", strokeColor:"#000000", strokeWidth:0,
-      italic:false, letterSpacing:0, textAlign:"center", scaleX:1,
-    }]);
-    setSel(id); setRTab("props");
-    toast("스폰 등판 플레이스홀더 추가!");
+  // 스폰 등판: 저장된 "하반기 스폰 등판 예시" 시안의 레이어(앞판 로고, 등판 로고·이름·큰 로고)를 같은 자리에 그대로 놓음
+  // ponytail: 그 시안을 본으로 씀. 시안을 지우거나 고치면 여기도 바뀜 → 필요해지면 따로 떼어 보관
+  const SPON_KEY = "하반기 스폰 등판 예시_y14-3_터보(TURBO)_스카이블루";
+  const addSponBack = async () => {
+    const d=await loadDesign(SPON_KEY);
+    if(!d?.layers?.length){ toast("스폰 등판 본(하반기 스폰 등판 예시)을 찾지 못했어요",false); return; }
+    const f=getActiveFont();
+    const ls=await fitBoxLayers(d.layers.map(l=>/_1$/.test(String(l.id))&&l.type==="logo"
+      // 이름 줄은 그림(공 혜 정) 대신 같은 자리의 고칠 수 있는 글자로
+      ? { type:"text",text:"홍 길 동",fontFamily:f.family,fontWeight:f.weight,color:"#ffffff",strokeColor:"#000000",strokeWidth:0,italic:false,letterSpacing:0,textAlign:"center",box:{x:l.x,y:l.y,w:l.width,h:l.height} }
+      : l));
+    const add=ls.map(l=>({...l,id:nid()}));
+    pushHist(); setLayers(p=>[...p,...add]);
+    const name=add.find(l=>l.text==="홍 길 동"); if(name){ setSel(name.id); pickIds(new Set([name.id])); setRTab("props"); }
+    toast("스폰 등판을 놓았어요 · 이름을 더블클릭해서 고치세요");
   };
   // ── 목업 라이브러리: 여러 파일 추가
 const addToLib = async (files) => {
@@ -1259,7 +1264,8 @@ const selectFromLib = (name) => {
       nextIds = new Set(selIdsRef.current);
       nextIds.has(id) ? nextIds.delete(id) : nextIds.add(id);
     } else {
-      nextIds = new Set([id]);
+      // 이미 여러 개 골라 둔 것 중 하나를 잡으면 묶음 그대로 끌고, 안 끌고 떼면 그때 하나만 고름(onMU)
+      nextIds = selIdsRef.current.size>1 && selIdsRef.current.has(id) ? selIdsRef.current : new Set([id]);
     }
     setSelIds(nextIds);
     selIdsRef.current = nextIds;
@@ -1309,6 +1315,8 @@ const selectFromLib = (name) => {
     const cx = (e.clientX - rect.left)/s, cy = (e.clientY - rect.top)/s;
     let dx = cx - dragRef.current.sx,  dy = cy - dragRef.current.sy;
     const shiftNow = e.shiftKey || dragRef.current.shiftLock;
+    if(dragRef.current.marq){ setMarq({x:Math.min(cx,dragRef.current.sx),y:Math.min(cy,dragRef.current.sy),w:Math.abs(dx),h:Math.abs(dy)}); return; }
+    if(Math.abs(dx)+Math.abs(dy)>2) dragRef.current.moved=true;
     setMoving(true);
 
     if(dragRef.current.mode === "resize"){
@@ -1343,7 +1351,20 @@ const selectFromLib = (name) => {
         : { ...l, x: orig.ox + dx, y: orig.oy + dy }; // 일반: X·Y 동시
     }));
   }, []);
-  const onMU = useCallback(() => { dragRef.current = null; setMoving(false); setGuides({v:null,h:null}); }, []);
+  const onMU = useCallback(() => {
+    const d=dragRef.current;
+    if(d?.marq){
+      // 빈 곳에서 끈 네모에 걸친 것을 모두 고름
+      const rect=prevRef.current.getBoundingClientRect(), s=rect.width/prevRef.current.offsetWidth, m=marqRef.current, ids=new Set();
+      if(m && m.w+m.h>6){
+        prevRef.current.querySelectorAll("[data-lid]").forEach(el=>{ const r=el.getBoundingClientRect(), l=(r.left-rect.left)/s, t=(r.top-rect.top)/s;
+          if(l<m.x+m.w && l+r.width/s>m.x && t<m.y+m.h && t+r.height/s>m.y) ids.add(el.dataset.lid); });
+        skipClick.current=true; setSelIds(ids); selIdsRef.current=ids; setSel(ids.size?[...ids].at(-1):null);
+      }
+      setMarq(null);
+    } else if(d && !d.moved && !d.shiftLock && d.mode==="move" && selIdsRef.current.size>1){ const one=new Set([d.id]); setSelIds(one); selIdsRef.current=one; }
+    dragRef.current = null; setMoving(false); setGuides({v:null,h:null});
+  }, []);
   useEffect(()=>{ window.addEventListener("pointermove",onMM); window.addEventListener("pointerup",onMU); return()=>{ window.removeEventListener("pointermove",onMM); window.removeEventListener("pointerup",onMU); }; },[onMM,onMU]);
   const renderCanvas = async(scale=2, ls=layers, mk=mockup) => {
     await Promise.all(ls.filter(l=>l.type==="text").map(l=>document.fonts.load(`${l.fontWeight||"bold"} 20px ${l.fontFamily}`,l.text).catch(()=>{})));
@@ -1590,7 +1611,7 @@ const selectFromLib = (name) => {
   const removeSel = () => { const ids=selSet(); if(!ids.size) return; pushHist(); setLayers(layers.filter(l=>!ids.has(l.id))); setSel(null); pickIds(new Set()); };
   const pasteLayers = src => { if(!src.length) return; pushHist(); const cp=src.map(l=>({...l,id:nid(),x:l.x+12,y:l.y+12})); setLayers([...layers,...cp]); pickIds(new Set(cp.map(l=>l.id))); setSel(cp[cp.length-1].id); };
   const nudge = (dx,dy,rec) => { const ids=selSet(); if(!ids.size) return false; if(rec) pushHist(); setLayers(layers.map(l=>ids.has(l.id)?{...l,x:l.x+dx,y:l.y+dy}:l)); return true; };
-  actRef.current = {removeSel,pasteLayers,nudge,selSet,layers,saveCust,roster:roster||hist||vers||fo};
+  actRef.current = {removeSel,pasteLayers,nudge,selSet,pickIds,layers,saveCust,roster:roster||hist||vers||fo};
   useEffect(()=>{
     const onKey = (e) => {
       const a = actRef.current;
@@ -1610,6 +1631,7 @@ const selectFromLib = (name) => {
       else if(e.key==="Delete"||e.key==="Backspace"){ if(picked().length){ e.preventDefault(); a.removeSel(); } }
       else if(mod && e.code==="KeyC"){ if(picked().length){ clipRef.current=picked(); toast("복사했어요"); } }
       else if(mod && e.code==="KeyV"){ if(clipRef.current.length){ e.preventDefault(); a.pasteLayers(clipRef.current); } }
+      else if(mod && e.code==="KeyA"){ e.preventDefault(); a.pickIds(new Set(a.layers.map(l=>l.id))); }
       else if(mod && e.code==="KeyD"){ if(picked().length){ e.preventDefault(); a.pasteLayers(picked()); } }
       else if(e.key.startsWith("Arrow")){
         const st = e.shiftKey?10:1;
@@ -2103,14 +2125,16 @@ const selectFromLib = (name) => {
           <input style={{...D.cInput,flex:"1 1 100%"}} placeholder="메모 · 고객이 요청한 내용이나 고친 점을 적어 두면 시안과 함께 저장돼요" value={memo} onChange={e=>setMemo(e.target.value)} />
         </div>
         <div style={{position:"relative",width:PW*zoom,height:PH*zoom,flexShrink:0}}>
-        <div ref={prevRef} style={{...D.preview,transform:`scale(${zoom})`,transformOrigin:"top left",...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{setSel(null);setSelIds(new Set());}}
+        <div ref={prevRef} style={{...D.preview,transform:`scale(${zoom})`,transformOrigin:"top left",...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{ if(skipClick.current){ skipClick.current=false; return; } setSel(null);setSelIds(new Set());selIdsRef.current=new Set(); }}
+          onPointerDown={e=>{ const rect=prevRef.current.getBoundingClientRect(), s=rect.width/prevRef.current.offsetWidth; dragRef.current={marq:true,sx:(e.clientX-rect.left)/s,sy:(e.clientY-rect.top)/s}; }}
           onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
           onDrop={e=>{e.preventDefault();setDrag(false);const f=e.dataTransfer.files[0];if(f?.type.startsWith("image/")){shrinkImage(f,1600).then(setMockup).catch(()=>toast("이미지를 불러오지 못했습니다",false));}}}>
           {mockup ? <img src={mockup} style={{width:"100%",height:"100%",objectFit:"cover",userSelect:"none",pointerEvents:"none"}} alt="" draggable={false} /> : <div style={D.drop}>🖼 목업 이미지를 드래그하거나 좌측에서 등록</div>}
           {layers.map(l=>l.type==="text"
-            ? <TextLayerEl key={l.id} layer={l} editing={editTxt===l.id} onEdit={()=>setEditTxt(l.id)} onDone={v=>{ if(v.trim()&&v!==l.text){ pushHist(); upd(l.id,{text:v}); } setEditTxt(null); }} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onClick={e=>{e.stopPropagation();if(e.shiftKey){setSelIds(p=>{const n=new Set(p);n.has(l.id)?n.delete(l.id):n.add(l.id);return n;});}else{setSelIds(new Set([l.id]));}setSel(l.id);setRTab("props");}} />
-            : <LogoLayerEl key={l.id} layer={l} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onRMD={e=>onLayerMD(e,l.id,"resize")} onClick={e=>{e.stopPropagation();if(e.shiftKey){setSelIds(p=>{const n=new Set(p);n.has(l.id)?n.delete(l.id):n.add(l.id);return n;});}else{setSelIds(new Set([l.id]));}setSel(l.id);setRTab("props");}} />
+            ? <TextLayerEl key={l.id} layer={l} editing={editTxt===l.id} onEdit={()=>setEditTxt(l.id)} onDone={v=>{ if(v.trim()&&v!==l.text){ pushHist(); upd(l.id,{text:v}); } setEditTxt(null); }} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onClick={e=>{e.stopPropagation();setRTab("props");}} />
+            : <LogoLayerEl key={l.id} layer={l} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onRMD={e=>onLayerMD(e,l.id,"resize")} onClick={e=>{e.stopPropagation();setRTab("props");}} />
           )}
+          {marq && <div style={{position:"absolute",left:marq.x,top:marq.y,width:marq.w,height:marq.h,border:"1px dashed #2563eb",background:"rgba(37,99,235,.08)",pointerEvents:"none"}} />}
           {guides.v!==null && <div style={{position:"absolute",left:guides.v,top:0,width:1,height:"100%",background:"#ec4899",pointerEvents:"none"}} />}
           {guides.h!==null && <div style={{position:"absolute",top:guides.h,left:0,height:1,width:"100%",background:"#ec4899",pointerEvents:"none"}} />}
         </div>
@@ -2141,7 +2165,7 @@ const selectFromLib = (name) => {
           </div>;
         })()}
         </div>
-        <div style={{fontSize:12,color:"#6b7280",marginTop:10,maxWidth:PW*zoom,textAlign:"center",lineHeight:1.6}}>더블클릭하면 글자를 바로 고쳐요 · 끌면 분홍 선에 맞춰 붙어요 · 방향키로 한 칸씩(Shift는 열 칸) · Ctrl+C·V 복사, Ctrl+D 복제, Delete 지우기, Ctrl+Z 되돌리기, Ctrl+S 저장</div>
+        <div style={{fontSize:12,color:"#6b7280",marginTop:10,maxWidth:PW*zoom,textAlign:"center",lineHeight:1.6}}>더블클릭하면 글자를 바로 고쳐요 · 빈 곳을 끌거나 Shift+클릭으로 여러 개를 골라 한꺼번에 옮겨요(Ctrl+A 전체) · 끌면 분홍 선에 맞춰 붙어요 · 방향키로 한 칸씩(Shift는 열 칸) · Ctrl+C·V 복사, Ctrl+D 복제, Delete 지우기, Ctrl+Z 되돌리기, Ctrl+S 저장</div>
       </div>
 
       {/* RIGHT */}
