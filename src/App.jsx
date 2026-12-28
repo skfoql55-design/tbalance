@@ -1174,20 +1174,15 @@ function DesignTool({db}) {
     toast("등판 2줄 레이아웃 추가!");
   };
 
-  // 스폰 등판: 저장된 "하반기 스폰 등판 예시" 시안의 레이어(앞판 로고, 등판 로고·이름·큰 로고)를 같은 자리에 그대로 놓음
+  // 스폰 등판: 저장된 "스폰등판" 시안(TBALANCE 로고 · 이름 · 큰 로고)의 레이어를 위치·글꼴·크기 그대로 놓음
   // ponytail: 그 시안을 본으로 씀. 시안을 지우거나 고치면 여기도 바뀜 → 필요해지면 따로 떼어 보관
-  const SPON_KEY = "하반기 스폰 등판 예시_y14-3_터보(TURBO)_스카이블루";
   const addSponBack = async () => {
-    const d=await loadDesign(SPON_KEY);
-    if(!d?.layers?.length){ toast("스폰 등판 본(하반기 스폰 등판 예시)을 찾지 못했어요",false); return; }
-    const f=getActiveFont();
-    const ls=await fitBoxLayers(d.layers.map(l=>/_1$/.test(String(l.id))&&l.type==="logo"
-      // 이름 줄은 그림(공 혜 정) 대신 같은 자리의 고칠 수 있는 글자로
-      ? { type:"text",text:"홍 길 동",fontFamily:f.family,fontWeight:f.weight,color:"#ffffff",strokeColor:"#000000",strokeWidth:0,italic:false,letterSpacing:0,textAlign:"center",box:{x:l.x,y:l.y,w:l.width,h:l.height} }
-      : l));
-    const add=ls.map(l=>({...l,id:nid()}));
+    const d=await loadDesign("스폰등판");
+    if(!d?.layers?.length){ toast("스폰 등판 본(작업 내역의 '스폰등판' 시안)을 찾지 못했어요",false); return; }
+    const add=d.layers.map(l=>({...l,id:nid()}));
     pushHist(); setLayers(p=>[...p,...add]);
-    const name=add.find(l=>l.text==="홍 길 동"); if(name){ setSel(name.id); pickIds(new Set([name.id])); setRTab("props"); }
+    const name=add.find(l=>l.type==="text"); if(name){ setSel(name.id); pickIds(new Set([name.id])); setRTab("props"); }
+    setTimeout(centerBack,400);
     toast("스폰 등판을 놓았어요 · 이름을 더블클릭해서 고치세요");
   };
   // ── 목업 라이브러리: 여러 파일 추가
