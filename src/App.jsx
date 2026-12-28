@@ -2205,6 +2205,31 @@ const selectFromLib = (name) => {
           <button style={D.pillB} onClick={openFo}>공장 주문서</button>
           <input style={{...D.cInput,flex:"1 1 100%"}} placeholder="메모 · 고객이 요청한 내용이나 고친 점을 적어 두면 시안과 함께 저장돼요" value={memo} onChange={e=>setMemo(e.target.value)} />
         </div>
+        <div style={{minHeight:44,display:"flex",alignItems:"center",justifyContent:"center",maxWidth:PW*zoom,marginBottom:6}}>
+        {selL && selIds.size<=1 ? (()=>{
+          const isT = selL.type==="text";
+          const tb = {border:"none",background:"transparent",borderRadius:6,padding:"4px 8px",fontSize:13,cursor:"pointer",color:"#111827",fontFamily:"inherit"};
+          return <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",justifyContent:"center",gap:2,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,padding:"4px 6px"}}>
+            {isT ? <>
+              <select value={selL.fontFamily} onChange={e=>upd(sel,{fontFamily:e.target.value})} style={{width:110,fontSize:12,border:"1px solid #d9dde3",borderRadius:6,padding:"4px",color:"#111827",background:"#ffffff"}}>
+                {fonts.map(f=><option key={f.name} value={f.value}>{f.name}</option>)}
+              </select>
+              <button style={tb} title="글자 작게" onClick={()=>upd(sel,{fontSize:Math.max(8,selL.fontSize-2)})}>−</button>
+              <span style={{fontSize:12,color:"#6b7280",minWidth:20,textAlign:"center"}}>{selL.fontSize}</span>
+              <button style={tb} title="글자 크게" onClick={()=>upd(sel,{fontSize:selL.fontSize+2})}>+</button>
+              <input type="color" title="글자 색" value={/^#[0-9a-f]{6}$/i.test(selL.color)?selL.color:"#ffffff"} onChange={e=>upd(sel,{color:e.target.value})} style={{width:26,height:26,padding:0,border:"none",background:"none",cursor:"pointer"}} />
+              {recColors.slice(0,3).map(c=><span key={c} title="이 유니폼에 잘 보이는 색" onClick={()=>upd(sel,{color:c})} style={{width:16,height:16,borderRadius:"50%",background:c,border:"1px solid #d9dde3",cursor:"pointer",margin:"0 1px"}} />)}
+            </> : <>
+              <button style={tb} title="작게" onClick={()=>upd(sel,{width:selL.width*0.9,height:selL.height*0.9})}>−</button>
+              <span style={{fontSize:12,color:"#6b7280"}}>크기</span>
+              <button style={tb} title="크게" onClick={()=>upd(sel,{width:selL.width*1.1,height:selL.height*1.1})}>+</button>
+              <button style={{...tb,color:"#1d4ed8",fontWeight:600}} title="이 그림을 지우고 같은 자리에 고칠 수 있는 글자를 놓아요" onClick={()=>imgToText(selL)}>글자로 바꾸기</button>
+            </>}
+            <button style={tb} onClick={()=>pasteLayers([selL])}>복제</button>
+            <button style={{...tb,color:"#dc2626"}} onClick={removeSel}>삭제</button>
+          </div>;
+        })() : <span style={{fontSize:12,color:"#9ca3af"}}>글자나 로고를 누르면 여기에 글꼴·크기·색 설정이 나와요</span>}
+        </div>
         <div style={{position:"relative",width:PW*zoom,height:PH*zoom,flexShrink:0}}>
         <div ref={prevRef} style={{...D.preview,transform:`scale(${zoom})`,transformOrigin:"top left",...(drag?{border:"2px dashed #3b82f6"}:{})}} onClick={()=>{ if(skipClick.current){ skipClick.current=false; return; } setSel(null);setSelIds(new Set());selIdsRef.current=new Set(); }}
           onPointerDown={e=>{ const rect=prevRef.current.getBoundingClientRect(), s=rect.width/prevRef.current.offsetWidth; dragRef.current={marq:true,sx:(e.clientX-rect.left)/s,sy:(e.clientY-rect.top)/s}; }}
@@ -2225,32 +2250,6 @@ const selectFromLib = (name) => {
           {guides.v!==null && <div style={{position:"absolute",left:guides.v,top:0,width:1,height:"100%",background:"#ec4899",pointerEvents:"none"}} />}
           {guides.h!==null && <div style={{position:"absolute",top:guides.h,left:0,height:1,width:"100%",background:"#ec4899",pointerEvents:"none"}} />}
         </div>
-        {selL && selIds.size<=1 && !moving && !editTxt && (()=>{
-          const isT = selL.type==="text";
-          const cx = Math.min(Math.max((isT?selL.x:selL.x+(selL.width||0)/2)*zoom,150),PW*zoom-150);
-          const up = selL.y*zoom-48;
-          const top = up>=0 ? up : (selL.y+(isT?selL.fontSize*1.3:selL.height||0))*zoom+12;
-          const tb = {border:"none",background:"transparent",borderRadius:6,padding:"4px 8px",fontSize:13,cursor:"pointer",color:"#111827",fontFamily:"inherit"};
-          return <div onPointerDown={e=>e.stopPropagation()} style={{position:"absolute",left:cx,top,transform:"translateX(-50%)",display:"flex",alignItems:"center",gap:2,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,boxShadow:"0 4px 14px rgba(0,0,0,0.12)",padding:"4px 6px",whiteSpace:"nowrap",zIndex:5}}>
-            {isT ? <>
-              <select value={selL.fontFamily} onChange={e=>upd(sel,{fontFamily:e.target.value})} style={{width:110,fontSize:12,border:"1px solid #d9dde3",borderRadius:6,padding:"4px",color:"#111827",background:"#ffffff"}}>
-                {fonts.map(f=><option key={f.name} value={f.value}>{f.name}</option>)}
-              </select>
-              <button style={tb} title="글자 작게" onClick={()=>upd(sel,{fontSize:Math.max(8,selL.fontSize-2)})}>−</button>
-              <span style={{fontSize:12,color:"#6b7280",minWidth:20,textAlign:"center"}}>{selL.fontSize}</span>
-              <button style={tb} title="글자 크게" onClick={()=>upd(sel,{fontSize:selL.fontSize+2})}>+</button>
-              <input type="color" title="글자 색" value={/^#[0-9a-f]{6}$/i.test(selL.color)?selL.color:"#ffffff"} onChange={e=>upd(sel,{color:e.target.value})} style={{width:26,height:26,padding:0,border:"none",background:"none",cursor:"pointer"}} />
-              {recColors.slice(0,3).map(c=><span key={c} title="이 유니폼에 잘 보이는 색" onClick={()=>upd(sel,{color:c})} style={{width:16,height:16,borderRadius:"50%",background:c,border:"1px solid #d9dde3",cursor:"pointer",margin:"0 1px"}} />)}
-            </> : <>
-              <button style={tb} title="작게" onClick={()=>upd(sel,{width:selL.width*0.9,height:selL.height*0.9})}>−</button>
-              <span style={{fontSize:12,color:"#6b7280"}}>크기</span>
-              <button style={tb} title="크게" onClick={()=>upd(sel,{width:selL.width*1.1,height:selL.height*1.1})}>+</button>
-              <button style={{...tb,color:"#1d4ed8",fontWeight:600}} title="이 그림을 지우고 같은 자리에 고칠 수 있는 글자를 놓아요" onClick={()=>imgToText(selL)}>글자로 바꾸기</button>
-            </>}
-            <button style={tb} onClick={()=>pasteLayers([selL])}>복제</button>
-            <button style={{...tb,color:"#dc2626"}} onClick={removeSel}>삭제</button>
-          </div>;
-        })()}
         </div>
         <div style={{fontSize:12,color:"#6b7280",marginTop:10,maxWidth:PW*zoom,textAlign:"center",lineHeight:1.6}}>더블클릭하면 글자를 바로 고쳐요 · 빈 곳을 끌거나 Shift+클릭으로 여러 개를 골라 한꺼번에 옮겨요(Ctrl+A 전체) · 끌면 분홍 선에 맞춰 붙어요 · 방향키로 한 칸씩(Shift는 열 칸) · Ctrl+C·V 복사, Ctrl+D 복제, Delete 지우기, Ctrl+Z 되돌리기, Ctrl+S 저장</div>
       </div>
