@@ -212,6 +212,21 @@ const splitRows = async l => {
     return {...l,id:`${l.id}_${i}`,src:c.toDataURL("image/webp",.95),x:l.x+x0*l.width/W,y:l.y+y0*k,width:c.width*l.width/W,height:c.height*k};
   });
 };
+// 그림에서 실제로 보이는 부분의 범위를 0~1 비율 [왼쪽,위,오른쪽,아래]로. 같은 그림은 한 번만 잼
+const inkCache = new Map();
+const inkBox = async src => {
+  if(inkCache.has(src)) return inkCache.get(src);
+  let box=[0,0,1,1];
+  try{
+    const img=new Image(); img.src=src; await img.decode();
+    const W=Math.min(200,img.naturalWidth), H=Math.max(1,Math.round(img.naturalHeight*W/img.naturalWidth)), c=document.createElement("canvas"); c.width=W; c.height=H;
+    const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,W,H);
+    const d=x.getImageData(0,0,W,H).data; let l=W,t=H,r=-1,b=-1;
+    for(let y=0;y<H;y++) for(let q=0;q<W;q++) if(d[(y*W+q)*4+3]>24){ if(q<l)l=q; if(q>r)r=q; if(y<t)t=y; if(y>b)b=y; }
+    if(r>=0) box=[l/W,t/H,(r+1)/W,(b+1)/H];
+  }catch(e){}
+  inkCache.set(src,box); return box;
+};
 const loadShifted = async k => {
   const d=await ld(`ds:cust:${k}`,null), ls=d?.layers;
   if(!ls?.length || String(ls[0].id)[0]!=="A" || ls[0].up) return d;
@@ -851,7 +866,7 @@ function DesignTool({db}) {
   const selIdsRef             = useRef(new Set());   // 동기 ref (onMM 콜백용)
   const [guides, setGuides]   = useState({v:null,h:null});
   const [marq, setMarqS]      = useState(null);
-  const marqRef = useRef(null), skipClick = useRef(false);
+  const marqRef = useRef(null), skipClick = useRef(false), topsRef = useRef({});
   const setMarq = m => { marqRef.current=m; setMarqS(m); };
   const [moving, setMoving]   = useState(false);
   const [editTxt, setEditTxt] = useState(null);
@@ -871,6 +886,7 @@ function DesignTool({db}) {
   const thumbBusy             = useRef(new Set());
   const [, setFontTick]       = useState(0);
   useEffect(()=>{
+    ld("ds:__backTops",{}).then(t=>{ topsRef.current=t; });
     ld("ds:__styles",[]).then(setStyles); ld("ds:__logos",[]).then(setLogos);
     const f=()=>setFontTick(t=>t+1); document.fonts.addEventListener("loadingdone",f);
     return ()=>document.fonts.removeEventListener("loadingdone",f);
@@ -1038,14 +1054,37 @@ function DesignTool({db}) {
     setReading(false);
   };
   // 등판 가운데 근처(±45px)에 있는 글자·로고를 옷 가운데 세로선에 정확히 맞춤. 소매·앞판처럼 멀리 있는 것은 그대로
-  const centerBack = byHand => {
-    const mv={};
-    document.querySelectorAll("[data-lid]").forEach(el=>{ const r=el.getBoundingClientRect(), p=el.parentElement.getBoundingClientRect();
-      const dx=backRef.current.x-((r.left+r.right)/2-p.left)*PW/p.width;
-      if(Math.abs(dx)>=2 && Math.abs(dx)<=45) mv[el.dataset.lid]=dx; });
-    const n=Object.keys(mv).length; if(!n){ if(byHand===true) toast("이미 옷 가운데에 있어요"); return; }
-    setLayers(ls=>{ historyRef.current=[...historyRef.current.slice(-(MAX_HISTORY-1)),ls]; return ls.map(l=>mv[l.id]!=null?{...l,x:l.x+mv[l.id]}:l); });
-    toast(`등판 글자·로고 ${n}개를 옷 가운데로 맞췄어요 · 되돌리려면 Ctrl+Z`);
+  // 등판 묶음 = 옷 가운데 세로선에서 ±45px 안에 있는 것(옷만 한 큰 그림은 빼고). 그림은 투명한 여백이 있어서 상자가 아니라 실제로 보이는 부분으로 잼
+  // kind: 묶음의 줄 수로 1줄 / 2줄 / 스폰등판(3줄 이상)을 가림
+  const backGroup = async () => {
+    const g=[], rows=[]; let top=Infinity;
+    for(const el of document.querySelectorAll("[data-lid]")){ const r=el.getBoundingClientRect(), p=el.parentElement.getBoundingClientRect(), k=PW/p.width;
+      if(r.height*k>250) continue;
+      const im=el.querySelector("img"), b=im?await inkBox(im.src):[0,0,1,1];
+      const dx=backRef.current.x-((r.left+r.width*(b[0]+b[2])/2)-p.left)*k, t=(r.top+r.height*b[1]-p.top)*k, bt=(r.top+r.height*b[3]-p.top)*k;
+      if(Math.abs(dx)<=45){ g.push([el.dataset.lid,Math.abs(dx)>=2?dx:0]); top=Math.min(top,t); rows.push([t,bt]); } }
+    // 세로로 겹치는 것은 같은 줄
+    rows.sort((a,b)=>a[0]-b[0]); let n=0, end=-Infinity;
+    for(const [t,bt] of rows){ if(t>=end-2) n++; end=Math.max(end,bt); }
+    return { g, top, kind:Math.min(3,n) };
+  };
+  const KIND = {1:"1줄",2:"2줄",3:"스폰등판"};
+  const centerBack = async byHand => {
+    // 버튼으로 누르면 묶음의 맨 윗줄을 그 종류의 시작 높이(기억해 둔 기준, 없으면 이름 1줄 버튼이 놓는 높이)에 맞춰 통째로 올리거나 내림
+    const {g,top,kind}=await backGroup();
+    let dy=byHand===true&&g.length ? backRef.current.y+(topsRef.current[kind]||0)-top : 0; if(Math.abs(dy)<2) dy=0;
+    const mv=Object.fromEntries(g.filter(([,dx])=>dx||dy)), n=Object.keys(mv).length;
+    if(!n){ if(byHand===true) toast(g.length?`이미 ${KIND[kind]} 자리에 맞아요`:"등판에 글자나 로고가 없어요"); return; }
+    setLayers(ls=>{ historyRef.current=[...historyRef.current.slice(-(MAX_HISTORY-1)),ls]; return ls.map(l=>l.id in mv?{...l,x:l.x+mv[l.id],y:l.y+dy}:l); });
+    toast(dy?`${KIND[kind]} 자리에 맞췄어요 (${dy>0?"아래로":"위로"} ${Math.round(Math.abs(dy))})${topsRef.current[kind]==null?" · 기준을 아직 안 기억해서 기본 높이":""} · Ctrl+Z`:`등판 글자·로고 ${n}개를 옷 가운데로 맞췄어요 · 되돌리려면 Ctrl+Z`);
+  };
+  // 지금 시안의 등판 시작 높이를 그 종류(1줄/2줄/스폰등판)의 기준으로 기억. 옷 등판 자리에서의 거리로 저장해서 유니폼이 바뀌어도 같은 자리
+  const rememberTop = async () => {
+    const {g,top,kind}=await backGroup();
+    if(!g.length){ toast("등판에 글자나 로고가 없어요",false); return; }
+    if(!window.confirm(`지금 시안은 "${KIND[kind]}" 입니다.\n이 높이를 ${KIND[kind]} 시안의 시작점 기준으로 기억할까요?\n(앞으로 "등판 자리 맞춤"이 ${KIND[kind]} 시안을 이 높이에 맞춥니다)`)) return;
+    topsRef.current={...topsRef.current,[kind]:Math.round(top-backRef.current.y)};
+    toast(await sv("ds:__backTops",topsRef.current) ? `${KIND[kind]} 시작점을 기억했어요` : "기억하지 못했어요", true);
   };
   const addText = (preset) => {
     const id=nid();
@@ -2117,7 +2156,8 @@ const selectFromLib = (name) => {
           <button style={D.pill} onClick={copy}>복사</button>
           <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
           <button style={{...D.pillB,opacity:reading?.6:1}} disabled={reading} title="그림으로 들어 있는 이름·동호회명을 Claude 가 읽어서 고칠 수 있는 글자로 바꿔요. 로고는 그대로 둬요 (API 요금이 조금 나가요)" onClick={imgsToText}>{reading?"그림 읽는 중…":"그림 글자 읽기"}</button>
-          <button style={D.pill} title="등판 가운데 근처의 글자·로고를 옷 가운데 세로선에 맞춰요" onClick={()=>centerBack(true)}>가운데 맞춤</button>
+          <button style={D.pill} title="등판 글자·로고를 옷 가운데에 맞추고, 맨 윗줄을 등판 시작 높이에 맞춰요 (줄 간격은 그대로)" onClick={()=>centerBack(true)}>등판 자리 맞춤</button>
+          <button style={D.pill} title="지금 시안의 등판 시작 높이를 1줄·2줄·스폰등판 중 해당하는 종류의 기준으로 기억해요" onClick={rememberTop}>이 높이를 기준으로 기억</button>
           <button style={D.pill} onClick={openVers}>수정 기록</button>
           <button style={D.pill} onClick={confirmSheet}>고객 확인용</button>
           <button style={D.pill} onClick={()=>workSheet()}>작업지시서</button>
