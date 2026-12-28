@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc, deleteDoc, getDocs, collection } from "firebase/fi
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { parseOrderText, makeOrderXlsx, applyExtras, checkOrder } from "./orderXlsx";
-import { readRosterImage, getKey, setKey, explain } from "./readRoster";
+import { readRosterImage, readLayerTexts, getKey, setKey, explain } from "./readRoster";
 
 /* ═══════════════════════════════════════════════════════
    GLOBAL HELPERS — Firebase Firestore 기반
@@ -854,6 +854,7 @@ function DesignTool({db}) {
   const [editTxt, setEditTxt] = useState(null);
   const [zoom, setZoom]       = useState(1);
   const centerRef             = useRef(null);
+  const [reading, setReading] = useState(false);
   const [back, setBack]       = useState({x:553,y:90,dark:true});
   const backRef               = useRef(back);
   const switchRef             = useRef(false);
@@ -1004,6 +1005,34 @@ function DesignTool({db}) {
     const [t]=await fitBoxLayers([{ id:nid(),type:"text",text:text.trim(),fontFamily:f?.value||f?.name||"'Arial Black',sans-serif",fontWeight:f?.weight||"900",color:recColors[0],strokeColor:"#000000",strokeWidth:0,italic:false,letterSpacing:0,textAlign:"center",
       box:{x:l.x,y:l.y+(l.height-h)/2,w:l.width,h} }]);
     pushHist(); setLayers(ls=>ls.map(x=>x.id===l.id?t:x)); setSel(t.id); pickIds(new Set([t.id]));
+  };
+  // 그림 조각 전부를 Claude 가 읽어서, 평범한 한 줄 글자인 것만 같은 자리의 글자로 바꿈. 로고는 그대로 둠
+  const imgsToText = async () => {
+    const logos=layers.filter(l=>l.type==="logo"&&l.src);
+    if(!logos.length){ toast("글자로 바꿀 그림이 없어요",false); return; }
+    if(!getKey()){ toast("공장 주문서 → ⚙ API 키 설정에서 키를 먼저 넣어 주세요",false); return; }
+    setReading(true);
+    try{
+      // 흰 글자·검은 글자 모두 보이게 회색 바탕에 올려 보내고, 글자 색은 그림의 평균 색으로 정함
+      const prep=await Promise.all(logos.map(async l=>{
+        const img=new Image(); img.src=l.src; await img.decode();
+        const k=Math.min(1,600/img.naturalWidth), c=document.createElement("canvas"); c.width=Math.max(8,Math.round(img.naturalWidth*k)+24); c.height=Math.max(8,Math.round(img.naturalHeight*k)+24);
+        const x=c.getContext("2d"); x.drawImage(img,12,12,c.width-24,c.height-24);
+        const d=x.getImageData(0,0,c.width,c.height).data; let r=0,g=0,b=0,n=0;
+        for(let i=0;i<d.length;i+=4) if(d[i+3]>200){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+        x.globalCompositeOperation="destination-over"; x.fillStyle="#808080"; x.fillRect(0,0,c.width,c.height);
+        return { url:c.toDataURL("image/jpeg",.9), color:n?"#"+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join(""):recColors[0] };
+      }));
+      const items=await readLayerTexts(prep.map(p=>p.url));
+      const f=fonts[fonts.length-1], made={};
+      await Promise.all(logos.map(async (l,i)=>{ const t=items[i].text.trim(); if(!items[i].isText||!t) return;
+        [made[l.id]]=await fitBoxLayers([{ id:nid(),type:"text",text:t,fontFamily:f?.value||f?.name||"'Arial Black',sans-serif",fontWeight:f?.weight||"900",color:prep[i].color,strokeColor:"#000000",strokeWidth:0,italic:false,letterSpacing:0,textAlign:"center",
+          box:{x:l.x,y:l.y,w:l.width,h:l.height} }]); }));
+      const n=Object.keys(made).length;
+      if(n){ pushHist(); setLayers(ls=>ls.map(x=>made[x.id]||x)); setSel(null); pickIds(new Set()); }
+      toast(n?`그림 ${n}개를 글자로 바꿨어요 (로고 ${logos.length-n}개는 그대로) · 틀리면 Ctrl+Z`:"글자로 된 그림을 찾지 못했어요. 로고만 있는 것 같아요",!!n);
+    }catch(e){ toast(explain(e),false); }
+    setReading(false);
   };
   const addText = (preset) => {
     const id=nid();
@@ -2052,6 +2081,7 @@ const selectFromLib = (name) => {
           <button style={D.pill} onClick={download}>내려받기</button>
           <button style={D.pill} onClick={copy}>복사</button>
           <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
+          <button style={{...D.pillB,opacity:reading?.6:1}} disabled={reading} title="그림으로 들어 있는 이름·동호회명을 Claude 가 읽어서 고칠 수 있는 글자로 바꿔요. 로고는 그대로 둬요 (API 요금이 조금 나가요)" onClick={imgsToText}>{reading?"그림 읽는 중…":"그림 글자 읽기"}</button>
           <button style={D.pill} onClick={openVers}>수정 기록</button>
           <button style={D.pill} onClick={confirmSheet}>고객 확인용</button>
           <button style={D.pill} onClick={()=>workSheet()}>작업지시서</button>
