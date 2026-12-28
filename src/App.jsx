@@ -161,11 +161,13 @@ const fileLoad = async (key, n) => {
 const fileDel = (key, n) => Promise.all(Array.from({ length: n||0 }, (_, i) =>
   deleteDoc(doc(db, COLL, `${key}:${i}`.replace(/[:/]/g, "_"))).catch(()=>{})));
 
-// 일러스트에서 옮긴 시안(레이어 id가 A로 시작)은 포토샵 원본보다 29px쯤 아래에 들어가 있어서, 열 때 한 번 올려 줌. up 표시가 있으면 이미 올린 것
+// 일러스트에서 옮긴 시안(레이어 id가 A로 시작)은 포토샵 원본보다 아래에 들어가 있어서, 열 때 한 번 올려 줌. up 표시가 있으면 이미 올린 것
 const loadDesign = async k => {
   const d=await ld(`ds:cust:${k}`,null), ls=d?.layers;
   if(!ls?.length || String(ls[0].id)[0]!=="A" || ls[0].up) return d;
-  const top=Math.min(...ls.map(l=>l.box?l.box.y:l.y)), dy=top>=100&&top<200?-29:0;
+  // 3줄은 16, 나머지는 29 올리고, 그래도 낮으면 포토샵 시안 범위(윗줄 110)까지 올림. 로고 파일·발매트는 등판이 아니라서 그대로
+  const top=Math.min(...ls.map(l=>l.box?l.box.y:l.y));
+  const dy=top>=100&&top<400&&!/로고파일|발매트/.test(d.custName||k) ? Math.min(ls.length===3?-16:-29,110-top) : 0;
   return {...d,layers:ls.map(l=>l.box?{...l,up:1,box:{...l.box,y:l.box.y+dy}}:{...l,up:1,y:l.y+dy})};
 };
 const gid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -1244,7 +1246,7 @@ const selectFromLib = (name) => {
     }));
   }, []);
   const onMU = useCallback(() => { dragRef.current = null; setMoving(false); setGuides({v:null,h:null}); }, []);
-  useEffect(()=>{ window.addEventListener("mousemove",onMM); window.addEventListener("mouseup",onMU); return()=>{ window.removeEventListener("mousemove",onMM); window.removeEventListener("mouseup",onMU); }; },[onMM,onMU]);
+  useEffect(()=>{ window.addEventListener("pointermove",onMM); window.addEventListener("pointerup",onMU); return()=>{ window.removeEventListener("pointermove",onMM); window.removeEventListener("pointerup",onMU); }; },[onMM,onMU]);
   const renderCanvas = async(scale=2, ls=layers, mk=mockup) => {
     await Promise.all(ls.filter(l=>l.type==="text").map(l=>document.fonts.load(`${l.fontWeight||"bold"} 20px ${l.fontFamily}`,l.text).catch(()=>{})));
     const cv=document.createElement("canvas"); cv.width=PW*scale; cv.height=PH*scale;
@@ -1522,7 +1524,21 @@ const selectFromLib = (name) => {
   const delLayer = id=>{ setLayers(p=>p.filter(l=>l.id!==id)); if(sel===id)setSel(null); };
 
   return (
-    <div style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+    <div className="dt-root" style={{display:"flex",gap:16,height:"calc(100vh - 110px)"}}>
+      <style>{`
+        @media (max-width:1100px){
+          .dt-root{display:grid!important;grid-template-columns:1fr 1fr;height:auto!important;align-items:start}
+          .dt-center{grid-column:1/-1;order:-1;overflow:visible!important}
+          .dt-left,.dt-right{width:auto!important;overflow:visible!important}
+          .dt-root button{min-height:40px}
+        }
+        @media (max-width:640px){
+          .dt-root{grid-template-columns:1fr}
+          .dt-two{grid-template-columns:1fr!important}
+          .dt-over{padding:12px!important}
+        }
+        .dt-scroll{overflow-x:auto}
+      `}</style>
       {fo && (()=>{
         const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
         const inp={border:"1px solid #d9dde3",borderRadius:8,padding:"6px 8px",fontSize:13,color:"#111827",background:"#ffffff",width:"100%",boxSizing:"border-box",fontFamily:"inherit"};
@@ -1542,7 +1558,7 @@ const selectFromLib = (name) => {
         const marked=fo.rows.filter(r=>!/노마킹/.test(r.note||"")&&(r.eng||r.kor));
         const toRoster=()=>setRoster({text:marked.map(r=>[r.eng||r.kor,r.no].filter(Boolean).join(", ")).join("\n"),map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]});
         return (
-          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}
+          <div className="dt-over" style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}
             onPaste={e=>{ const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/")); if(f){ e.preventDefault(); readImg(f); } }}>
             <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
               <div style={{...card,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
@@ -1586,7 +1602,7 @@ const selectFromLib = (name) => {
                     <button style={{...D.pill,color:"#b91c1c"}} onClick={()=>foDel(e)}>지우기</button>
                   </div>))}
               </div>}
-              <div style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
+              <div className="dt-two" style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
                 <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
                   <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>1. 명단 붙여넣기</div>
                   <div style={{fontSize:12,color:"#6b7280"}}>사이즈별로 묶인 글도, 한 줄에 이름과 사이즈가 같이 있는 글도 읽어요.</div>
@@ -1628,7 +1644,7 @@ const selectFromLib = (name) => {
                       </div>
                     : <div style={{fontSize:12,color:"#166534",background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:8,padding:"8px 10px",marginBottom:10}}>검사에서 걸린 곳이 없어요. 이름 철자는 원본과 한 번 더 대조해 주세요.</div>)}
                   {!fo.rows.length ? <div style={{fontSize:13,color:"#6b7280",padding:"30px 0",textAlign:"center"}}>왼쪽에 명단을 붙여넣고 [명단 읽기]를 누르면 여기에 표로 나와요.</div> : (
-                    <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
+                    <div className="dt-scroll"><table style={{width:"100%",minWidth:560,borderCollapse:"collapse",fontSize:13}}>
                       <thead><tr>{["순번","성명","등이름","등번호","사이즈","수량","비고",""].map((h,i)=><th key={i} style={{textAlign:"left",padding:"6px 4px",borderBottom:"1px solid #e5e7eb",color:"#374151",fontWeight:600,fontSize:12}}>{h}</th>)}</tr></thead>
                       <tbody>{fo.rows.map((r,i)=>(
                         <tr key={i} style={bad.has(i)?{background:"#fef3c7"}:undefined}>
@@ -1642,7 +1658,7 @@ const selectFromLib = (name) => {
                           <td style={{padding:3,width:30}}><button title="이 줄 지우기" style={{border:"none",background:"none",color:"#9ca3af",cursor:"pointer",fontSize:14}} onClick={()=>setFo(f=>({...f,rows:f.rows.filter((_,j)=>j!==i)}))}>✕</button></td>
                         </tr>
                       ))}</tbody>
-                    </table>
+                    </table></div>
                   )}
                   <button style={{...D.pill,marginTop:10}} onClick={()=>setFo(f=>({...f,rows:[...f.rows,{kor:"",eng:"",size:"",qty:1,note:""}]}))}>+ 한 줄 추가</button>
                   {fo.rows.length>0 && <button style={{...D.pill,marginTop:10,marginLeft:8}} onClick={()=>window.confirm("표를 모두 비울까요?")&&setFo(f=>({...f,rows:[],skipped:[],id:undefined,sentAt:""}))}>표 비우기</button>}
@@ -1666,7 +1682,7 @@ const selectFromLib = (name) => {
         </Modal>
       )}
       {hist && (
-        <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+        <div className="dt-over" style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
           <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
             <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
               <div style={{flex:1,minWidth:200}}>
@@ -1707,7 +1723,7 @@ const selectFromLib = (name) => {
         const card={background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"16px 18px"};
         const pill={border:"1px solid #d9dde3",borderRadius:999,padding:"6px 14px",fontSize:12,background:"#ffffff",cursor:"pointer",color:"#111827"};
         return (
-          <div style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
+          <div className="dt-over" style={{position:"fixed",inset:0,zIndex:250,background:"#f6f7f9",overflowY:"auto",padding:24}}>
             <div style={{maxWidth:1180,margin:"0 auto",display:"flex",flexDirection:"column",gap:16}}>
               <div style={{...card,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div style={{flex:1,minWidth:240}}>
@@ -1733,7 +1749,7 @@ const selectFromLib = (name) => {
               {!tl.length ? (
                 <div style={{...card,fontSize:14,color:"#111827"}}>이 시안에는 바꿀 수 있는 글자가 없어요. 닫고 왼쪽의 [등판 1줄] 또는 [등판 2줄]로 이름 글자를 넣은 뒤 다시 열어 주세요.</div>
               ) : (
-                <div style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
+                <div className="dt-two" style={{display:"grid",gridTemplateColumns:"minmax(260px,340px) 1fr",gap:16,alignItems:"start"}}>
                   <div style={{...card,display:"flex",flexDirection:"column",gap:10}}>
                     <div style={{fontSize:14,fontWeight:700,color:"#111827"}}>명단 붙여넣기</div>
                     <div style={{fontSize:12,color:"#6b7280"}}>한 줄에 한 명. 두 줄짜리 등판은 쉼표나 탭으로 나눠 주세요. 예: 홍길동, HONG GIL DONG</div>
@@ -1773,7 +1789,7 @@ const selectFromLib = (name) => {
         );
       })()}
       {/* LEFT */}
-      <div style={D.left}>
+      <div className="dt-left" style={D.left}>
         <Sec title="1. 유니폼 고르기">
   {/* 다중 파일 드래그&드롭 존 */}
   <div
@@ -1962,7 +1978,7 @@ const selectFromLib = (name) => {
       </div>
 
       {/* CENTER */}
-      <div ref={centerRef} style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",overflowY:"auto"}}>
+      <div ref={centerRef} className="dt-center" style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",overflowY:"auto"}}>
         <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center",width:PW*zoom,boxSizing:"border-box",background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:14,padding:"10px 12px"}}>
           <input style={D.cInput} placeholder="거래처 이름을 적고 저장" value={custName} onChange={e=>setCN(e.target.value)} />
           <button style={D.primary} onClick={saveCust}>저장</button>
@@ -1995,7 +2011,7 @@ const selectFromLib = (name) => {
           const up = selL.y*zoom-48;
           const top = up>=0 ? up : (selL.y+(isT?selL.fontSize*1.3:selL.height||0))*zoom+12;
           const tb = {border:"none",background:"transparent",borderRadius:6,padding:"4px 8px",fontSize:13,cursor:"pointer",color:"#111827",fontFamily:"inherit"};
-          return <div onMouseDown={e=>e.stopPropagation()} style={{position:"absolute",left:cx,top,transform:"translateX(-50%)",display:"flex",alignItems:"center",gap:2,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,boxShadow:"0 4px 14px rgba(0,0,0,0.12)",padding:"4px 6px",whiteSpace:"nowrap",zIndex:5}}>
+          return <div onPointerDown={e=>e.stopPropagation()} style={{position:"absolute",left:cx,top,transform:"translateX(-50%)",display:"flex",alignItems:"center",gap:2,background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,boxShadow:"0 4px 14px rgba(0,0,0,0.12)",padding:"4px 6px",whiteSpace:"nowrap",zIndex:5}}>
             {isT ? <>
               <select value={selL.fontFamily} onChange={e=>upd(sel,{fontFamily:e.target.value})} style={{width:110,fontSize:12,border:"1px solid #d9dde3",borderRadius:6,padding:"4px",color:"#111827",background:"#ffffff"}}>
                 {fonts.map(f=><option key={f.name} value={f.value}>{f.name}</option>)}
@@ -2019,7 +2035,7 @@ const selectFromLib = (name) => {
       </div>
 
       {/* RIGHT */}
-      <div style={D.right}>
+      <div className="dt-right" style={D.right}>
         <div style={D.rTabs}>
           {[["props","속성"],["layers","레이어"],["clubs","거래처"],["saves","저장"]].map(([k,l])=>(
             <div key={k} style={{...D.rTab,...(rTab===k?D.rTabA:{})}} onClick={()=>setRTab(k)}>{l}</div>
@@ -2249,19 +2265,19 @@ function TextLayerEl({layer,sel,onMD,onClick,editing,onEdit,onDone}){
   const t={left:"translateX(0)",center:"translateX(-50%)",right:"translateX(-100%)"}[layer.textAlign||"center"];
   const sx = fitScale(layer);
   const transformStr = `${t} scaleX(${sx})`;
-  const st = {position:"absolute",left:layer.x,top:layer.y,transform:transformStr,cursor:"move",userSelect:"none",outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:3,borderRadius:2,padding:"0 2px",whiteSpace:"pre",fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight||"bold",fontStyle:layer.italic?"italic":"normal",color:layer.color,letterSpacing:(layer.letterSpacing||0)+"px",WebkitTextStroke:layer.strokeWidth>0?`${layer.strokeWidth}px ${layer.strokeColor}`:"0px transparent",paintOrder:"stroke fill",lineHeight:1.1};
+  const st = {position:"absolute",left:layer.x,top:layer.y,transform:transformStr,cursor:"move",userSelect:"none",touchAction:"none",outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:3,borderRadius:2,padding:"0 2px",whiteSpace:"pre",fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight||"bold",fontStyle:layer.italic?"italic":"normal",color:layer.color,letterSpacing:(layer.letterSpacing||0)+"px",WebkitTextStroke:layer.strokeWidth>0?`${layer.strokeWidth}px ${layer.strokeColor}`:"0px transparent",paintOrder:"stroke fill",lineHeight:1.1};
   if(editing) return <input autoFocus defaultValue={layer.text} onFocus={e=>e.target.select()}
-    onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}
+    onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}
     onBlur={e=>onDone(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter"||e.key==="Escape") e.target.blur(); }}
     style={{...st,cursor:"text",userSelect:"text",outline:"2px dashed #3b82f6",background:"rgba(0,0,0,0.35)",border:"none",margin:0,fieldSizing:"content",minWidth:40,textAlign:layer.textAlign||"center"}} />;
-  return <div data-lid={layer.id} onMouseDown={onMD} onClick={onClick} onDoubleClick={e=>{e.stopPropagation();onEdit();}} style={st}>
+  return <div data-lid={layer.id} onPointerDown={onMD} onClick={onClick} onDoubleClick={e=>{e.stopPropagation();onEdit();}} style={st}>
     {layer.text}{sel&&<Handles/>}
   </div>;
 }
 function LogoLayerEl({layer,sel,onMD,onRMD,onClick}){
-  return <div style={{position:"absolute",left:layer.x,top:layer.y,width:layer.width,height:layer.height,outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:2,cursor:"move",userSelect:"none"}} data-lid={layer.id} onMouseDown={onMD} onClick={onClick}>
+  return <div style={{position:"absolute",left:layer.x,top:layer.y,width:layer.width,height:layer.height,outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:2,cursor:"move",userSelect:"none",touchAction:"none"}} data-lid={layer.id} onPointerDown={onMD} onClick={onClick}>
     <img src={layer.src} style={{width:"100%",height:"100%",objectFit:"contain",display:"block",pointerEvents:"none"}} alt="" draggable={false} />
-    {sel&&<><Handles/><div onMouseDown={e=>{e.stopPropagation();onRMD(e);}} style={{position:"absolute",bottom:-6,right:-6,width:14,height:14,background:"#3b82f6",borderRadius:3,cursor:"se-resize",border:"2px solid white",boxSizing:"border-box"}} /></>}
+    {sel&&<><Handles/><div onPointerDown={e=>{e.stopPropagation();onRMD(e);}} style={{position:"absolute",bottom:-6,right:-6,width:14,height:14,background:"#3b82f6",borderRadius:3,cursor:"se-resize",border:"2px solid white",boxSizing:"border-box"}} /></>}
   </div>;
 }
 function Handles(){
