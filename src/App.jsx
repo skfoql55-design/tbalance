@@ -885,6 +885,21 @@ function DesignTool({db}) {
   const [marq, setMarqS]      = useState(null);
   const marqRef = useRef(null), skipClick = useRef(false), topsRef = useRef({});
   const setMarq = m => { marqRef.current=m; setMarqS(m); };
+  // 여러 개 고른 묶음의 테두리(시안 좌표). 위·아래 가운데 점으로 묶음을 통째로 키우거나 줄임
+  const [gbox, setGbox] = useState(null);
+  useEffect(()=>{
+    const st=prevRef.current; if(selIds.size<2||!st){ setGbox(null); return; }
+    const R=st.getBoundingClientRect(), k=R.width/st.offsetWidth; let l=1e9,t=1e9,r=-1e9,b=-1e9;
+    st.querySelectorAll("[data-lid]").forEach(el=>{ if(!selIds.has(el.dataset.lid)) return; const q=el.getBoundingClientRect();
+      l=Math.min(l,(q.left-R.left)/k-st.clientLeft); t=Math.min(t,(q.top-R.top)/k-st.clientTop); r=Math.max(r,(q.right-R.left)/k-st.clientLeft); b=Math.max(b,(q.bottom-R.top)/k-st.clientTop); });
+    setGbox(r>l?{x:l,y:t,w:r-l,h:b-t}:null);
+  },[layers,selIds]);
+  const startGroupScale = (e,edge) => {
+    e.stopPropagation(); e.preventDefault();
+    const rect=prevRef.current.getBoundingClientRect(), k=rect.width/prevRef.current.offsetWidth;
+    historyRef.current=[...historyRef.current.slice(-(MAX_HISTORY-1)),[...layers]];
+    dragRef.current={ mode:"gscale",edge,sx:(e.clientX-rect.left)/k,sy:(e.clientY-rect.top)/k,box:gbox,orig:Object.fromEntries(layers.filter(l=>selIds.has(l.id)).map(l=>[l.id,l])) };
+  };
   const [moving, setMoving]   = useState(false);
   const [editTxt, setEditTxt] = useState(null);
   const [zoom, setZoom]       = useState(1);
@@ -1367,6 +1382,16 @@ const selectFromLib = (name) => {
     let dx = cx - dragRef.current.sx,  dy = cy - dragRef.current.sy;
     const shiftNow = e.shiftKey || dragRef.current.shiftLock;
     if(dragRef.current.marq){ setMarq({x:Math.min(cx,dragRef.current.sx),y:Math.min(cy,dragRef.current.sy),w:Math.abs(dx),h:Math.abs(dy)}); return; }
+    if(dragRef.current.mode==="gscale"){
+      // 아래 점: 위쪽 가운데를 붙잡고 아래로, 위 점: 아래쪽 가운데를 붙잡고 위로. 글자 크기·자간·외곽선·줄 간격이 같은 비율로 변함
+      const d=dragRef.current, f=Math.max(.2,(d.box.h+(d.edge==="b"?dy:-dy))/d.box.h), ax=d.box.x+d.box.w/2, ay=d.edge==="b"?d.box.y:d.box.y+d.box.h;
+      setLayers(ls=>ls.map(l=>{ const o=d.orig[l.id]; if(!o) return l;
+        const n={...l,x:ax+(o.x-ax)*f,y:ay+(o.y-ay)*f}; if(o.strokeWidth) n.strokeWidth=o.strokeWidth*f;
+        if(o.type==="text"){ n.fontSize=Math.round(o.fontSize*f*10)/10; n.letterSpacing=(o.letterSpacing||0)*f; if(o.fitW) n.fitW=o.fitW*f; }
+        else { n.width=o.width*f; n.height=o.height*f; }
+        return n; }));
+      return;
+    }
     if(Math.abs(dx)+Math.abs(dy)>2) dragRef.current.moved=true;
     setMoving(true);
 
@@ -1413,6 +1438,7 @@ const selectFromLib = (name) => {
         skipClick.current=true; setSelIds(ids); selIdsRef.current=ids; setSel(ids.size?[...ids].at(-1):null);
       }
       setMarq(null);
+    } else if(d?.mode==="gscale"){ skipClick.current=true; setTimeout(()=>{ skipClick.current=false; },0);
     } else if(d && !d.moved && !d.shiftLock && d.mode==="move" && selIdsRef.current.size>1){ const one=new Set([d.id]); setSelIds(one); selIdsRef.current=one; }
     dragRef.current = null; setMoving(false); setGuides({v:null,h:null});
   }, []);
@@ -2189,6 +2215,12 @@ const selectFromLib = (name) => {
             ? <TextLayerEl key={l.id} layer={l} editing={editTxt===l.id} onEdit={()=>setEditTxt(l.id)} onDone={v=>{ if(v.trim()&&v!==l.text){ pushHist(); upd(l.id,{text:v}); } setEditTxt(null); }} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onClick={e=>{e.stopPropagation();setRTab("props");}} />
             : <LogoLayerEl key={l.id} layer={l} sel={selIds.has(l.id)||sel===l.id} onMD={e=>onLayerMD(e,l.id)} onRMD={e=>onLayerMD(e,l.id,"resize")} onClick={e=>{e.stopPropagation();setRTab("props");}} />
           )}
+          {gbox && <>
+            <div style={{position:"absolute",left:gbox.x-4,top:gbox.y-4,width:gbox.w+8,height:gbox.h+8,border:"1px dashed #2563eb",boxSizing:"border-box",pointerEvents:"none"}} />
+            {[["t",gbox.y-4],["b",gbox.y+gbox.h+4]].map(([edge,y])=>
+              <div key={edge} title="끌어서 묶음을 같이 키우거나 줄여요" onPointerDown={e=>startGroupScale(e,edge)}
+                style={{position:"absolute",left:gbox.x+gbox.w/2-7,top:y-7,width:14,height:14,borderRadius:7,background:"#ffffff",border:"2px solid #2563eb",boxSizing:"border-box",cursor:"ns-resize",touchAction:"none",zIndex:5}} />)}
+          </>}
           {marq && <div style={{position:"absolute",left:marq.x,top:marq.y,width:marq.w,height:marq.h,border:"1px dashed #2563eb",background:"rgba(37,99,235,.08)",pointerEvents:"none"}} />}
           {guides.v!==null && <div style={{position:"absolute",left:guides.v,top:0,width:1,height:"100%",background:"#ec4899",pointerEvents:"none"}} />}
           {guides.h!==null && <div style={{position:"absolute",top:guides.h,left:0,height:1,width:"100%",background:"#ec4899",pointerEvents:"none"}} />}
