@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart } from "recharts";
 import { db } from "./firebase";
-import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc, getDocs, collection } from "firebase/firestore";
 import { storage } from "./firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { parseOrderText, makeOrderXlsx, applyExtras, checkOrder } from "./orderXlsx";
@@ -86,6 +86,25 @@ const ld = async (k, d) => {
     if (snap.exists()) return JSON.parse(snap.data().value);
     return d;
   } catch(e) { return d; }
+};
+
+// 저장소 전체(시안·목업·글꼴·주문·재고)를 파일 하나로 내려받음. 한 줄로 이어 붙이면 너무 커서 조각으로 Blob을 만듦
+const backupAll = async () => {
+  const snap=await getDocs(collection(db,COLL)), parts=[`{"savedAt":${JSON.stringify(new Date().toISOString())},"docs":{`];
+  snap.docs.forEach((d,i)=>parts.push(`${i?",":""}${JSON.stringify(d.id)}:${JSON.stringify(d.data().value)}`));
+  parts.push("}}");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(parts,{type:"application/json"}));
+  a.download=`tbalance-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return snap.size;
+};
+// 백업 파일에는 있는데 지금 저장소에 없는(지워진) 것만 되살림. 지금 있는 것은 덮어쓰지 않음
+const restoreMissing = async file => {
+  const docs=JSON.parse(await file.text()).docs, have=new Set((await getDocs(collection(db,COLL))).docs.map(d=>d.id));
+  const lost=Object.keys(docs).filter(id=>!have.has(id));
+  if(!lost.length){ alert("지워진 자료가 없어요. 지금 저장소에 백업의 모든 항목이 그대로 있습니다."); return 0; }
+  if(!window.confirm(`백업에는 있는데 지금은 없는 자료가 ${lost.length}개 있어요.\n\n${lost.slice(0,8).join("\n")}${lost.length>8?"\n…":""}\n\n이 ${lost.length}개를 되살릴까요? (지금 있는 자료는 건드리지 않아요)`)) return 0;
+  for(const id of lost) await setDoc(doc(db,COLL,id),{value:docs[id]});
+  return lost.length;
 };
 
 // Firebase Storage 이미지 업로드
@@ -1730,6 +1749,13 @@ const selectFromLib = (name) => {
                 <div style={{fontSize:12,color:"#6b7280"}}>가장 최근에 저장한 시안이 맨 위에 있어요 · 전체 {saves.length}개 · 그림을 누르면 바로 열려요</div>
               </div>
               <input autoFocus style={{...D.cInput,flex:"0 1 280px"}} placeholder="거래처·유니폼 이름으로 찾기" value={hist.q} onChange={e=>setHist(h=>({...h,q:e.target.value,n:24}))} />
+              <button style={D.pill} title="시안·목업·글꼴·주문·재고 전부를 파일 하나로 내려받아요" onClick={async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="백업 만드는 중…";
+                try{ toast(`백업 완료 · ${await backupAll()}개 항목을 내려받았어요`); }catch(err){ toast("백업 실패: "+(err.message||err),false); }
+                b.disabled=false; b.textContent="전체 백업"; }}>전체 백업</button>
+              <label style={D.pill} title="백업 파일에는 있는데 지금은 지워진 자료만 되살려요">지워진 것 되살리기
+                <input type="file" accept=".json,application/json" style={{display:"none"}} onChange={async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+                  try{ const n=await restoreMissing(f); if(n) toast(`${n}개를 되살렸어요. 새로고침하면 보여요`); }catch(err){ toast("되살리기 실패: "+(err.message||err),false); } }} />
+              </label>
               <button style={D.pill} onClick={()=>setHist(null)}>닫기</button>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:14}}>
