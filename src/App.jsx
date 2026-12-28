@@ -946,6 +946,15 @@ function DesignTool({db}) {
     sv("ds:__fonts", toSave).catch(console.error);
   },[fonts]);
 
+  // 일러스트·포토샵에서 그림으로 넘어온 이름을 같은 자리의 글자로 바꿈. 글꼴은 원본과 다를 수 있어서 바꾼 뒤 직접 고름
+  const imgToText = async l => {
+    const text=window.prompt("이 그림 자리에 넣을 글자를 적어 주세요 (예: 공 혜 정)");
+    if(!text?.trim()) return;
+    const f=fonts[fonts.length-1], h=Math.min(l.height,44);
+    const [t]=await fitBoxLayers([{ id:nid(),type:"text",text:text.trim(),fontFamily:f?.value||f?.name||"'Arial Black',sans-serif",fontWeight:f?.weight||"900",color:recColors[0],strokeColor:"#000000",strokeWidth:0,italic:false,letterSpacing:0,textAlign:"center",
+      box:{x:l.x,y:l.y+(l.height-h)/2,w:l.width,h} }]);
+    pushHist(); setLayers(ls=>ls.map(x=>x.id===l.id?t:x)); setSel(t.id); pickIds(new Set([t.id]));
+  };
   const addText = (preset) => {
     const id=nid();
     // 현재 등록된 폰트 중 마지막(가장 최근) 폰트 사용
@@ -2025,6 +2034,7 @@ const selectFromLib = (name) => {
               <button style={tb} title="작게" onClick={()=>upd(sel,{width:selL.width*0.9,height:selL.height*0.9})}>−</button>
               <span style={{fontSize:12,color:"#6b7280"}}>크기</span>
               <button style={tb} title="크게" onClick={()=>upd(sel,{width:selL.width*1.1,height:selL.height*1.1})}>+</button>
+              <button style={{...tb,color:"#1d4ed8",fontWeight:600}} title="이 그림을 지우고 같은 자리에 고칠 수 있는 글자를 놓아요" onClick={()=>imgToText(selL)}>글자로 바꾸기</button>
             </>}
             <button style={tb} onClick={()=>pasteLayers([selL])}>복제</button>
             <button style={{...tb,color:"#dc2626"}} onClick={removeSel}>삭제</button>
