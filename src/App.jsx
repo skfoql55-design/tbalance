@@ -212,6 +212,23 @@ const splitRows = async l => {
     return {...l,id:`${l.id}_${i}`,src:c.toDataURL("image/webp",.95),x:l.x+x0*l.width/W,y:l.y+y0*k,width:c.width*l.width/W,height:c.height*k};
   });
 };
+// 그림 레이어에 색(tint)·외곽선을 입힌 그림을 만듦. 원본 src 는 그대로 두고 화면·내보내기 때만 입힘. p = 외곽선 두께 ÷ 레이어 너비
+// ponytail: 색은 그림 전체를 한 가지 색으로 칠함(여러 색 로고는 색이 합쳐짐), 외곽선은 24방향으로 찍어 만듦
+const paintCache = new Map();
+const paintLogo = async (src,tint,sc,p) => {
+  const key=[tint||"",p?sc:"",p||0,src].join("|");
+  if(paintCache.has(key)) return paintCache.get(key);
+  const img=new Image(); img.src=src; await img.decode();
+  const k=Math.min(1,1200/img.naturalWidth), w=Math.round(img.naturalWidth*k), h=Math.round(img.naturalHeight*k), pad=Math.ceil(w*p);
+  const fill=color=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); x.drawImage(img,0,0,w,h); x.globalCompositeOperation="source-in"; x.fillStyle=color; x.fillRect(0,0,w,h); return c; };
+  const c=document.createElement("canvas"); c.width=w+2*pad; c.height=h+2*pad; const x=c.getContext("2d");
+  if(pad){ const o=fill(sc); for(let r=pad;r>0;r-=Math.max(1,pad/3)) for(let i=0;i<24;i++) x.drawImage(o,pad+Math.cos(i*Math.PI/12)*r,pad+Math.sin(i*Math.PI/12)*r); }
+  x.drawImage(tint?fill(tint):img,pad,pad,w,h);
+  const out={cv:c,url:c.toDataURL(),pad:pad/w};
+  if(paintCache.size>80) paintCache.clear();
+  paintCache.set(key,out); return out;
+};
+const logoPaint = l => l.tint||l.strokeWidth>0 ? paintLogo(l.src,l.tint,l.strokeColor||"#000000",(l.strokeWidth||0)/l.width) : null;
 // 그림에서 실제로 보이는 부분의 범위를 0~1 비율 [왼쪽,위,오른쪽,아래]로. 같은 그림은 한 번만 잼
 const inkCache = new Map();
 const inkBox = async src => {
@@ -1419,8 +1436,10 @@ const selectFromLib = (name) => {
         ctx.fillStyle=l.color; ctx.fillText(l.text,0,0);
         ctx.restore();
       } else if(l.type==="logo"){
-        const img=new Image(); img.src=l.src; await new Promise(r=>{img.onload=r;img.onerror=r;});
-        ctx.drawImage(img,l.x*scale,l.y*scale,l.width*scale,l.height*scale);
+        const o=await logoPaint(l);
+        if(o){ const pd=o.pad*l.width; ctx.drawImage(o.cv,(l.x-pd)*scale,(l.y-pd)*scale,(l.width+2*pd)*scale,(l.height+2*pd)*scale); }
+        else { const img=new Image(); img.src=l.src; await new Promise(r=>{img.onload=r;img.onerror=r;});
+        ctx.drawImage(img,l.x*scale,l.y*scale,l.width*scale,l.height*scale); }
       }
     }
     return cv;
@@ -2334,6 +2353,24 @@ const selectFromLib = (name) => {
                 <FRow label="너비"><input type="number" style={SI.inp} value={Math.round(selL.width)} onChange={e=>upd(sel,{width:Number(e.target.value)})} /></FRow>
                 <FRow label="높이"><input type="number" style={SI.inp} value={Math.round(selL.height)} onChange={e=>upd(sel,{height:Number(e.target.value)})} /></FRow>
               </div>
+              <FRow label="색 (그림 전체를 한 가지 색으로)">
+                <div style={{display:"flex",flexWrap:"wrap",gap:3,marginBottom:4}}>
+                  <div onClick={()=>upd(sel,{tint:undefined})} style={{padding:"2px 8px",borderRadius:4,cursor:"pointer",fontSize:11,background:!selL.tint?"#1d4ed8":"#ffffff",border:!selL.tint?"1px solid #3b82f6":"1px solid #d9dde3",color:!selL.tint?"white":"#4b5563"}}>원래 색</div>
+                  {COLORS.map(c=><div key={c} onClick={()=>upd(sel,{tint:c})} style={{width:18,height:18,borderRadius:4,background:c,cursor:"pointer",border:selL.tint===c?"2px solid #3b82f6":"1px solid #d9dde3",boxSizing:"border-box"}} />)}
+                </div>
+                <input type="color" style={{...SI.inp,height:28}} value={selL.tint||"#ffffff"} onChange={e=>upd(sel,{tint:e.target.value})} />
+              </FRow>
+              <FRow label="외곽선">
+                <div style={{display:"flex",flexWrap:"wrap",gap:3,marginBottom:4}}>
+                  <div onClick={()=>upd(sel,{strokeWidth:0})} style={{padding:"2px 8px",borderRadius:4,cursor:"pointer",fontSize:11,background:!selL.strokeWidth?"#1d4ed8":"#ffffff",border:!selL.strokeWidth?"1px solid #3b82f6":"1px solid #d9dde3",color:!selL.strokeWidth?"white":"#4b5563"}}>없음</div>
+                  {COLORS.map(c=><div key={c} onClick={()=>upd(sel,{strokeColor:c,strokeWidth:selL.strokeWidth||2})} style={{width:18,height:18,borderRadius:4,background:c,cursor:"pointer",border:selL.strokeWidth>0&&selL.strokeColor===c?"2px solid #3b82f6":"1px solid #d9dde3",boxSizing:"border-box"}} />)}
+                </div>
+                <input type="color" style={{...SI.inp,height:28}} value={selL.strokeColor||"#000000"} onChange={e=>upd(sel,{strokeColor:e.target.value,strokeWidth:selL.strokeWidth||2})} />
+                <div style={{display:"flex",alignItems:"center",gap:6,marginTop:4}}>
+                  <input type="range" min="0" max="8" step="0.5" style={{flex:1}} value={selL.strokeWidth||0} onChange={e=>upd(sel,{strokeWidth:Number(e.target.value),strokeColor:selL.strokeColor||"#000000"})} />
+                  <span style={{fontSize:10,color:"#6b7280",minWidth:20,textAlign:"right"}}>{selL.strokeWidth||0}</span>
+                </div>
+              </FRow>
               <SBtn full onClick={()=>delLayer(sel)} color="#fee2e2">🗑 삭제</SBtn>
             </div>
           )}
@@ -2445,8 +2482,11 @@ function TextLayerEl({layer,sel,onMD,onClick,editing,onEdit,onDone}){
   </div>;
 }
 function LogoLayerEl({layer,sel,onMD,onRMD,onClick}){
+  const [pt,setPt]=useState(null);
+  useEffect(()=>{ let on=true; const q=logoPaint(layer); if(!q){ setPt(null); return; } q.then(o=>on&&setPt(o)).catch(()=>{}); return()=>{on=false;}; },[layer.src,layer.tint,layer.strokeColor,layer.strokeWidth,layer.width]);
+  const pd=pt?pt.pad*layer.width:0;
   return <div style={{position:"absolute",left:layer.x,top:layer.y,width:layer.width,height:layer.height,outline:sel?"2px solid #3b82f6":"2px solid transparent",outlineOffset:2,cursor:"move",userSelect:"none",touchAction:"none"}} data-lid={layer.id} onPointerDown={onMD} onClick={onClick}>
-    <img src={layer.src} style={{width:"100%",height:"100%",objectFit:"contain",display:"block",pointerEvents:"none"}} alt="" draggable={false} />
+    <img src={pt?pt.url:layer.src} style={{position:"absolute",left:-pd,top:-pd,width:layer.width+2*pd,height:layer.height+2*pd,maxWidth:"none",objectFit:pt?"fill":"contain",display:"block",pointerEvents:"none"}} alt="" draggable={false} />
     {sel&&<><Handles/><div onPointerDown={e=>{e.stopPropagation();onRMD(e);}} style={{position:"absolute",bottom:-6,right:-6,width:14,height:14,background:"#3b82f6",borderRadius:3,cursor:"se-resize",border:"2px solid white",boxSizing:"border-box"}} /></>}
   </div>;
 }
