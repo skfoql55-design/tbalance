@@ -1034,6 +1034,16 @@ function DesignTool({db}) {
     }catch(e){ toast(explain(e),false); }
     setReading(false);
   };
+  // 등판 가운데 근처(±45px)에 있는 글자·로고를 옷 가운데 세로선에 정확히 맞춤. 소매·앞판처럼 멀리 있는 것은 그대로
+  const centerBack = byHand => {
+    const mv={};
+    document.querySelectorAll("[data-lid]").forEach(el=>{ const r=el.getBoundingClientRect(), p=el.parentElement.getBoundingClientRect();
+      const dx=backRef.current.x-((r.left+r.right)/2-p.left)*PW/p.width;
+      if(Math.abs(dx)>=2 && Math.abs(dx)<=45) mv[el.dataset.lid]=dx; });
+    const n=Object.keys(mv).length; if(!n){ if(byHand===true) toast("이미 옷 가운데에 있어요"); return; }
+    setLayers(ls=>{ historyRef.current=[...historyRef.current.slice(-(MAX_HISTORY-1)),ls]; return ls.map(l=>mv[l.id]!=null?{...l,x:l.x+mv[l.id]}:l); });
+    toast(`등판 글자·로고 ${n}개를 옷 가운데로 맞췄어요 · 되돌리려면 Ctrl+Z`);
+  };
   const addText = (preset) => {
     const id=nid();
     // 현재 등록된 폰트 중 마지막(가장 최근) 폰트 사용
@@ -1430,6 +1440,7 @@ const selectFromLib = (name) => {
     setMemo(d.memo||"");
     setSel(null); setSelIds(new Set());
     toast(`📂 "${d.custName||k}" 불러오기 완료!`);
+    setTimeout(centerBack,800);
     return ls;
   }catch(e){ console.error(e); toast("불러오기 실패",false); } };
   // ── 작업 내역: 최근에 저장한 순서(목록 맨 앞이 가장 최근) + 미리보기 그림은 보이는 것만 차례로 만듦
@@ -1462,6 +1473,7 @@ const selectFromLib = (name) => {
     pushHist();
     setMockup(d.mockup?.startsWith("fsimg:") ? await ld(d.mockup.slice(6),null) : d.mockup||null);
     setLayers(await fitBoxLayers(d.layers||[])); setMemo(d.memo||""); setSel(null); setSelIds(new Set()); setVers(null);
+    setTimeout(centerBack,800);
     toast("예전 모양으로 되돌렸어요. 저장을 눌러야 반영돼요");
   };
   const sheetInfo = ()=>{ const m=saves.find(x=>x.key===custName.trim()); return {m, club:m?.club||openClub||custName.trim()||"거래처 미정", uniform:m?.uniform||"", lines:m?.lines||""}; };
@@ -2082,6 +2094,7 @@ const selectFromLib = (name) => {
           <button style={D.pill} onClick={copy}>복사</button>
           <button style={D.pillB} onClick={()=>setRoster({text:"",map:layers.filter(l=>l.type==="text").map(l=>l.id).slice(0,3),prev:[]})}>명단으로 만들기</button>
           <button style={{...D.pillB,opacity:reading?.6:1}} disabled={reading} title="그림으로 들어 있는 이름·동호회명을 Claude 가 읽어서 고칠 수 있는 글자로 바꿔요. 로고는 그대로 둬요 (API 요금이 조금 나가요)" onClick={imgsToText}>{reading?"그림 읽는 중…":"그림 글자 읽기"}</button>
+          <button style={D.pill} title="등판 가운데 근처의 글자·로고를 옷 가운데 세로선에 맞춰요" onClick={()=>centerBack(true)}>가운데 맞춤</button>
           <button style={D.pill} onClick={openVers}>수정 기록</button>
           <button style={D.pill} onClick={confirmSheet}>고객 확인용</button>
           <button style={D.pill} onClick={()=>workSheet()}>작업지시서</button>
