@@ -1692,7 +1692,8 @@ const selectFromLib = (name) => {
                   <button title="설정 (API 키)" aria-label="설정" style={D.pill} onClick={()=>setFo(f=>({...f,keyEdit:!f.keyEdit}))}>⚙ API 키 설정</button>
                   {fo.keyEdit && <form style={{position:"absolute",right:0,top:"calc(100% + 8px)",zIndex:5,width:340,background:"#ffffff",border:"1px solid #d9dde3",borderRadius:12,padding:14,boxShadow:"0 8px 24px rgba(0,0,0,.12)",display:"flex",flexDirection:"column",gap:8}}
                     onSubmit={e=>{e.preventDefault(); setKey(e.target.k.value); setFo(f=>({...f,keyEdit:false,err:""}));}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#111827"}}>Claude API 키</div>
+                    <div style={{display:"flex",alignItems:"center",fontSize:13,fontWeight:700,color:"#111827"}}><span style={{flex:1}}>Claude API 키</span>
+                      <button type="button" aria-label="닫기" title="닫기" onClick={()=>setFo(f=>({...f,keyEdit:false}))} style={{border:"none",background:"transparent",fontSize:16,lineHeight:1,cursor:"pointer",color:"#6b7280",padding:"2px 6px"}}>✕</button></div>
                     <div style={{fontSize:12,color:"#6b7280"}}>{getKey()?"저장되어 있어요. 바꾸려면 새 키를 넣고, 지우려면 비운 채 저장하세요.":"명단 이미지를 읽을 때 써요. 이 컴퓨터의 이 브라우저에만 저장돼요."}</div>
                     <div style={{display:"flex",gap:6}}>
                       <input name="k" type="password" autoComplete="off" placeholder="sk-ant-…" style={inp} />
